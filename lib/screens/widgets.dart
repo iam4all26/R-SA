@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
+import 'brand.dart';
 
 String naira(num v) {
   final s = v.toStringAsFixed(0);
@@ -102,6 +103,50 @@ class StatusChip extends StatelessWidget {
       );
 }
 
+/// Bold page title and subtitle, with an optional purple icon on the right.
+class PageHeader extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final IconData? icon;
+  final Widget? trailing;
+  const PageHeader({super.key, required this.title, required this.subtitle, this.icon, this.trailing});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 2),
+          Text(subtitle, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.8), fontSize: 13)),
+        ]),
+      ),
+      if (trailing != null) trailing! else if (icon != null) Icon(icon, color: cs.primary, size: 30),
+    ]);
+  }
+}
+
+/// Top bar used on every screen: menu or back, logo, name, Super Admin pill and bell.
+AppBar brandBar(BuildContext context, {required bool back, Widget? bell}) {
+  return AppBar(
+    automaticallyImplyLeading: false,
+    leadingWidth: 52,
+    leading: back
+        ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop())
+        : Builder(builder: (c) => IconButton(icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(c).openDrawer())),
+    titleSpacing: 0,
+    title: Row(children: [
+      const LogoMark(height: 26),
+      const SizedBox(width: 7),
+      const Wordmark(size: 19),
+      const SizedBox(width: 8),
+      const Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: SaPill())),
+    ]),
+    actions: [if (bell != null) bell, const SizedBox(width: 6)],
+  );
+}
+
 /// Shown for pages that are planned but not built yet.
 class ComingSoonScreen extends StatelessWidget {
   final String title;
@@ -113,21 +158,19 @@ class ComingSoonScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final body = Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          AccentIcon(icon, color: cs.primary, size: 72),
-          const SizedBox(height: 18),
-          Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
-          Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
-          const SizedBox(height: 14),
-          const StatusChip('Coming soon', Color(0xFFE8890C)),
-        ]),
-      ),
+    final body = ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        PageHeader(title: title, subtitle: subtitle, icon: icon),
+        const SizedBox(height: 60),
+        Center(child: AccentIcon(icon, color: cs.primary, size: 76)),
+        const SizedBox(height: 18),
+        Center(child: Text('This page is coming soon', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        const SizedBox(height: 10),
+        const Center(child: StatusChip('Coming soon', Color(0xFFE8890C))),
+      ],
     );
-    if (tab) return SafeArea(child: body);
-    return Scaffold(appBar: AppBar(title: Text(title)), body: body);
+    if (tab) return body;
+    return Scaffold(appBar: brandBar(context, back: true), body: body);
   }
 }

@@ -1,0 +1,6 @@
+R-SA APP - S0b: rebuilt to match the mockups (repo-root paths). Same pubspec; no pub get needed.
+NEW:      lib/core/data.dart, lib/screens/{brand,catalog,splash_screen}.dart
+REPLACED: lib/main.dart, lib/screens/{login,shell,overview,more,widgets}_screen/widgets.dart
+Matches mockups: splash, login (logo, pill, Forgot link, waves, laptop), top bar (menu, logo, Super Admin pill, bell),
+drawer, Overview (crown, Platform Status row, 4 tiles, growth chart with period menu, 4 quick actions), More groups.
+Dart NOT compiled (no Flutter in sandbox).

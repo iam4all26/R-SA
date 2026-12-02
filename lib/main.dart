@@ -6,6 +6,7 @@ import 'core/theme.dart';
 import 'core/theme_mode.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell_screen.dart';
+import 'screens/splash_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,23 +17,37 @@ Future<void> main() async {
   ));
 }
 
-class SaApp extends ConsumerWidget {
+class SaApp extends ConsumerStatefulWidget {
   const SaApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SaApp> createState() => _SaAppState();
+}
+
+class _SaAppState extends ConsumerState<SaApp> {
+  bool _splashDone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future<void>.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted) setState(() => _splashDone = true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final phase = ref.watch(sessionProvider.select((s) => s.phase));
+    final Widget home = (!_splashDone || phase == Phase.loading)
+        ? const SplashScreen()
+        : (phase == Phase.signedOut ? const LoginScreen() : const ShellScreen());
     return MaterialApp(
       title: 'R-SA',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: ref.watch(themeModeProvider),
-      home: switch (phase) {
-        Phase.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
-        Phase.signedOut => const LoginScreen(),
-        Phase.ready => const ShellScreen(),
-      },
+      home: home,
     );
   }
 }

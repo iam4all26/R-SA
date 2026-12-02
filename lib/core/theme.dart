@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 /// Recordly Super Admin purple.
-const Color kSaPurple = Color(0xFF5B2EE0);
+const Color kSaPurple = Color(0xFF5B2BD8);
+const Color kSaPurple2 = Color(0xFF7C3AED);
+const Color kBrandBlue = Color(0xFF1E6BFF);
+const LinearGradient kSaGradient = LinearGradient(colors: [kSaPurple, kSaPurple2], begin: Alignment.centerLeft, end: Alignment.centerRight);
 
 /// Colours for icon chips and status badges (same set used across the screens).
 const List<Color> kAccents = [
-  Color(0xFF5B2EE0),
+  Color(0xFF5B2BD8),
   Color(0xFF1E9E6A),
   Color(0xFFE8890C),
   Color(0xFFD64B7A),
@@ -17,7 +20,7 @@ Color accentAt(int i) => kAccents[i % kAccents.length];
 ThemeData buildTheme(Brightness brightness) {
   final scheme = ColorScheme.fromSeed(seedColor: kSaPurple, brightness: brightness);
   final light = brightness == Brightness.light;
-  final page = light ? const Color(0xFFF5F4FD) : scheme.surface;
+  final page = light ? const Color(0xFFFAF9FF) : scheme.surface;
   final cardColor = light ? Colors.white : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
   final border = scheme.outlineVariant.withValues(alpha: light ? 0.6 : 0.4);
 

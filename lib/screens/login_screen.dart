@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import 'brand.dart';
 import 'widgets.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -44,67 +45,83 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  void _forgot() {
+    showDialog<void>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Forgot your password?'),
+        content: const Text('Super Admin passwords are not reset by email. Change the password from the server (the super_admins table in the database), then sign in again.'),
+        actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('OK'))],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Center(child: AccentIcon(Icons.shield_outlined, color: cs.primary, size: 84)),
-                const SizedBox(height: 16),
-                Text('Recordly.ng', textAlign: TextAlign.center, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 8),
-                Center(child: StatusChip('Super Admin', cs.primary)),
-                const SizedBox(height: 28),
-                Text('Super Admin Login', textAlign: TextAlign.center, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text('Access the Recordly platform control center',
-                    textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
-                const SizedBox(height: 24),
-                TextField(
-                  controller: _id,
-                  autocorrect: false,
-                  textInputAction: TextInputAction.next,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Username or email', prefixIcon: Icon(Icons.person_outline)),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _pw,
-                  obscureText: _hide,
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      icon: Icon(_hide ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                      onPressed: () => setState(() => _hide = !_hide),
+      resizeToAvoidBottomInset: true,
+      body: Stack(children: [
+        const Positioned(left: 0, right: 0, bottom: 0, child: Waves(height: 150)),
+        SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  const Center(child: LogoMark(height: 84)),
+                  const SizedBox(height: 10),
+                  const Center(child: Wordmark(size: 34)),
+                  const SizedBox(height: 10),
+                  const Center(child: SaPill(large: true)),
+                  const SizedBox(height: 26),
+                  Text('Super Admin Login', textAlign: TextAlign.center, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text('Access the Recordly platform control center',
+                      textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                  const SizedBox(height: 22),
+                  TextField(
+                    controller: _id,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.next,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(hintText: 'Username or Email', prefixIcon: Icon(Icons.person_outline)),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _pw,
+                    obscureText: _hide,
+                    onSubmitted: (_) => _submit(),
+                    decoration: InputDecoration(
+                      hintText: 'Password',
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+                        onPressed: () => setState(() => _hide = !_hide),
+                      ),
                     ),
                   ),
-                ),
-                if (_error != null) ...[
+                  if (_error != null) ...[const SizedBox(height: 14), ErrorBox(_error!)],
+                  const SizedBox(height: 18),
+                  GradButton(label: _busy ? 'Signing in...' : 'Sign In', icon: Icons.arrow_forward, busy: _busy, onPressed: _submit),
                   const SizedBox(height: 14),
-                  ErrorBox(_error!),
-                ],
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: _busy ? null : _submit,
-                  icon: _busy
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : const Icon(Icons.login),
-                  label: Text(_busy ? 'Signing in...' : 'Sign in'),
-                ),
-              ]),
+                  Center(
+                    child: TextButton(
+                      onPressed: _forgot,
+                      child: Text('Forgot your password?', style: TextStyle(fontWeight: FontWeight.w700, color: cs.primary)),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Center(child: LaptopArt()),
+                  const SizedBox(height: 60),
+                ]),
+              ),
             ),
           ),
         ),
-      ),
+      ]),
     );
   }
 }
