@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 /// Recordly Super Admin purple.
-const Color kSaPurple = Color(0xFF5B2BD8);
-const Color kSaPurple2 = Color(0xFF7C3AED);
+const Color kSaPurple = Color(0xFF5B3BCA);
+const Color kSaPurple2 = Color(0xFF7A5BE0);
 const Color kBrandBlue = Color(0xFF1E6BFF);
 const LinearGradient kSaGradient = LinearGradient(colors: [kSaPurple, kSaPurple2], begin: Alignment.centerLeft, end: Alignment.centerRight);
 
 /// Colours for icon chips and status badges (same set used across the screens).
 const List<Color> kAccents = [
-  Color(0xFF5B2BD8),
+  Color(0xFF5B3BCA),
   Color(0xFF1E9E6A),
   Color(0xFFE8890C),
   Color(0xFFD64B7A),
@@ -18,9 +18,12 @@ const List<Color> kAccents = [
 Color accentAt(int i) => kAccents[i % kAccents.length];
 
 ThemeData buildTheme(Brightness brightness) {
-  final scheme = ColorScheme.fromSeed(seedColor: kSaPurple, brightness: brightness);
+  final scheme = ColorScheme.fromSeed(seedColor: kSaPurple, brightness: brightness).copyWith(
+    primary: brightness == Brightness.light ? kSaPurple : const Color(0xFFB7A5FF),
+    secondaryContainer: brightness == Brightness.light ? const Color(0xFFECE8FA) : null,
+  );
   final light = brightness == Brightness.light;
-  final page = light ? const Color(0xFFFAF9FF) : scheme.surface;
+  final page = light ? const Color(0xFFF7F8FE) : scheme.surface;
   final cardColor = light ? Colors.white : scheme.surfaceContainerHighest.withValues(alpha: 0.5);
   final border = scheme.outlineVariant.withValues(alpha: light ? 0.6 : 0.4);
 
@@ -31,7 +34,7 @@ ThemeData buildTheme(Brightness brightness) {
 
   return ThemeData(
     useMaterial3: true,
-    fontFamily: 'Inter',
+    fontFamily: 'Poppins',
     colorScheme: scheme,
     scaffoldBackgroundColor: page,
     appBarTheme: AppBarTheme(
@@ -40,7 +43,7 @@ ThemeData buildTheme(Brightness brightness) {
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: 'Inter', fontSize: 20, fontWeight: FontWeight.w700, color: scheme.onSurface),
+      titleTextStyle: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w700, color: scheme.onSurface),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -85,7 +88,7 @@ ThemeData buildTheme(Brightness brightness) {
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final on = states.contains(WidgetState.selected);
         return TextStyle(
-          fontFamily: 'Inter',
+          fontFamily: 'Poppins',
           fontSize: 12,
           fontWeight: on ? FontWeight.w700 : FontWeight.w500,
           color: on ? scheme.primary : scheme.onSurfaceVariant,

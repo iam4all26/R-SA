@@ -131,17 +131,13 @@ class PageHeader extends StatelessWidget {
 AppBar brandBar(BuildContext context, {required bool back, Widget? bell}) {
   return AppBar(
     automaticallyImplyLeading: false,
-    leadingWidth: 52,
-    leading: back
-        ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop())
-        : Builder(builder: (c) => IconButton(icon: const Icon(Icons.menu), onPressed: () => Scaffold.of(c).openDrawer())),
-    titleSpacing: 0,
-    title: Row(children: [
-      const LogoMark(height: 26),
-      const SizedBox(width: 7),
-      const Wordmark(size: 19),
-      const SizedBox(width: 8),
-      const Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: SaPill())),
+    leadingWidth: back ? 52 : 0,
+    leading: back ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop()) : const SizedBox.shrink(),
+    titleSpacing: back ? 0 : 16,
+    title: const Row(children: [
+      LogoMark(height: 30),
+      SizedBox(width: 10),
+      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: SaPill())),
     ]),
     actions: [if (bell != null) bell, const SizedBox(width: 6)],
   );

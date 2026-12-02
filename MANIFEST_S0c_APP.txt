@@ -1,0 +1,6 @@
+R-SA APP - S0c (repo-root paths). Run flutter pub get (new font files).
+- Removed the top-left menu and the drawer; top bar is now: logo icon + Super Admin pill + bell (back arrow on pushed pages).
+- Colours re-matched to the mockup (sampled): primary 5B3BCA, gradient end 7A5BE0, page background F7F8FE.
+- Font changed to Poppins (assets/fonts/Poppins-{Regular,Medium,Bold}.ttf; weight 600 uses Bold because no SemiBold file).
+- pubspec.yaml fonts block replaced. You may delete assets/fonts/Inter-*.otf and Inter-LICENSE.txt (no longer used).
+- All lib files re-packed (the font name is referenced in many). Dart NOT compiled.

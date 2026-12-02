@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/data.dart';
-import '../core/session.dart';
-import 'brand.dart';
 import 'catalog.dart';
 import 'more_screen.dart';
 import 'overview_screen.dart';
@@ -73,7 +71,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           icon: Badge(isLabelVisible: pending > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 26)),
         ),
       ),
-      drawer: _SaDrawer(onTab: go, onOpen: _openItem),
       body: IndexedStack(index: _index, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -90,63 +87,3 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 }
 
 const Color kPurpleAccent = Color(0xFF5B2BD8);
-
-class _SaDrawer extends ConsumerWidget {
-  final void Function(int) onTab;
-  final void Function(SaItem) onOpen;
-  const _SaDrawer({required this.onTab, required this.onOpen});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(sessionProvider.select((s) => s.name));
-    Widget tab(IconData icon, String label, int i) => ListTile(
-          leading: Icon(icon),
-          title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-          onTap: () {
-            Navigator.pop(context);
-            onTab(i);
-          },
-        );
-    return Drawer(
-      child: SafeArea(
-        child: ListView(children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-            child: Row(children: [
-              const LogoMark(height: 40),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Wordmark(size: 20),
-                  const SizedBox(height: 4),
-                  Text(name.isEmpty ? 'Super Admin' : name, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-                ]),
-              ),
-            ]),
-          ),
-          const Divider(),
-          tab(Icons.home_outlined, 'Overview', 0),
-          tab(Icons.apartment_outlined, 'Schools', 1),
-          tab(Icons.bar_chart_outlined, 'Revenue', 2),
-          tab(Icons.grid_view_outlined, 'More', 3),
-          for (final g in saGroups.entries) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-              child: Text(g.key.toUpperCase(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-            ),
-            for (final it in g.value)
-              ListTile(
-                dense: true,
-                leading: Icon(it.icon, size: 22),
-                title: Text(it.title),
-                onTap: () {
-                  Navigator.pop(context);
-                  onOpen(it);
-                },
-              ),
-          ],
-        ]),
-      ),
-    );
-  }
-}

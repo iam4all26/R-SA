@@ -274,7 +274,7 @@ class _GrowthPainter extends CustomPainter {
       canvas.drawCircle(pts[i], 3.5, Paint()..color = line);
       if (i % step != 0) continue;
       final tp = TextPainter(
-        text: TextSpan(text: '${data[i]['label']}', style: TextStyle(fontSize: 10.5, color: text, fontFamily: 'Inter')),
+        text: TextSpan(text: '${data[i]['label']}', style: TextStyle(fontSize: 10.5, color: text, fontFamily: 'Poppins')),
         textDirection: TextDirection.ltr,
       )..layout();
       canvas.drawn(tp, pts[i], size);
