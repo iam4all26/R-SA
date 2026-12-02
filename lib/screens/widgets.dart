@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../core/theme.dart';
 import 'brand.dart';
 
@@ -190,5 +192,96 @@ class ComingSoonScreen extends StatelessWidget {
     );
     if (tab) return body;
     return Scaffold(appBar: brandBar(context, back: true), body: body);
+  }
+}
+
+/// Opens a link in the phone's browser/app. If that is not possible the link is copied instead.
+Future<void> openLink(BuildContext context, String url) async {
+  try {
+    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    if (ok) return;
+  } catch (_) {}
+  await Clipboard.setData(ClipboardData(text: url));
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the link here. It was copied instead.')));
+  }
+}
+
+Future<void> copyText(BuildContext context, String text, String message) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// Bottom-sheet list of choices. Returns the chosen key, or null when dismissed.
+Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options, T? selected) {
+  return showModalBottomSheet<T>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (c) => SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.7),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(title, style: Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+          Flexible(
+            child: ListView(shrinkWrap: true, children: [
+              for (final e in options.entries)
+                ListTile(
+                  title: Text(e.value),
+                  trailing: e.key == selected ? Icon(Icons.check, color: Theme.of(c).colorScheme.primary) : null,
+                  onTap: () => Navigator.pop(c, e.key),
+                ),
+            ]),
+          ),
+        ]),
+      ),
+    ),
+  );
+}
+
+/// A form field that opens a bottom-sheet list (used instead of plain dropdowns).
+class PickField<T> extends StatelessWidget {
+  final String label;
+  final T? value;
+  final Map<T, String> options;
+  final void Function(T) onChanged;
+  const PickField({super.key, required this.label, required this.value, required this.options, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () async {
+        final v = await pickOne<T>(context, label, options, value);
+        if (v != null) onChanged(v);
+      },
+      child: InputDecorator(
+        decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.keyboard_arrow_down)),
+        child: Text(options[value] ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+    );
+  }
+}
+
+/// A school's logo, or a building icon when it has none or it cannot load.
+class SchoolAvatar extends StatelessWidget {
+  final String logo;
+  final double size;
+  const SchoolAvatar(this.logo, {super.key, this.size = 46});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final fallback = AccentIcon(Icons.apartment, color: cs.primary, size: size);
+    if (logo.isEmpty) return fallback;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(size * 0.3),
+      child: Container(
+        width: size,
+        height: size,
+        color: Colors.white,
+        child: Image.network('https://recordly.ng/assets/img/${Uri.encodeComponent(logo)}', fit: BoxFit.contain, errorBuilder: (_, __, ___) => fallback),
+      ),
+    );
   }
 }

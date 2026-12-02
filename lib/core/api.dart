@@ -20,7 +20,7 @@ class ApiClient {
   final Dio _dio = Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 20),
     receiveTimeout: const Duration(seconds: 30),
-    sendTimeout: const Duration(seconds: 30),
+    sendTimeout: const Duration(seconds: 60),
     validateStatus: (_) => true,
   ));
 
@@ -31,19 +31,20 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? query,
     Map<String, dynamic>? body,
+    FormData? form,
     String? token,
   }) async {
     try {
       final res = await _dio.request<String>(
         kApiBase + path,
         queryParameters: query,
-        data: body == null ? null : jsonEncode(body),
+        data: form ?? (body == null ? null : jsonEncode(body)),
         options: Options(
           method: method,
           responseType: ResponseType.plain,
           headers: {
             'Accept': 'application/json',
-            if (body != null) 'Content-Type': 'application/json',
+            if (body != null && form == null) 'Content-Type': 'application/json',
             if (token != null) 'Authorization': 'Bearer $token',
           },
         ),

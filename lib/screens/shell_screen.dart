@@ -6,6 +6,7 @@ import 'more_screen.dart';
 import 'overview_screen.dart';
 import 'pending_screen.dart';
 import 'revenue_screen.dart';
+import 'schools_screen.dart';
 import 'widgets.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
@@ -66,7 +67,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final pending = (data == null) ? 0 : ((data['pending'] as Map)['total'] as num?)?.toInt() ?? 0;
     final pages = <Widget>[
       OverviewScreen(onGo: go, onOpen: _openItem, onPending: _openPending),
-      const ComingSoonScreen(tab: true, title: 'Manage Schools', subtitle: 'All registered schools on the platform', icon: Icons.apartment_outlined),
+      SchoolsScreen(onAdd: () => _openItem(saGroups['Schools & Plans']![0])),
       const RevenueScreen(),
       MoreScreen(onOpen: _openItem),
     ];

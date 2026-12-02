@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show FormData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,9 +67,9 @@ class SessionController extends Notifier<Session> {
   }
 
   /// Signed-in call. Returns the `data` part.
-  Future<dynamic> call(String method, String path, {Map<String, dynamic>? query, Map<String, dynamic>? body}) async {
+  Future<dynamic> call(String method, String path, {Map<String, dynamic>? query, Map<String, dynamic>? body, FormData? form}) async {
     try {
-      return await _api.request(method, path, query: query, body: body, token: _token);
+      return await _api.request(method, path, query: query, body: body, form: form, token: _token);
     } on ApiException catch (e) {
       if (e.isUnauthenticated) await _clear();
       rethrow;

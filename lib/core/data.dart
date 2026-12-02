@@ -18,3 +18,12 @@ final pendingProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) a
   final d = await ref.read(sessionProvider.notifier).call('GET', 'pending');
   return Map<String, dynamic>.from(d as Map);
 });
+
+/// One school: details, payment history and the plan list.
+final schoolDetailProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>((ref, id) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'schools/detail', query: {'id': id});
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// Bumped whenever a school changes, so the list reloads.
+final schoolsVersionProvider = StateProvider<int>((ref) => 0);
