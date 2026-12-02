@@ -14,7 +14,8 @@ double _d(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
 class OverviewScreen extends ConsumerStatefulWidget {
   final void Function(int) onGo;
   final void Function(SaItem) onOpen;
-  const OverviewScreen({super.key, required this.onGo, required this.onOpen});
+  final VoidCallback onPending;
+  const OverviewScreen({super.key, required this.onGo, required this.onOpen, required this.onPending});
 
   @override
   ConsumerState<OverviewScreen> createState() => _OverviewScreenState();
@@ -68,7 +69,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
           async.when(
             loading: () => const Padding(padding: EdgeInsets.only(top: 80), child: Center(child: CircularProgressIndicator())),
             error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load the overview.', onRetry: () => ref.invalidate(overviewProvider(_months))),
-            data: (d) => _Body(d: d, months: _months, onMonths: (m) => setState(() => _months = m), onGo: widget.onGo, onOpen: widget.onOpen),
+            data: (d) => _Body(d: d, months: _months, onMonths: (m) => setState(() => _months = m), onGo: widget.onGo, onOpen: widget.onOpen, onPending: widget.onPending),
           ),
         ],
       ),
@@ -117,7 +118,8 @@ class _Body extends StatelessWidget {
   final void Function(int) onMonths;
   final void Function(int) onGo;
   final void Function(SaItem) onOpen;
-  const _Body({required this.d, required this.months, required this.onMonths, required this.onGo, required this.onOpen});
+  final VoidCallback onPending;
+  const _Body({required this.d, required this.months, required this.onMonths, required this.onGo, required this.onOpen, required this.onPending});
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +141,7 @@ class _Body extends StatelessWidget {
           _Stat(icon: Icons.apartment, color: kSaPurple, label: 'Total Schools', value: '${_i(schools['total'])}', onTap: () => onGo(1)),
           _Stat(icon: Icons.check_circle, color: const Color(0xFF1E9E6A), label: 'Active Schools', value: '${_i(schools['active'])}', onTap: () => onGo(1)),
           _Stat(icon: Icons.toll_outlined, color: const Color(0xFFF2A100), label: 'Revenue (This Month)', value: naira(_d(revenue['month'])), onTap: () => onGo(2)),
-          _Stat(icon: Icons.warning_amber_rounded, color: const Color(0xFFE5484D), label: 'Pending Actions', value: '${_i(pending['total'])}', onTap: () => onGo(2)),
+          _Stat(icon: Icons.warning_amber_rounded, color: const Color(0xFFE5484D), label: 'Pending Actions', value: '${_i(pending['total'])}', onTap: onPending),
         ],
       ),
       const SizedBox(height: 12),
@@ -173,7 +175,7 @@ class _Body extends StatelessWidget {
       Row(children: [
         Expanded(child: _Quick(icon: Icons.add_business_outlined, label: 'Add School', onTap: () => onOpen(saGroups['Schools & Plans']![0]))),
         const SizedBox(width: 8),
-        Expanded(child: _Quick(icon: Icons.how_to_reg_outlined, label: 'Pending Signups', onTap: () => onGo(2))),
+        Expanded(child: _Quick(icon: Icons.how_to_reg_outlined, label: 'Pending Signups', onTap: onPending)),
         const SizedBox(width: 8),
         Expanded(child: _Quick(icon: Icons.send_outlined, label: 'Broadcast SMS', onTap: () => onOpen(saGroups['SMS']![2]))),
         const SizedBox(width: 8),

@@ -4,6 +4,8 @@ import '../core/data.dart';
 import 'catalog.dart';
 import 'more_screen.dart';
 import 'overview_screen.dart';
+import 'pending_screen.dart';
+import 'revenue_screen.dart';
 import 'widgets.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
@@ -21,6 +23,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   void _openItem(SaItem it) => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => ComingSoonScreen(title: it.title, subtitle: it.sub, icon: it.icon)),
       );
+
+  void _openPending() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PendingScreen()));
 
   void _showPending(Map<String, dynamic>? d) {
     final p = d == null ? const <String, dynamic>{} : Map<String, dynamic>.from(d['pending'] as Map);
@@ -40,6 +44,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               if (n('signups') > 0) _row(Icons.person_add_alt_1_outlined, '${n('signups')} school signup(s) waiting for approval'),
               if (n('renewals') > 0) _row(Icons.autorenew, '${n('renewals')} renewal(s) waiting for approval'),
               if (n('sms') > 0) _row(Icons.sms_outlined, '${n('sms')} SMS purchase(s) waiting'),
+              if (n('signups') + n('renewals') > 0) ...[
+                const SizedBox(height: 10),
+                FilledButton(onPressed: () { Navigator.pop(c); _openPending(); }, child: const Text('Review pending signups')),
+              ],
             ],
           ]),
         ),
@@ -57,9 +65,9 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final data = ref.watch(overviewProvider(6)).valueOrNull;
     final pending = (data == null) ? 0 : ((data['pending'] as Map)['total'] as num?)?.toInt() ?? 0;
     final pages = <Widget>[
-      OverviewScreen(onGo: go, onOpen: _openItem),
+      OverviewScreen(onGo: go, onOpen: _openItem, onPending: _openPending),
       const ComingSoonScreen(tab: true, title: 'Manage Schools', subtitle: 'All registered schools on the platform', icon: Icons.apartment_outlined),
-      const ComingSoonScreen(tab: true, title: 'Revenue', subtitle: 'Payments and platform income', icon: Icons.bar_chart_rounded),
+      const RevenueScreen(),
       MoreScreen(onOpen: _openItem),
     ];
     return Scaffold(

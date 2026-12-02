@@ -6,3 +6,15 @@ final overviewProvider = FutureProvider.autoDispose.family<Map<String, dynamic>,
   final d = await ref.read(sessionProvider.notifier).call('GET', 'overview', query: {'months': months});
   return Map<String, dynamic>.from(d as Map);
 });
+
+/// Revenue summary and the first page of payments for a period: all, month, year, today.
+final revenueProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, period) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'revenue', query: {'period': period, 'limit': 5});
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// Waiting school signups and renewals.
+final pendingProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'pending');
+  return Map<String, dynamic>.from(d as Map);
+});

@@ -8,6 +8,28 @@ String naira(num v) {
   return '₦$whole';
 }
 
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// "2026-12-02 09:14:00" -> "Dec 2, 2026"
+String fmtDate(String iso) {
+  final d = DateTime.tryParse(iso.replaceFirst(' ', 'T'));
+  return d == null ? '-' : '${_months[d.month - 1]} ${d.day}, ${d.year}';
+}
+
+/// "2026-12-02 09:14:00" -> "09:14 AM"
+String fmtTime(String iso) {
+  final d = DateTime.tryParse(iso.replaceFirst(' ', 'T'));
+  if (d == null) return '';
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  return '${h.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'AM' : 'PM'}';
+}
+
+String ageLabel(int minutes) {
+  if (minutes < 60) return '${minutes}m ago';
+  if (minutes < 48 * 60) return '${(minutes / 60).round()}h ago';
+  return '${(minutes / 1440).floor()} days ago';
+}
+
 class SectionTitle extends StatelessWidget {
   final String text;
   const SectionTitle(this.text, {super.key});
