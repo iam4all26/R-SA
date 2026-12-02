@@ -1,0 +1,8 @@
+R-SA APP - S0 (foundation). Repo root paths (iam4all26/R-SA). Run flutter pub get.
+pubspec.yaml, analysis_options.yaml
+assets/fonts/Inter-{Regular,Medium,SemiBold,Bold}.otf, Inter-LICENSE.txt
+lib/main.dart
+lib/core/{api,session,theme,theme_mode}.dart
+lib/screens/{login,shell,overview,more,widgets}_screen/widgets .dart
+Status: Dart NOT compiled (no Flutter in sandbox). Your build is the real test.
+Uses existing assets/icon/app_icon.png already in the repo.
