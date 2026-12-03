@@ -67,9 +67,9 @@ class SessionController extends Notifier<Session> {
   }
 
   /// Signed-in call. Returns the `data` part.
-  Future<dynamic> call(String method, String path, {Map<String, dynamic>? query, Map<String, dynamic>? body, FormData? form}) async {
+  Future<dynamic> call(String method, String path, {Map<String, dynamic>? query, Map<String, dynamic>? body, FormData? form, Duration? timeout}) async {
     try {
-      return await _api.request(method, path, query: query, body: body, form: form, token: _token);
+      return await _api.request(method, path, query: query, body: body, form: form, token: _token, timeout: timeout);
     } on ApiException catch (e) {
       if (e.isUnauthenticated) await _clear();
       rethrow;

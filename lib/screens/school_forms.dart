@@ -414,7 +414,8 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   final int schoolId;
-  const WelcomeScreen({super.key, required this.schoolId});
+  final String? initialPassword;
+  const WelcomeScreen({super.key, required this.schoolId, this.initialPassword});
 
   @override
   ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -452,7 +453,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
         _w = d;
         _name.text = d['admin_name'].toString();
         _user.text = d['username'].toString();
-        _pass.text = d['default_password'].toString();
+        _pass.text = widget.initialPassword ?? d['default_password'].toString();
         _phone.text = d['phone'].toString();
         _trial = d['is_trial'] == true;
       });

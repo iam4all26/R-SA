@@ -33,6 +33,7 @@ class ApiClient {
     Map<String, dynamic>? body,
     FormData? form,
     String? token,
+    Duration? timeout,
   }) async {
     try {
       final res = await _dio.request<String>(
@@ -42,6 +43,8 @@ class ApiClient {
         options: Options(
           method: method,
           responseType: ResponseType.plain,
+          receiveTimeout: timeout,
+          sendTimeout: timeout,
           headers: {
             'Accept': 'application/json',
             if (body != null && form == null) 'Content-Type': 'application/json',

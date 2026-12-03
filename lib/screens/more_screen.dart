@@ -4,6 +4,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/theme_mode.dart';
 import 'catalog.dart';
+import 'routes.dart';
 import 'widgets.dart';
 
 class MoreScreen extends ConsumerWidget {
@@ -23,14 +24,14 @@ class MoreScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: Opacity(
-                opacity: 0.65,
+                opacity: builtTitles.contains(it.title) ? 1 : 0.65,
                 child: Card(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                     leading: AccentIcon(it.icon, color: accentAt(0), size: 42),
                     title: Text(it.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(it.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    trailing: const StatusChip('Soon', Color(0xFFE8890C)),
+                    trailing: builtTitles.contains(it.title) ? const Icon(Icons.chevron_right) : const StatusChip('Soon', Color(0xFFE8890C)),
                     onTap: () => onOpen(it),
                   ),
                 ),

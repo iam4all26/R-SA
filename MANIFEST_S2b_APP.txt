@@ -1,0 +1,6 @@
+R-SA APP - S2b (repo-root paths). No pubspec change.
+NEW:      lib/screens/{create_school_screen,plans_screen,trial_codes_screen,routes}.dart
+REPLACED: lib/core/{api,session,data}.dart, lib/screens/{shell_screen,more_screen,school_forms}.dart
+Create School (logo, live subdomain check, profile, admin, plan cards, paid/trial, amount received, result card + welcome message),
+Subscription Plans (list, create/edit, show/hide, delete with the website's safety rules), Trial Codes (generate, copy, recent codes).
+Reached from More, the Overview quick action and the Schools tab "Add School". Dart NOT compiled.

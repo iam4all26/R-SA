@@ -27,3 +27,15 @@ final schoolDetailProvider = FutureProvider.autoDispose.family<Map<String, dynam
 
 /// Bumped whenever a school changes, so the list reloads.
 final schoolsVersionProvider = StateProvider<int>((ref) => 0);
+
+/// Subscription plans with how many schools use each.
+final plansProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'plans') as Map);
+  return (d['plans'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+});
+
+/// Latest trial codes.
+final trialCodesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'trial_codes') as Map);
+  return (d['codes'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+});

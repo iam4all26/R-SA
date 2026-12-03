@@ -6,6 +6,7 @@ import 'more_screen.dart';
 import 'overview_screen.dart';
 import 'pending_screen.dart';
 import 'revenue_screen.dart';
+import 'routes.dart';
 import 'schools_screen.dart';
 import 'widgets.dart';
 
@@ -22,7 +23,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   void go(int i) => setState(() => _index = i);
 
   void _openItem(SaItem it) => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ComingSoonScreen(title: it.title, subtitle: it.sub, icon: it.icon)),
+        MaterialPageRoute(builder: (_) => screenFor(it)),
       );
 
   void _openPending() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PendingScreen()));
