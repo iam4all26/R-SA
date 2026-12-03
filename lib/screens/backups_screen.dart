@@ -75,7 +75,7 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
   Future<void> _download(String file) async {
     try {
       final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'backups/link', body: {'file': file}) as Map);
-      if (mounted) await openLink(context, d['url'].toString());
+      if (mounted) await openLink(context, d['url'].toString(), external: true);
     } on ApiException catch (e) {
       if (mounted) await showMessage(context, 'Not available', e.message);
     }

@@ -1,0 +1,5 @@
+S5b App - in-app browser for portal/login links. Extract at the repo root.
+  MANIFEST_S5b_APP.txt
+  lib/screens/backups_screen.dart
+  lib/screens/school_forms.dart
+  lib/screens/widgets.dart

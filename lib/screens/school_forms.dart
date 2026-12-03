@@ -547,7 +547,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                   showMessage(context, 'Phone number needed', 'Enter the school admin\'s phone number first.');
                   return;
                 }
-                openLink(context, 'https://wa.me/$n?text=${Uri.encodeComponent(_build())}');
+                openLink(context, 'https://wa.me/$n?text=${Uri.encodeComponent(_build())}', external: true);
               },
             ),
             const SizedBox(height: 8),

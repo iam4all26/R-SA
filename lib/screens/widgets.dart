@@ -195,11 +195,17 @@ class ComingSoonScreen extends StatelessWidget {
   }
 }
 
-/// Opens a link in the phone's browser/app. If that is not possible the link is copied instead.
-Future<void> openLink(BuildContext context, String url) async {
+/// Opens a link inside the app (in-app browser tab). Pass [external] for links that belong to another app
+/// (WhatsApp, file downloads). If the in-app tab cannot open, it falls back to the phone's browser, then to copying the link.
+Future<void> openLink(BuildContext context, String url, {bool external = false}) async {
+  final uri = Uri.parse(url);
+  if (!external) {
+    try {
+      if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) return;
+    } catch (_) {}
+  }
   try {
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (ok) return;
+    if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
   } catch (_) {}
   await Clipboard.setData(ClipboardData(text: url));
   if (context.mounted) {
