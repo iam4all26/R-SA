@@ -235,8 +235,9 @@ Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options
             child: ListView(shrinkWrap: true, children: [
               for (final e in options.entries)
                 ListTile(
-                  title: Text(e.value),
-                  trailing: e.key == selected ? Icon(Icons.check, color: Theme.of(c).colorScheme.primary) : null,
+                  title: Text(e.value, style: e.key == selected ? TextStyle(fontWeight: FontWeight.w800, color: Theme.of(c).colorScheme.primary) : null),
+                  selected: e.key == selected,
+                  selectedTileColor: Theme.of(c).colorScheme.primary.withValues(alpha: 0.08),
                   onTap: () => Navigator.pop(c, e.key),
                 ),
             ]),
