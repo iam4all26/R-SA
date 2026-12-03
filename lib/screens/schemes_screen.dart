@@ -120,24 +120,35 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Card(
-                        child: ListTile(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchemeItemsScreen(schemeId: _i(s['id']), title: s['title'].toString()))),
-                          leading: AccentIcon(Icons.menu_book_outlined, color: cs.primary),
-                          title: Text(s['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-                          subtitle: Text('${s['source']}${s['source'].toString().isEmpty ? '' : '  |  '}${_i(s['topics'])} topics'),
-                          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                            StatusChip(s['premium'] == true ? 'Premium' : 'Free', s['premium'] == true ? _amber : const Color(0xFF1E9E6A)),
-                            PopupMenuButton<String>(
-                              onSelected: (v) async {
-                                if (v == 'edit') {
-                                  await _form(s);
-                                } else if (await confirm(context, 'Delete pack?', 'This deletes "${s['title']}" and all ${_i(s['topics'])} of its topics. This cannot be undone.', 'Delete', color: _red)) {
-                                  if (context.mounted) await _post(context, ref, 'schemes/delete', {'id': s['id']}, [() => ref.invalidate(schemesProvider)]);
-                                }
-                              },
-                              itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Edit')), PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: _red)))],
-                            ),
-                          ]),
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+                            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              AccentIcon(Icons.menu_book_outlined, color: cs.primary),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                  Text(s['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                                  const SizedBox(height: 2),
+                                  Text('${s['source']}${s['source'].toString().isEmpty ? '' : '  |  '}${_i(s['topics'])} topics', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                                  const SizedBox(height: 6),
+                                  StatusChip(s['premium'] == true ? 'Premium' : 'Free', s['premium'] == true ? _amber : const Color(0xFF1E9E6A)),
+                                ]),
+                              ),
+                              PopupMenuButton<String>(
+                                onSelected: (v) async {
+                                  if (v == 'edit') {
+                                    await _form(s);
+                                  } else if (await confirm(context, 'Delete pack?', 'This deletes "${s['title']}" and all ${_i(s['topics'])} of its topics. This cannot be undone.', 'Delete', color: _red)) {
+                                    if (context.mounted) await _post(context, ref, 'schemes/delete', {'id': s['id']}, [() => ref.invalidate(schemesProvider)]);
+                                  }
+                                },
+                                itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Edit')), PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: _red)))],
+                              ),
+                            ]),
+                          ),
                         ),
                       ),
                     ),
@@ -162,6 +173,9 @@ class SchemeItemsScreen extends ConsumerStatefulWidget {
 
 class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
   final _q = TextEditingController();
+  String? _fClass, _fSubject;
+  int? _fTerm;
+  int _limit = 40;
 
   void _refresh() {
     ref.invalidate(schemeItemsProvider(widget.schemeId));
@@ -284,16 +298,60 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
               Expanded(child: GradButton(label: 'Add Topic', icon: Icons.add, onPressed: () => _form(null))),
             ]),
             const SizedBox(height: 12),
-            TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search class, subject or topic...')),
+            TextField(controller: _q, onChanged: (_) => setState(() => _limit = 40), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search topic...')),
             const SizedBox(height: 12),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load topics.', onRetry: () => ref.invalidate(schemeItemsProvider(widget.schemeId))),
               data: (d) {
                 final q = _q.text.trim().toLowerCase();
-                final list = (d['items'] as List).map((e) => Map<String, dynamic>.from(e as Map)).where((i) => q.isEmpty || '${i['class']} ${i['subject']} ${i['topic']}'.toLowerCase().contains(q)).toList();
-                if (list.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No topics yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                final all = (d['items'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                final classes = {for (final i in all) i['class'].toString()}.toList()..sort();
+                final subjects = {for (final i in all) if (_fClass == null || i['class'] == _fClass) i['subject'].toString()}.toList()..sort();
+                final matched = all.where((i) => (_fClass == null || i['class'] == _fClass) && (_fSubject == null || i['subject'] == _fSubject) && (_fTerm == null || _i(i['term']) == _fTerm) && (q.isEmpty || '${i['class']} ${i['subject']} ${i['topic']}'.toLowerCase().contains(q))).toList();
+                final list = matched.take(_limit).toList();
+                final filtered = _fClass != null || _fSubject != null || _fTerm != null;
+                final filters = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Expanded(child: PickField<String>(label: 'Class', value: _fClass ?? '', options: {'': 'All classes', for (final c in classes) c: c}, onChanged: (v) => setState(() {
+                          _fClass = v.isEmpty ? null : v;
+                          _fSubject = null;
+                          _limit = 40;
+                        }))),
+                    const SizedBox(width: 10),
+                    Expanded(child: PickField<String>(label: 'Subject', value: _fSubject ?? '', options: {'': 'All subjects', for (final c in subjects) c: c}, onChanged: (v) => setState(() {
+                          _fSubject = v.isEmpty ? null : v;
+                          _limit = 40;
+                        }))),
+                  ]),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, children: [
+                    ChoiceChip(label: const Text('All terms'), selected: _fTerm == null, onSelected: (_) => setState(() {
+                          _fTerm = null;
+                          _limit = 40;
+                        })),
+                    for (final t in _terms.entries)
+                      ChoiceChip(label: Text(t.value), selected: _fTerm == t.key, onSelected: (_) => setState(() {
+                            _fTerm = t.key;
+                            _limit = 40;
+                          })),
+                  ]),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(children: [
+                      Expanded(child: Text('${matched.length} of ${all.length} topics', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
+                      if (filtered) TextButton(onPressed: () => setState(() {
+                            _fClass = null;
+                            _fSubject = null;
+                            _fTerm = null;
+                            _limit = 40;
+                          }), child: const Text('Clear filters')),
+                    ]),
+                  ),
+                ]);
+                if (list.isEmpty) return Column(children: [filters, Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(all.isEmpty ? 'No topics yet.' : 'No topics match.', style: TextStyle(color: cs.onSurfaceVariant)))))]);
                 return Column(children: [
+                  filters,
                   for (final i in list)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -314,6 +372,7 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
                         ),
                       ),
                     ),
+                  if (matched.length > list.length) Padding(padding: const EdgeInsets.only(top: 4), child: OutlinedButton(onPressed: () => setState(() => _limit += 40), child: Text('Show more (${matched.length - list.length} left)'))),
                 ]);
               },
             ),
