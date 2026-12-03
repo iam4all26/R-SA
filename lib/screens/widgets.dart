@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/theme.dart';
 import 'brand.dart';
+import 'browser_screen.dart';
 
 String naira(num v) {
   final s = v.toStringAsFixed(0);
@@ -195,21 +196,22 @@ class ComingSoonScreen extends StatelessWidget {
   }
 }
 
-/// Opens a link inside the app (in-app browser tab). Pass [external] for links that belong to another app
-/// (WhatsApp, file downloads). If the in-app tab cannot open, it falls back to the phone's browser, then to copying the link.
+/// Opens a link inside the app, in a real in-app browser page. Pass [external] only for links that must leave the app
+/// (WhatsApp, file downloads). Non-web links (tel:, mailto:) always go to the phone.
 Future<void> openLink(BuildContext context, String url, {bool external = false}) async {
-  final uri = Uri.parse(url);
-  if (!external) {
-    try {
-      if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) return;
-    } catch (_) {}
+  final uri = Uri.tryParse(url);
+  if (uri == null) return;
+  final web = uri.scheme == 'http' || uri.scheme == 'https';
+  if (!external && web) {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => InAppBrowserScreen(url: url)));
+    return;
   }
   try {
     if (await launchUrl(uri, mode: LaunchMode.externalApplication)) return;
   } catch (_) {}
   await Clipboard.setData(ClipboardData(text: url));
   if (context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the link here. It was copied instead.')));
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the link. It was copied instead.')));
   }
 }
 
