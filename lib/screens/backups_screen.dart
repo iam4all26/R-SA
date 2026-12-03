@@ -122,7 +122,7 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
                   if (files.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No backups yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
                   for (final f in files)
                     Padding(
-                      padding: const EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Card(
                         child: ListTile(
                           leading: AccentIcon(Icons.folder_zip_outlined, color: cs.primary),

@@ -296,7 +296,7 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('${widget.history.length} payment(s) - ${naira(total)} in total', style: TextStyle(color: cs.onSurfaceVariant))),
               for (final h in widget.history)
                 Padding(
-                  padding: const EdgeInsets.zero,
+                  padding: EdgeInsets.zero,
                   child: Card(
                     child: ListTile(
                       title: Text(h['type'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),

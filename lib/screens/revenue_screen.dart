@@ -104,7 +104,7 @@ class TransactionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.zero,
+      padding: EdgeInsets.zero,
       child: Card(
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),

@@ -39,7 +39,7 @@ class SchoolDetailScreen extends ConsumerWidget {
                 final s = Map<String, dynamic>.from(d['school'] as Map);
                 final active = s['status'] == 'active';
                 Widget menu(IconData icon, String title, String sub, VoidCallback? onTap) => Padding(
-                      padding: const EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Opacity(
                         opacity: onTap == null ? 0.6 : 1,
                         child: Card(

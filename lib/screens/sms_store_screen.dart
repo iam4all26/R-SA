@@ -99,7 +99,7 @@ class SmsStoreScreen extends ConsumerWidget {
                   else
                     for (final b in bundles)
                       Padding(
-                        padding: const EdgeInsets.zero,
+                        padding: EdgeInsets.zero,
                         child: Card(
                           child: ListTile(
                             leading: AccentIcon(Icons.layers_outlined, color: cs.primary),

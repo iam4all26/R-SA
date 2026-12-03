@@ -131,7 +131,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
                 return Column(children: [
                   for (final c in list)
                     Padding(
-                      padding: const EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Card(
                         child: ListTile(
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AcademyVideosScreen(categoryId: _i(c['id']), title: c['title'].toString()))),
@@ -246,7 +246,7 @@ class AcademyVideosScreen extends ConsumerWidget {
                 return Column(children: [
                   for (final v in list)
                     Padding(
-                      padding: const EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Card(
                         child: ListTile(
                           leading: IconButton(icon: Icon(Icons.play_circle_fill, color: cs.primary, size: 34), onPressed: () => openLink(context, _watchUrl(v))),

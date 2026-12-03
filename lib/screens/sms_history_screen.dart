@@ -122,7 +122,7 @@ class _SmsHistoryScreenState extends ConsumerState<SmsHistoryScreen> {
             else
               for (final m in list)
                 Padding(
-                  padding: const EdgeInsets.zero,
+                  padding: EdgeInsets.zero,
                   child: Card(
                     child: ListTile(
                       onTap: () => _detail(m),

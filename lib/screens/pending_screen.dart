@@ -193,7 +193,7 @@ class _ItemCard extends StatelessWidget {
     final sub = it['subdomain'].toString();
     final small = OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700));
     return Padding(
-      padding: const EdgeInsets.zero,
+      padding: EdgeInsets.zero,
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(14),

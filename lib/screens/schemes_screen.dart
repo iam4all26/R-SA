@@ -118,7 +118,7 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
                 return Column(children: [
                   for (final s in list)
                     Padding(
-                      padding: const EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Card(
                         child: InkWell(
                           borderRadius: BorderRadius.circular(18),
@@ -354,7 +354,7 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
                   filters,
                   for (final i in list)
                     Padding(
-                      padding: const EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: Card(
                         child: ListTile(
                           onTap: () => _form(i),

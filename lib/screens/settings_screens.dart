@@ -34,7 +34,7 @@ class GlobalSettingsScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(settingsProvider);
     Widget row(IconData icon, String title, String sub, VoidCallback onTap, {Widget? trailing}) => Padding(
-          padding: const EdgeInsets.zero,
+          padding: EdgeInsets.zero,
           child: Card(
             child: ListTile(
               onTap: onTap,
@@ -236,7 +236,7 @@ class _OtherSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     Widget row(IconData i, String t, String sub, Widget page) => Padding(
-          padding: const EdgeInsets.zero,
+          padding: EdgeInsets.zero,
           child: Card(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: AccentIcon(i, color: cs.primary), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(sub), trailing: const Icon(Icons.chevron_right))),
         );
     return Scaffold(
