@@ -22,7 +22,7 @@ class MoreScreen extends ConsumerWidget {
           SectionTitle(g.key),
           for (final it in g.value)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.zero,
               child: Opacity(
                 opacity: builtTitles.contains(it.title) ? 1 : 0.65,
                 child: Card(

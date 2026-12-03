@@ -117,7 +117,7 @@ class _TrialCodesScreenState extends ConsumerState<TrialCodesScreen> {
                   : Column(children: [
                       for (final c in list)
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.zero,
                           child: Card(
                             child: ListTile(
                               contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),

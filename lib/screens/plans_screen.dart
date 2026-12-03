@@ -62,7 +62,7 @@ class PlansScreen extends ConsumerWidget {
                 return Column(children: [
                   for (final p in plans)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.zero,
                       child: Opacity(
                         opacity: p['active'] == true ? 1 : 0.6,
                         child: Card(

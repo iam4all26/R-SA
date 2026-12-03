@@ -187,7 +187,7 @@ class _SchoolTile extends ConsumerWidget {
     final days = s['days_left'];
     final second = trial ? (days == null ? 'Trial' : (_i(days) > 0 ? '${_i(days)} days' : 'Ended')) : s['plan_name'].toString();
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.zero,
       child: Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(18),

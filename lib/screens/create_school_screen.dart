@@ -292,7 +292,7 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
             else
               for (final p in plans)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.zero,
                   child: Card(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),

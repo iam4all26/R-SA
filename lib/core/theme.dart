@@ -75,7 +75,7 @@ ThemeData buildTheme(Brightness brightness) {
       elevation: 0,
       color: cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: border)),
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.symmetric(vertical: 5), // every card gets breathing room; no need to wrap cards in padding
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: 68,
