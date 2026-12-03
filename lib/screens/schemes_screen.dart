@@ -1,0 +1,325 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api.dart';
+import '../core/data.dart';
+import '../core/session.dart';
+import 'brand.dart';
+import 'school_actions.dart';
+import 'widgets.dart';
+
+int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+const _red = Color(0xFFD33F3F);
+const _amber = Color(0xFFE8890C);
+const _terms = {1: 'First Term', 2: 'Second Term', 3: 'Third Term'};
+
+Future<bool> _post(BuildContext context, WidgetRef ref, String path, Map<String, dynamic> body, List<void Function()> after) async {
+  try {
+    final d = await ref.read(sessionProvider.notifier).call('POST', path, body: body);
+    for (final a in after) {
+      a();
+    }
+    if (context.mounted && d is Map && d['message'] != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(d['message'].toString())));
+    return true;
+  } on ApiException catch (e) {
+    if (context.mounted) await showMessage(context, 'Not done', e.message);
+    return false;
+  }
+}
+
+class SchemesScreen extends ConsumerStatefulWidget {
+  const SchemesScreen({super.key});
+
+  @override
+  ConsumerState<SchemesScreen> createState() => _SchemesScreenState();
+}
+
+class _SchemesScreenState extends ConsumerState<SchemesScreen> {
+  final _q = TextEditingController();
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  Future<void> _form(Map<String, dynamic>? s) async {
+    final title = TextEditingController(text: s?['title']?.toString() ?? '');
+    final source = TextEditingController(text: s?['source']?.toString() ?? '');
+    final desc = TextEditingController(text: s?['description']?.toString() ?? '');
+    var premium = s?['premium'] == true;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(s == null ? 'New Scheme Pack' : 'Edit Scheme Pack', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 14),
+            TextField(controller: title, decoration: const InputDecoration(labelText: 'Title', hintText: 'Lagos State Scheme of Work 2026')),
+            const SizedBox(height: 12),
+            TextField(controller: source, decoration: const InputDecoration(labelText: 'Source label', hintText: 'Lagos State Ministry of Education')),
+            const SizedBox(height: 12),
+            TextField(controller: desc, maxLines: 2, decoration: const InputDecoration(labelText: 'Description')),
+            SwitchListTile(contentPadding: EdgeInsets.zero, value: premium, onChanged: (v) => set(() => premium = v), title: const Text('Premium pack'), subtitle: const Text('Only schools on a premium plan can import it')),
+            const SizedBox(height: 8),
+            GradButton(
+              label: 'Save Pack',
+              icon: Icons.save_outlined,
+              onPressed: () async {
+                if (title.text.trim().isEmpty) {
+                  await showMessage(ctx, 'Check the details', 'Enter a title.');
+                  return;
+                }
+                Navigator.pop(ctx);
+                await _post(context, ref, 'schemes/save', {'id': s?['id'] ?? 0, 'title': title.text.trim(), 'source': source.text.trim(), 'description': desc.text.trim(), 'premium': premium ? 1 : 0}, [() => ref.invalidate(schemesProvider)]);
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
+    title.dispose();
+    source.dispose();
+    desc.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final data = ref.watch(schemesProvider);
+    return Scaffold(
+      appBar: brandBar(context, back: true),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(schemesProvider);
+          try {
+            await ref.read(schemesProvider.future);
+          } catch (_) {}
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            const PageHeader(title: 'Global Scheme Library', subtitle: 'Manage scheme packs and topics', icon: Icons.layers_outlined),
+            const SizedBox(height: 14),
+            TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search scheme pack...')),
+            const SizedBox(height: 10),
+            GradButton(label: 'Add Scheme Pack', icon: Icons.add, onPressed: () => _form(null)),
+            const SizedBox(height: 14),
+            data.when(
+              loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+              error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load schemes.', onRetry: () => ref.invalidate(schemesProvider)),
+              data: (all) {
+                final q = _q.text.trim().toLowerCase();
+                final list = all.where((s) => q.isEmpty || '${s['title']} ${s['source']}'.toLowerCase().contains(q)).toList();
+                if (list.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No scheme packs yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                return Column(children: [
+                  for (final s in list)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Card(
+                        child: ListTile(
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchemeItemsScreen(schemeId: _i(s['id']), title: s['title'].toString()))),
+                          leading: AccentIcon(Icons.menu_book_outlined, color: cs.primary),
+                          title: Text(s['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: Text('${s['source']}${s['source'].toString().isEmpty ? '' : '  |  '}${_i(s['topics'])} topics'),
+                          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                            StatusChip(s['premium'] == true ? 'Premium' : 'Free', s['premium'] == true ? _amber : const Color(0xFF1E9E6A)),
+                            PopupMenuButton<String>(
+                              onSelected: (v) async {
+                                if (v == 'edit') {
+                                  await _form(s);
+                                } else if (await confirm(context, 'Delete pack?', 'This deletes "${s['title']}" and all ${_i(s['topics'])} of its topics. This cannot be undone.', 'Delete', color: _red)) {
+                                  if (context.mounted) await _post(context, ref, 'schemes/delete', {'id': s['id']}, [() => ref.invalidate(schemesProvider)]);
+                                }
+                              },
+                              itemBuilder: (_) => const [PopupMenuItem(value: 'edit', child: Text('Edit')), PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: _red)))],
+                            ),
+                          ]),
+                        ),
+                      ),
+                    ),
+                ]);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SchemeItemsScreen extends ConsumerStatefulWidget {
+  final int schemeId;
+  final String title;
+  const SchemeItemsScreen({super.key, required this.schemeId, required this.title});
+
+  @override
+  ConsumerState<SchemeItemsScreen> createState() => _SchemeItemsScreenState();
+}
+
+class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
+  final _q = TextEditingController();
+
+  void _refresh() {
+    ref.invalidate(schemeItemsProvider(widget.schemeId));
+    ref.invalidate(schemesProvider);
+  }
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  Future<void> _form(Map<String, dynamic>? it) async {
+    final cls = TextEditingController(text: it?['class']?.toString() ?? '');
+    final subject = TextEditingController(text: it?['subject']?.toString() ?? '');
+    final week = TextEditingController(text: it == null ? '' : '${it['week']}');
+    final topic = TextEditingController(text: it?['topic']?.toString() ?? '');
+    final obj = TextEditingController(text: it?['objectives']?.toString() ?? '');
+    var term = it == null ? 1 : _i(it['term']);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, set) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(it == null ? 'Add Topic' : 'Edit Topic', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(child: TextField(controller: cls, decoration: const InputDecoration(labelText: 'Class', hintText: 'JSS 1'))),
+              const SizedBox(width: 10),
+              Expanded(child: TextField(controller: subject, decoration: const InputDecoration(labelText: 'Subject', hintText: 'Mathematics'))),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(flex: 3, child: PickField<int>(label: 'Term', value: term, options: _terms, onChanged: (v) => set(() => term = v))),
+              const SizedBox(width: 10),
+              Expanded(flex: 2, child: TextField(controller: week, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Week (1-20)'))),
+            ]),
+            const SizedBox(height: 12),
+            TextField(controller: topic, decoration: const InputDecoration(labelText: 'Topic title')),
+            const SizedBox(height: 12),
+            TextField(controller: obj, maxLines: 3, decoration: const InputDecoration(labelText: 'Learning objectives')),
+            const SizedBox(height: 16),
+            GradButton(
+              label: 'Save Topic',
+              icon: Icons.save_outlined,
+              onPressed: () async {
+                final w = int.tryParse(week.text.trim()) ?? 0;
+                if (cls.text.trim().isEmpty || subject.text.trim().isEmpty || topic.text.trim().isEmpty || w < 1 || w > 20) {
+                  await showMessage(ctx, 'Check the details', 'Class, subject, topic and a week from 1 to 20 are required.');
+                  return;
+                }
+                Navigator.pop(ctx);
+                await _post(context, ref, 'schemes/item/save', {'scheme_id': widget.schemeId, 'id': it?['id'] ?? 0, 'class': cls.text.trim(), 'subject': subject.text.trim(), 'term': term, 'week': w, 'topic': topic.text.trim(), 'objectives': obj.text.trim()}, [_refresh]);
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
+    for (final c in [cls, subject, week, topic, obj]) {
+      c.dispose();
+    }
+  }
+
+  Future<void> _bulk() async {
+    final text = TextEditingController();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Bulk Import', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          const Text('One topic per line:\nClass | Subject | Term | Week | Topic | Objectives\nExample: JSS 1 | Mathematics | 1 | 2 | Fractions | Add and subtract fractions', style: TextStyle(fontSize: 13)),
+          const SizedBox(height: 12),
+          TextField(controller: text, maxLines: 8, style: const TextStyle(fontFamily: 'monospace', fontSize: 13), decoration: const InputDecoration(hintText: 'Paste your lines here...')),
+          const SizedBox(height: 14),
+          GradButton(
+            label: 'Import Topics',
+            icon: Icons.file_upload_outlined,
+            onPressed: () async {
+              if (text.text.trim().isEmpty) return;
+              Navigator.pop(ctx);
+              await _post(context, ref, 'schemes/bulk', {'scheme_id': widget.schemeId, 'text': text.text}, [_refresh]);
+            },
+          ),
+        ]),
+      ),
+    );
+    text.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final data = ref.watch(schemeItemsProvider(widget.schemeId));
+    return Scaffold(
+      appBar: brandBar(context, back: true),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(schemeItemsProvider(widget.schemeId));
+          try {
+            await ref.read(schemeItemsProvider(widget.schemeId).future);
+          } catch (_) {}
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            PageHeader(title: widget.title, subtitle: 'Topics in this scheme pack', icon: Icons.list_alt_outlined),
+            const SizedBox(height: 14),
+            Row(children: [
+              Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: _bulk, icon: const Icon(Icons.file_upload_outlined), label: const Text('Bulk Import'))),
+              const SizedBox(width: 10),
+              Expanded(child: GradButton(label: 'Add Topic', icon: Icons.add, onPressed: () => _form(null))),
+            ]),
+            const SizedBox(height: 12),
+            TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search class, subject or topic...')),
+            const SizedBox(height: 12),
+            data.when(
+              loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+              error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load topics.', onRetry: () => ref.invalidate(schemeItemsProvider(widget.schemeId))),
+              data: (d) {
+                final q = _q.text.trim().toLowerCase();
+                final list = (d['items'] as List).map((e) => Map<String, dynamic>.from(e as Map)).where((i) => q.isEmpty || '${i['class']} ${i['subject']} ${i['topic']}'.toLowerCase().contains(q)).toList();
+                if (list.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No topics yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                return Column(children: [
+                  for (final i in list)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Card(
+                        child: ListTile(
+                          onTap: () => _form(i),
+                          title: Text(i['topic'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: Text('${i['class']}  |  ${i['subject']}\n${_terms[_i(i['term'])] ?? 'Term ${i['term']}'}, Week ${i['week']}'),
+                          isThreeLine: true,
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline, color: _red),
+                            onPressed: () async {
+                              if (await confirm(context, 'Delete topic?', '"${i['topic']}" will be removed.', 'Delete', color: _red) && context.mounted) {
+                                await _post(context, ref, 'schemes/item/delete', {'scheme_id': widget.schemeId, 'id': i['id']}, [_refresh]);
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                ]);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

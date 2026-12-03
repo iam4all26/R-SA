@@ -6,6 +6,7 @@ import 'brand.dart';
 import 'school_actions.dart';
 import 'school_forms.dart';
 import 'schools_screen.dart' show statusColor, statusText;
+import 'menu_screen.dart';
 import 'widgets.dart';
 
 class SchoolDetailScreen extends ConsumerWidget {
@@ -98,7 +99,7 @@ class SchoolDetailScreen extends ConsumerWidget {
                   menu(Icons.mail_outline, 'Subscription & Payment', 'Plan, status and payment history',
                       () => go(SubscriptionScreen(school: s, plans: (d['plans'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(), history: (d['history'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()))),
                   menu(Icons.support_agent_outlined, 'Support & Access', 'Login link, school address and welcome message', () => go(SupportScreen(school: s))),
-                  menu(Icons.settings_outlined, 'School Settings', 'Menu, features and configurations', null),
+                  menu(Icons.settings_outlined, 'School Settings', 'Menu, features and configurations', () => go(const MenuEditorScreen())),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(

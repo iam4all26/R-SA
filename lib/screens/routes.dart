@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'catalog.dart';
 import 'create_school_screen.dart';
 import 'plans_screen.dart';
+import 'academy_screen.dart';
+import 'schemes_screen.dart';
+import 'menu_screen.dart';
+import 'gender_screen.dart';
 import 'sms_store_screen.dart';
 import 'sms_history_screen.dart';
 import 'broadcast_screen.dart';
@@ -26,10 +30,18 @@ Widget screenFor(SaItem it) {
       return const BroadcastScreen();
     case 'SMS Gateway':
       return const SmsGatewayScreen();
+    case 'Recordly Academy':
+      return const AcademyScreen();
+    case 'Global Scheme Library':
+      return const SchemesScreen();
+    case 'Global Menu Editor':
+      return const MenuEditorScreen();
+    case 'Gender Dictionary':
+      return const GenderScreen();
     default:
       return ComingSoonScreen(title: it.title, subtitle: it.sub, icon: it.icon);
   }
 }
 
 /// Items that are already built (used to hide the "Soon" chip).
-const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway'};
+const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway', 'Recordly Academy', 'Global Scheme Library', 'Global Menu Editor', 'Gender Dictionary'};

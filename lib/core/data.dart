@@ -45,3 +45,33 @@ final smsStoreProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) 
   final d = await ref.read(sessionProvider.notifier).call('GET', 'sms/store');
   return Map<String, dynamic>.from(d as Map);
 });
+
+/// Academy categories (with video counts) and the audience/plan choices.
+final academyCategoriesProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'academy/categories');
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// Videos of one Academy category.
+final academyVideosProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>((ref, id) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'academy/videos', query: {'category_id': id});
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// Global scheme packs.
+final schemesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>((ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'schemes') as Map);
+  return (d['schemes'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+});
+
+/// Topics of one scheme pack.
+final schemeItemsProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>((ref, id) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'schemes/items', query: {'scheme_id': id});
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// Global menu for one role.
+final menuProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, String>((ref, role) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'menu', query: {'role': role});
+  return Map<String, dynamic>.from(d as Map);
+});
