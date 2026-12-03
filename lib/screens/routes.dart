@@ -6,6 +6,12 @@ import 'academy_screen.dart';
 import 'schemes_screen.dart';
 import 'menu_screen.dart';
 import 'gender_screen.dart';
+import 'settings_screens.dart';
+import 'ai_screen.dart';
+import 'smtp_screen.dart';
+import 'backups_screen.dart';
+import 'migration_screen.dart';
+import 'referrals_screen.dart';
 import 'sms_store_screen.dart';
 import 'sms_history_screen.dart';
 import 'broadcast_screen.dart';
@@ -38,10 +44,22 @@ Widget screenFor(SaItem it) {
       return const MenuEditorScreen();
     case 'Gender Dictionary':
       return const GenderScreen();
+    case 'Global Settings':
+      return const GlobalSettingsScreen();
+    case 'AI Configuration':
+      return const AiScreen();
+    case 'SMTP Configuration':
+      return const SmtpScreen();
+    case 'System Backups':
+      return const BackupsScreen();
+    case 'SQL Migration':
+      return const MigrationScreen();
+    case 'Referral Management':
+      return const ReferralsScreen();
     default:
       return ComingSoonScreen(title: it.title, subtitle: it.sub, icon: it.icon);
   }
 }
 
 /// Items that are already built (used to hide the "Soon" chip).
-const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway', 'Recordly Academy', 'Global Scheme Library', 'Global Menu Editor', 'Gender Dictionary'};
+const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway', 'Recordly Academy', 'Global Scheme Library', 'Global Menu Editor', 'Gender Dictionary', 'Global Settings', 'AI Configuration', 'SMTP Configuration', 'System Backups', 'SQL Migration', 'Referral Management'};

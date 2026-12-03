@@ -75,3 +75,39 @@ final menuProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, Str
   final d = await ref.read(sessionProvider.notifier).call('GET', 'menu', query: {'role': role});
   return Map<String, dynamic>.from(d as Map);
 });
+
+/// Global settings (platform name, registration, support contacts, Paystack public key).
+final settingsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'settings') as Map);
+  return Map<String, dynamic>.from(d['settings'] as Map);
+});
+
+/// AI providers: presets, what is saved (keys are never sent) and which one is active.
+final aiProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'ai');
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// SMTP email settings (the password is never sent).
+final smtpProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'smtp') as Map);
+  return Map<String, dynamic>.from(d['settings'] as Map);
+});
+
+/// Backup files and the databases that can be backed up.
+final backupsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'backups');
+  return Map<String, dynamic>.from(d as Map);
+});
+
+/// Last SQL migration run (or null).
+final migrationLogProvider = FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'migration/log') as Map);
+  return d['log'] == null ? null : Map<String, dynamic>.from(d['log'] as Map);
+});
+
+/// Referral programme: settings, recent referrals and coupons, and the school list.
+final referralsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'referrals');
+  return Map<String, dynamic>.from(d as Map);
+});
