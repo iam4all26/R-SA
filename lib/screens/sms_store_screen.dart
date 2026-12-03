@@ -23,7 +23,7 @@ String _units(int v) {
 class SmsStoreScreen extends ConsumerWidget {
   const SmsStoreScreen({super.key});
 
-  Future<void> _run(BuildContext context, WidgetRef ref, Future<dynamic> Function() job, {String? okTitle}) async {
+  Future<void> _run(BuildContext context, WidgetRef ref, Future<dynamic> Function() job) async {
     try {
       final d = await job();
       ref.invalidate(smsStoreProvider);

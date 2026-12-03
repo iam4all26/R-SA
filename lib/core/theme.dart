@@ -57,7 +57,6 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     // No tick marks on selected tabs/chips anywhere in the app - the highlighted colour shows what is active.
     chipTheme: const ChipThemeData(showCheckmark: false),
-    segmentedButtonTheme: const SegmentedButtonThemeData(showSelectedIcon: false),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),

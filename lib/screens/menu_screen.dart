@@ -178,6 +178,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
             const PageHeader(title: 'Global Menu Editor', subtitle: 'Manage platform menu for all schools', icon: Icons.format_list_bulleted),
             const SizedBox(height: 14),
             SegmentedButton<bool>(
+              showSelectedIcon: false,
               segments: const [ButtonSegment(value: false, label: Text('Menu Items')), ButtonSegment(value: true, label: Text('Tools'))],
               selected: {_tools},
               onSelectionChanged: (s) => setState(() => _tools = s.first),

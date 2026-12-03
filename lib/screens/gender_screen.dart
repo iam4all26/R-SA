@@ -144,6 +144,7 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
               ]),
               const SizedBox(height: 14),
               SegmentedButton<bool>(
+                showSelectedIcon: false,
                 segments: const [ButtonSegment(value: false, label: Text('Add Single Name'), icon: Icon(Icons.person_add_alt)), ButtonSegment(value: true, label: Text('Bulk Import'), icon: Icon(Icons.upload_file))],
                 selected: {_bulkMode},
                 onSelectionChanged: (s) => setState(() => _bulkMode = s.first),
