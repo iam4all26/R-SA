@@ -250,35 +250,60 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
       final kids = (it['children'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
       return Card(
         child: Column(children: [
-          ListTile(
-            leading: CircleAvatar(backgroundColor: color.withValues(alpha: 0.14), child: Icon(biIcon(it['icon'].toString()), color: color, size: 20)),
-            title: Text(it['label'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text('Dropdown  |  ${kids.length} items'),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.add_circle_outline, color: Color(0xFF1E9E6A)), onPressed: () => _form(menu, parentId: _i(it['id']))), actions]),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 4, 0),
+            child: Row(children: [
+              CircleAvatar(backgroundColor: color.withValues(alpha: 0.14), child: Icon(biIcon(it['icon'].toString()), color: color, size: 20)),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(it['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                Text('Dropdown  |  ${kids.length} items', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+              ])),
+            ]),
           ),
-          for (var c = 0; c < kids.length; c++)
-            ListTile(
-              dense: true,
-              contentPadding: const EdgeInsets.only(left: 32, right: 4),
-              leading: Icon(biIcon(kids[c]['icon'].toString()), size: 20, color: cs.onSurfaceVariant),
-              title: Text(kids[c]['label'].toString(), style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text(kids[c]['url'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
-              trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          Align(alignment: Alignment.centerRight, child: Row(mainAxisSize: MainAxisSize.min, children: [IconButton(visualDensity: VisualDensity.compact, tooltip: 'Add item inside', icon: const Icon(Icons.add_circle_outline, color: Color(0xFF1E9E6A)), onPressed: () => _form(menu, parentId: _i(it['id']))), actions])),
+          for (var c = 0; c < kids.length; c++) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 8, 4, 0),
+              child: Row(children: [
+                Icon(biIcon(kids[c]['icon'].toString()), size: 20, color: cs.onSurfaceVariant),
+                const SizedBox(width: 10),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(kids[c]['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(kids[c]['url'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                ])),
+              ]),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
                 _arrows(kids, c),
                 IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _form(menu, item: kids[c])),
                 IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline, size: 20, color: _red), onPressed: () => _delete(kids[c])),
               ]),
             ),
+          ],
+          const SizedBox(height: 4),
         ]),
       );
     }
     return Card(
-      child: ListTile(
-        leading: CircleAvatar(backgroundColor: color.withValues(alpha: 0.14), child: Icon(biIcon(it['icon'].toString()), color: color, size: 20)),
-        title: Text(it['label'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(it['url'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
-        trailing: actions,
-      ),
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 0),
+          child: Row(children: [
+            CircleAvatar(backgroundColor: color.withValues(alpha: 0.14), child: Icon(biIcon(it['icon'].toString()), color: color, size: 20)),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(it['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(it['url'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            ])),
+          ]),
+        ),
+        Align(alignment: Alignment.centerRight, child: actions),
+        const SizedBox(height: 2),
+      ]),
     );
   }
 }

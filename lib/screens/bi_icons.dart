@@ -21,5 +21,5 @@ IconData biIcon(String name) {
     'backpack': Icons.backpack_outlined, 'pc-display': Icons.computer_outlined, 'laptop': Icons.laptop, 'wifi': Icons.wifi, 'star': Icons.star_outline,
     'list-check': Icons.checklist, 'list-ul': Icons.list, 'layers': Icons.layers_outlined, 'palette': Icons.palette_outlined, 'camera': Icons.photo_camera_outlined,
   };
-  return map[n] ?? Icons.circle_outlined;
+  return map[n] ?? Icons.link;
 }
