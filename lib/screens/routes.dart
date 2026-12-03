@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'catalog.dart';
 import 'create_school_screen.dart';
 import 'plans_screen.dart';
+import 'sms_store_screen.dart';
+import 'sms_history_screen.dart';
+import 'broadcast_screen.dart';
+import 'sms_gateway_screen.dart';
 import 'trial_codes_screen.dart';
 import 'widgets.dart';
 
@@ -14,10 +18,18 @@ Widget screenFor(SaItem it) {
       return const PlansScreen();
     case 'Trial Codes':
       return const TrialCodesScreen();
+    case 'SMS Reseller Store':
+      return const SmsStoreScreen();
+    case 'SMS History':
+      return const SmsHistoryScreen();
+    case 'Broadcast System':
+      return const BroadcastScreen();
+    case 'SMS Gateway':
+      return const SmsGatewayScreen();
     default:
       return ComingSoonScreen(title: it.title, subtitle: it.sub, icon: it.icon);
   }
 }
 
 /// Items that are already built (used to hide the "Soon" chip).
-const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes'};
+const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway'};

@@ -1,0 +1,368 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api.dart';
+import '../core/data.dart';
+import '../core/session.dart';
+import '../core/theme.dart';
+import 'brand.dart';
+import 'school_actions.dart';
+import 'widgets.dart';
+
+int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+double _d(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+String _units(int v) {
+  final s = v.toString();
+  final b = StringBuffer();
+  for (var i = 0; i < s.length; i++) {
+    if (i > 0 && (s.length - i) % 3 == 0) b.write(',');
+    b.write(s[i]);
+  }
+  return b.toString();
+}
+
+class SmsStoreScreen extends ConsumerWidget {
+  const SmsStoreScreen({super.key});
+
+  Future<void> _run(BuildContext context, WidgetRef ref, Future<dynamic> Function() job, {String? okTitle}) async {
+    try {
+      final d = await job();
+      ref.invalidate(smsStoreProvider);
+      if (context.mounted && d is Map && d['message'] != null) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(d['message'].toString())));
+      }
+    } on ApiException catch (e) {
+      if (context.mounted) await showMessage(context, 'Not done', e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final store = ref.watch(smsStoreProvider);
+    return Scaffold(
+      appBar: brandBar(context, back: true),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(smsStoreProvider);
+          try {
+            await ref.read(smsStoreProvider.future);
+          } catch (_) {}
+        },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            const PageHeader(title: 'SMS Reseller Store', subtitle: 'Platform SMS management and sales', icon: Icons.send_outlined),
+            const SizedBox(height: 14),
+            store.when(
+              loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+              error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load the SMS store.', onRetry: () => ref.invalidate(smsStoreProvider)),
+              data: (d) {
+                final bundles = (d['bundles'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                final queue = (d['queue'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                final schools = (d['schools'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                final purchases = (d['purchases'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(18)),
+                    child: Row(children: [
+                      const Icon(Icons.account_balance_wallet_outlined, color: Colors.white, size: 34),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          const Text('Wallet Balance', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          FittedBox(fit: BoxFit.scaleDown, child: Text(naira(_d(d['wallet'])), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800))),
+                        ]),
+                      ),
+                      FilledButton(
+                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: kSaPurple, minimumSize: const Size(96, 40)),
+                        onPressed: () => openLink(context, 'https://www.80kobo.com'),
+                        child: const Text('+ Top Up'),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(children: [
+                    Expanded(child: _Tile(icon: Icons.add_circle_outline, label: 'Add Credit', onTap: () => _addCredit(context, ref, schools))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _Tile(icon: Icons.layers_outlined, label: 'SMS Units', onTap: () => _unitsSheet(context, d, schools, purchases))),
+                    const SizedBox(width: 10),
+                    Expanded(child: _Tile(icon: Icons.shopping_cart_outlined, label: 'Purchase Queue', badge: queue.length, onTap: () => _queueSheet(context, ref, queue))),
+                  ]),
+                  Row(children: [
+                    const Expanded(child: SectionTitle('Pricing Tiers')),
+                    TextButton(onPressed: () => _bundleSheet(context, ref, bundles), child: const Text('Manage')),
+                  ]),
+                  if (bundles.isEmpty)
+                    Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No bundles yet. Tap Manage to add one.', style: TextStyle(color: cs.onSurfaceVariant)))))
+                  else
+                    for (final b in bundles)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Card(
+                          child: ListTile(
+                            leading: AccentIcon(Icons.layers_outlined, color: cs.primary),
+                            title: Text('${_units(_i(b['units']))} units', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            subtitle: Text('${naira(_d(b['price']))}  |  ${naira(_d(b['price']) / (_i(b['units']) == 0 ? 1 : _i(b['units'])))} / unit'),
+                            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                              StatusChip(b['active'] == true ? 'Active' : 'Off', b['active'] == true ? const Color(0xFF1E9E6A) : const Color(0xFF8A8FA3)),
+                              IconButton(icon: const Icon(Icons.more_vert), onPressed: () => _bundleSheet(context, ref, bundles)),
+                            ]),
+                          ),
+                        ),
+                      ),
+                ]);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _addCredit(BuildContext context, WidgetRef ref, List<Map<String, dynamic>> schools) async {
+    int? tid;
+    final units = TextEditingController();
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) => Padding(
+          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('Add SMS Credit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            const Text('Manually credit units to a school. Use this only for payments you have confirmed.', style: TextStyle(fontSize: 13)),
+            const SizedBox(height: 14),
+            PickField<int>(label: 'School', value: tid, options: {for (final s in schools) _i(s['id']): '${s['name']}  (${_units(_i(s['units']))})'}, onChanged: (v) => set(() => tid = v)),
+            const SizedBox(height: 12),
+            TextField(controller: units, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Units to credit')),
+            const SizedBox(height: 16),
+            GradButton(
+              label: 'Credit Units',
+              icon: Icons.add,
+              onPressed: () async {
+                final n = int.tryParse(units.text.trim()) ?? 0;
+                if (tid == null || n < 1) {
+                  await showMessage(c, 'Check the details', 'Choose a school and enter the units.');
+                  return;
+                }
+                final ok = await confirm(c, 'Credit units?', 'Add ${_units(n)} units to this school now. This cannot be undone from the app.', 'Credit');
+                if (!ok) return;
+                if (c.mounted) Navigator.pop(c);
+                if (context.mounted) {
+                  await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/credit', body: {'tenant_id': tid, 'units': n}));
+                }
+              },
+            ),
+          ]),
+        ),
+      ),
+    );
+    units.dispose();
+  }
+
+  Future<void> _unitsSheet(BuildContext context, Map<String, dynamic> d, List<Map<String, dynamic>> schools, List<Map<String, dynamic>> purchases) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
+            const Text('SMS Units', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: StatCard(icon: Icons.payments_outlined, label: 'Revenue', value: naira(_d(d['revenue'])), color: const Color(0xFF1E9E6A))),
+              const SizedBox(width: 10),
+              Expanded(child: StatCard(icon: Icons.sell_outlined, label: 'Units sold', value: _units(_i(d['units_sold'])), color: const Color(0xFF5B3BCA))),
+            ]),
+            const SizedBox(height: 10),
+            Row(children: [
+              Expanded(child: StatCard(icon: Icons.inventory_2_outlined, label: 'Outstanding units', value: _units(_i(d['outstanding_units'])), color: const Color(0xFFE8890C))),
+              const SizedBox(width: 10),
+              Expanded(child: StatCard(icon: Icons.sms_outlined, label: 'Raw SMS owed (x${_i(d['rate'])})', value: _units(_i(d['raw_liability'])), color: const Color(0xFFD64B7A))),
+            ]),
+            const SectionTitle('School balances'),
+            for (final s in schools)
+              ListTile(contentPadding: EdgeInsets.zero, title: Text(s['name'].toString()), trailing: Text(_units(_i(s['units'])), style: const TextStyle(fontWeight: FontWeight.w800))),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _queueSheet(BuildContext context, WidgetRef ref, List<Map<String, dynamic>> queue) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
+            const Text('Purchase Queue', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 4),
+            const Text('Approve only after you have confirmed the payment succeeded (for example on Paystack).', style: TextStyle(fontSize: 13)),
+            const SizedBox(height: 12),
+            if (queue.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Center(child: Text('Nothing waiting.'))),
+            for (final p in queue)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(p['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text('${_units(_i(p['units']))} units  |  ${naira(_d(p['amount']))}'),
+                    Text('Ref: ${p['reference']}  |  ${fmtDate(p['created_at'].toString())}', style: const TextStyle(fontSize: 12)),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          icon: const Icon(Icons.check),
+                          label: const Text('Approve'),
+                          onPressed: () async {
+                            final ok = await confirm(c, 'Approve purchase?', 'Credit ${_units(_i(p['units']))} units to ${p['school']}?', 'Approve');
+                            if (!ok) return;
+                            if (c.mounted) Navigator.pop(c);
+                            if (context.mounted) await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/purchases/approve', body: {'id': p['id']}));
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFD33F3F)),
+                          icon: const Icon(Icons.close),
+                          label: const Text('Decline'),
+                          onPressed: () async {
+                            final ok = await confirm(c, 'Decline purchase?', 'No units will be credited.', 'Decline', color: const Color(0xFFD33F3F));
+                            if (!ok) return;
+                            if (c.mounted) Navigator.pop(c);
+                            if (context.mounted) await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/purchases/decline', body: {'id': p['id']}));
+                          },
+                        ),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _bundleSheet(BuildContext context, WidgetRef ref, List<Map<String, dynamic>> bundles) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
+            const Text('Manage Pricing Tiers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 10),
+            GradButton(label: 'Add Bundle', icon: Icons.add, onPressed: () {
+              Navigator.pop(c);
+              _bundleForm(context, ref, null, bundles.length + 1);
+            }),
+            const SizedBox(height: 10),
+            for (final b in bundles)
+              Card(
+                child: ListTile(
+                  title: Text('${_units(_i(b['units']))} units - ${naira(_d(b['price']))}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  subtitle: Text('Order ${b['sort_order']}  |  ${b['active'] == true ? 'Active' : 'Off'}'),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Switch(
+                      value: b['active'] == true,
+                      onChanged: (_) async {
+                        Navigator.pop(c);
+                        await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/bundles/toggle', body: {'id': b['id']}));
+                      },
+                    ),
+                    IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
+                      Navigator.pop(c);
+                      _bundleForm(context, ref, b, _i(b['sort_order']));
+                    }),
+                  ]),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _bundleForm(BuildContext context, WidgetRef ref, Map<String, dynamic>? b, int order) async {
+    final units = TextEditingController(text: b == null ? '' : '${_i(b['units'])}');
+    final price = TextEditingController(text: b == null ? '' : _d(b['price']).toStringAsFixed(0));
+    final sort = TextEditingController(text: '$order');
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(b == null ? 'Add Bundle' : 'Edit Bundle', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 14),
+          TextField(controller: units, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Units')),
+          const SizedBox(height: 12),
+          TextField(controller: price, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Price (naira)')),
+          const SizedBox(height: 12),
+          TextField(controller: sort, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Display order')),
+          const SizedBox(height: 16),
+          GradButton(
+            label: 'Save Bundle',
+            icon: Icons.save_outlined,
+            onPressed: () async {
+              final u = int.tryParse(units.text.trim()) ?? 0;
+              final p = double.tryParse(price.text.trim()) ?? 0;
+              if (u <= 0 || p <= 0) {
+                await showMessage(c, 'Check the details', 'Enter the units and a price above zero.');
+                return;
+              }
+              Navigator.pop(c);
+              await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/bundles/save', body: {'id': b?['id'] ?? 0, 'units': u, 'price': p, 'sort_order': int.tryParse(sort.text.trim()) ?? 1}));
+            },
+          ),
+        ]),
+      ),
+    );
+    units.dispose();
+    price.dispose();
+    sort.dispose();
+  }
+}
+
+class _Tile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int badge;
+  final VoidCallback onTap;
+  const _Tile({required this.icon, required this.label, required this.onTap, this.badge = 0});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
+          child: Column(children: [
+            Badge(isLabelVisible: badge > 0, label: Text('$badge'), child: Icon(icon, color: cs.primary, size: 28)),
+            const SizedBox(height: 6),
+            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    );
+  }
+}

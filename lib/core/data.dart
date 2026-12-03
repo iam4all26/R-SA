@@ -39,3 +39,9 @@ final trialCodesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>
   final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'trial_codes') as Map);
   return (d['codes'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
 });
+
+/// SMS Reseller Store: wallet, totals, pricing tiers, purchase queue and school balances.
+final smsStoreProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'sms/store');
+  return Map<String, dynamic>.from(d as Map);
+});
