@@ -1,0 +1,2 @@
+S6b App - fix build (extract at repo root)
+lib/screens/app_versions_screen.dart (changed: missing theme import for kSaGradient)

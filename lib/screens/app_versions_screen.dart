@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
 import 'school_actions.dart';
 import 'widgets.dart';
