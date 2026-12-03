@@ -111,3 +111,9 @@ final referralsProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref)
   final d = await ref.read(sessionProvider.notifier).call('GET', 'referrals');
   return Map<String, dynamic>.from(d as Map);
 });
+
+/// App version control: releases, the current rule per app + platform, and the choices for the form.
+final releasesProvider = FutureProvider.autoDispose<Map<String, dynamic>>((ref) async {
+  final d = await ref.read(sessionProvider.notifier).call('GET', 'releases');
+  return Map<String, dynamic>.from(d as Map);
+});

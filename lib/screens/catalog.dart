@@ -33,5 +33,6 @@ const Map<String, List<SaItem>> saGroups = {
     SaItem('System Backups', 'Create and manage platform backups', Icons.backup_outlined),
     SaItem('SQL Migration', 'Run SQL across all schools', Icons.storage_outlined),
     SaItem('Referral Management', 'Referral programme and rewards', Icons.card_giftcard_outlined),
+    SaItem('App Versions', 'Control app updates for all schools', Icons.system_update_outlined),
   ],
 };
