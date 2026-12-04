@@ -7,6 +7,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import 'catalog.dart';
+import 'routes.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -145,6 +146,7 @@ class _Body extends StatelessWidget {
           _Stat(icon: Icons.warning_amber_rounded, color: const Color(0xFFE5484D), label: 'Pending Actions', value: '${_i(pending['total'])}', onTap: onPending),
         ],
       ),
+      _Shortcuts(onOpen: onOpen, onPending: onPending, pending: _i(pending['total'])),
       const SizedBox(height: 12),
       AppCard(
         child: Padding(
@@ -172,16 +174,6 @@ class _Body extends StatelessWidget {
           ]),
         ),
       ),
-      const SectionTitle('Quick Actions'),
-      Row(children: [
-        Expanded(child: _Quick(icon: Icons.add_business_outlined, label: 'Add School', onTap: () => onOpen(saGroups['Schools & Plans']![0]))),
-        const SizedBox(width: 8),
-        Expanded(child: _Quick(icon: Icons.how_to_reg_outlined, label: 'Pending Signups', onTap: onPending)),
-        const SizedBox(width: 8),
-        Expanded(child: _Quick(icon: Icons.send_outlined, label: 'Broadcast SMS', onTap: () => onOpen(saGroups['SMS']![2]))),
-        const SizedBox(width: 8),
-        Expanded(child: _Quick(icon: Icons.settings_outlined, label: 'System Settings', onTap: () => onOpen(saGroups['System Control']![3]))),
-      ]),
     ]);
   }
 }
@@ -218,29 +210,6 @@ class _Stat extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Quick extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  const _Quick({required this.icon, required this.label, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => AppCard(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(4, 14, 4, 12),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28),
-              const SizedBox(height: 8),
-              Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11.5, height: 1.15)),
-            ]),
-          ),
-        ),
-      );
 }
 
 class _GrowthPainter extends CustomPainter {
@@ -292,5 +261,126 @@ extension on Canvas {
   void drawn(TextPainter tp, Offset p, Size size) {
     final dx = (p.dx - tp.width / 2).clamp(0.0, size.width - tp.width);
     tp.paint(this, Offset(dx, size.height - tp.height));
+  }
+}
+
+
+/// Tools the owner can pin to the home page so they are one tap away. Saved on the phone.
+const String _kShortcutsPref = 'home_shortcuts_v1';
+const String _kPendingShortcut = 'Pending Signups';
+const List<String> _kDefaultShortcuts = ['Create School', _kPendingShortcut, 'SMS Reseller Store', 'Broadcast System', 'Subscription Plans', 'Trial Codes', 'App Versions', 'Global Settings'];
+
+class ShortcutsNotifier extends Notifier<List<String>> {
+  @override
+  List<String> build() => ref.read(prefsProvider).getStringList(_kShortcutsPref) ?? _kDefaultShortcuts;
+
+  Future<void> set(List<String> v) async {
+    state = v;
+    await ref.read(prefsProvider).setStringList(_kShortcutsPref, v);
+  }
+}
+
+final shortcutsProvider = NotifierProvider<ShortcutsNotifier, List<String>>(ShortcutsNotifier.new);
+
+/// Every tool that can be pinned: the Pending Signups page plus all built pages from the catalog.
+List<SaItem> _pinnable() => [
+      const SaItem(_kPendingShortcut, 'New registrations and renewals', Icons.how_to_reg_outlined),
+      for (final g in saGroups.values) ...g,
+    ];
+
+class _Shortcuts extends ConsumerWidget {
+  final void Function(SaItem) onOpen;
+  final VoidCallback onPending;
+  final int pending;
+  const _Shortcuts({required this.onOpen, required this.onPending, required this.pending});
+
+  Future<void> _customize(BuildContext context, WidgetRef ref) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => Consumer(builder: (c, ref, _) {
+        final chosen = ref.watch(shortcutsProvider);
+        final all = _pinnable().where((e) => e.title == _kPendingShortcut || builtTitles.contains(e.title)).toList();
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.8),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                child: Row(children: [
+                  const Expanded(child: Text('Home shortcuts', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
+                  TextButton(onPressed: () => ref.read(shortcutsProvider.notifier).set(_kDefaultShortcuts), child: const Text('Reset')),
+                ]),
+              ),
+              Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 6), child: Text('Switch on the tools you open most. ${chosen.length} pinned.', style: TextStyle(fontSize: 13, color: Theme.of(c).colorScheme.onSurfaceVariant))),
+              Flexible(
+                child: ListView(shrinkWrap: true, children: [
+                  for (final it in all)
+                    SwitchListTile(
+                      secondary: Icon(it.icon, color: Theme.of(c).colorScheme.primary),
+                      title: Text(it.title, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      value: chosen.contains(it.title),
+                      onChanged: (on) {
+                        final next = [...chosen]..remove(it.title);
+                        if (on) next.add(it.title);
+                        // keep the catalog order so the grid stays tidy
+                        final order = all.map((e) => e.title).toList();
+                        next.sort((a, b) => order.indexOf(a).compareTo(order.indexOf(b)));
+                        ref.read(shortcutsProvider.notifier).set(next);
+                      },
+                    ),
+                ]),
+              ),
+            ]),
+          ),
+        );
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final chosen = ref.watch(shortcutsProvider);
+    final byTitle = {for (final e in _pinnable()) e.title: e};
+    final items = [for (final t in chosen) if (byTitle[t] != null) byTitle[t]!];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 0, 6),
+        child: Row(children: [
+          Expanded(child: Text('Shortcuts', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500))),
+          TextButton.icon(onPressed: () => _customize(context, ref), icon: const Icon(Icons.tune, size: 18), label: const Text('Customize')),
+        ]),
+      ),
+      if (items.isEmpty)
+        AppCard(child: Padding(padding: const EdgeInsets.all(18), child: Center(child: Text('No shortcuts yet. Tap Customize to pin your tools.', style: TextStyle(color: cs.onSurfaceVariant)))))
+      else
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 0.82,
+          children: [
+            for (final it in items)
+              AppCard(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: () => it.title == _kPendingShortcut ? onPending() : onOpen(it),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Badge(isLabelVisible: it.title == _kPendingShortcut && pending > 0, label: Text('$pending'), child: Icon(it.icon, color: cs.primary, size: 28)),
+                      const SizedBox(height: 8),
+                      Text(it.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11, height: 1.15)),
+                    ]),
+                  ),
+                ),
+              ),
+          ],
+        ),
+    ]);
   }
 }
