@@ -127,14 +127,14 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
         if (await confirm(context, 'Discard entry?', 'What you typed has not been added.', 'Discard') && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'Gender Dictionary'),
         body: RefreshIndicator(
           onRefresh: () => _load(reset: true),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              const PageHeader(title: 'Gender Dictionary', subtitle: 'Manage name to gender mapping', icon: Icons.groups_outlined),
+              const PageHeader(showTitle: false, title: 'Gender Dictionary', subtitle: 'Manage name to gender mapping', icon: Icons.groups_outlined),
               const SizedBox(height: 14),
               Row(children: [
                 Expanded(child: _Stat('Total', _n(_total), cs.primary)),

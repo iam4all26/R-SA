@@ -70,7 +70,7 @@ class _TrialCodesScreenState extends ConsumerState<TrialCodesScreen> {
     final plans = plansAsync.valueOrNull ?? const <Map<String, dynamic>>[];
     final planOpts = <String, String>{for (final p in plans) p['slug'].toString(): p['name'].toString()};
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Trial Codes'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(trialCodesProvider);
@@ -83,7 +83,7 @@ class _TrialCodesScreenState extends ConsumerState<TrialCodesScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Trial Codes', subtitle: 'Generate and manage trial access', icon: Icons.confirmation_number_outlined),
+            const PageHeader(showTitle: false, title: 'Trial Codes', subtitle: 'Generate and manage trial access', icon: Icons.confirmation_number_outlined),
             const SizedBox(height: 14),
             AppCard(
               child: Padding(

@@ -132,11 +132,11 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
         if (leave && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'Broadcast System'),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Broadcast System', subtitle: 'Send SMS to multiple schools', icon: Icons.send_outlined),
+            const PageHeader(showTitle: false, title: 'Broadcast System', subtitle: 'Send SMS to multiple schools', icon: Icons.send_outlined),
             const SizedBox(height: 14),
             if (_loading)
               const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))

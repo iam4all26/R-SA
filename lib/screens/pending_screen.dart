@@ -120,7 +120,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     final shown = _tab == 0 ? signups : renewals;
 
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Pending Signups'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(pendingProvider);
@@ -132,7 +132,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            PageHeader(
+            PageHeader(showTitle: false, 
               title: 'Pending Signups',
               subtitle: 'New registrations and renewal requests',
               trailing: Container(

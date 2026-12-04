@@ -135,7 +135,9 @@ class PageHeader extends StatelessWidget {
   final String subtitle;
   final IconData? icon;
   final Widget? trailing;
-  const PageHeader({super.key, required this.title, required this.subtitle, this.icon, this.trailing});
+  /// False when the screen's top bar already shows the title.
+  final bool showTitle;
+  const PageHeader({super.key, required this.title, required this.subtitle, this.icon, this.trailing, this.showTitle = true});
 
   @override
   Widget build(BuildContext context) {
@@ -143,9 +145,11 @@ class PageHeader extends StatelessWidget {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          Text(subtitle, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.8), fontSize: 13)),
+          if (showTitle) ...[
+            Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+          ],
+          Text(subtitle, style: TextStyle(color: cs.onSurface.withValues(alpha: showTitle ? 0.8 : 0.7), fontSize: showTitle ? 13 : 14)),
         ]),
       ),
       if (trailing != null) trailing! else if (icon != null) Icon(icon, color: cs.primary, size: 30),
@@ -155,7 +159,7 @@ class PageHeader extends StatelessWidget {
 
 /// Top bar. Inside a page it is just a back arrow (the page title is already on the page).
 /// On the home tabs [showBrand] adds the logo and Super Admin pill; [bell] is the notifications button.
-AppBar brandBar(BuildContext context, {required bool back, Widget? bell, bool showBrand = false}) {
+AppBar brandBar(BuildContext context, {required bool back, Widget? bell, bool showBrand = false, String? title}) {
   return AppBar(
     automaticallyImplyLeading: false,
     leadingWidth: back ? 52 : 0,
@@ -167,7 +171,7 @@ AppBar brandBar(BuildContext context, {required bool back, Widget? bell, bool sh
             SizedBox(width: 10),
             Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: SaPill())),
           ])
-        : null,
+        : (title == null ? null : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
     actions: [if (bell != null) bell, const SizedBox(width: 6)],
   );
 }

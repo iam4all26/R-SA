@@ -14,7 +14,7 @@ class SmtpScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(smtpProvider);
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'SMTP Configuration'),
       body: data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: ErrorBox(e is ApiException ? e.message : 'Could not load the email settings.', onRetry: () => ref.invalidate(smtpProvider))),
@@ -75,7 +75,7 @@ class _SmtpFormState extends ConsumerState<_SmtpForm> {
         if (await confirm(context, 'Discard changes?', 'Your changes have not been saved.', 'Discard') && context.mounted) Navigator.pop(context);
       },
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const PageHeader(title: 'SMTP Configuration', subtitle: 'Configure email server for notifications', icon: Icons.mail_outline),
+        const PageHeader(showTitle: false, title: 'SMTP Configuration', subtitle: 'Configure email server for notifications', icon: Icons.mail_outline),
         const SizedBox(height: 14),
         TextField(controller: _host, onChanged: (_) => touch(), keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'SMTP Host', hintText: 'smtp.example.com')),
         const SizedBox(height: 12),

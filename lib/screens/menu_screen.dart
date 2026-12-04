@@ -164,7 +164,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
     final data = ref.watch(menuProvider(_role));
     final menu = data.valueOrNull;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Global Menu Editor'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(menuProvider(_role));
@@ -176,7 +176,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Global Menu Editor', subtitle: 'Manage platform menu for all schools', icon: Icons.format_list_bulleted),
+            const PageHeader(showTitle: false, title: 'Global Menu Editor', subtitle: 'Manage platform menu for all schools', icon: Icons.format_list_bulleted),
             const SizedBox(height: 14),
             SegmentedButton<bool>(
               showSelectedIcon: false,

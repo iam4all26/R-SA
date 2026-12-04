@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/data.dart';
 import 'catalog.dart';
@@ -20,7 +21,12 @@ class ShellScreen extends ConsumerStatefulWidget {
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   int _index = 0;
 
-  void go(int i) => setState(() => _index = i);
+  final List<int> _replay = [1, 0, 0, 0]; // bumped each time a tab is opened so its cards animate again
+
+  void go(int i) => setState(() {
+        _index = i;
+        _replay[i]++;
+      });
 
   void _openItem(SaItem it) => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => screenFor(it)),
@@ -77,12 +83,13 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         context,
         back: false,
         showBrand: _index == 0,
+        title: const ['', 'Manage Schools', 'Revenue', 'More'][_index],
         bell: IconButton(
           onPressed: () => _showPending(data),
           icon: Badge(isLabelVisible: pending > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 26)),
         ),
       ),
-      body: IndexedStack(index: _index, children: pages),
+      body: IndexedStack(index: _index, children: [for (var i = 0; i < pages.length; i++) ReplayScope(token: _replay[i], child: pages[i])]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: go,

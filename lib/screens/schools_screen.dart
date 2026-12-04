@@ -94,6 +94,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           PageHeader(
+            showTitle: false,
             title: 'Manage Schools',
             subtitle: 'All registered schools on the platform',
             trailing: FilledButton.icon(

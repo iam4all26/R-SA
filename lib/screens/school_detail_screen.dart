@@ -19,7 +19,7 @@ class SchoolDetailScreen extends ConsumerWidget {
     final async = ref.watch(schoolDetailProvider(id));
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'School Details'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schoolDetailProvider(id));
@@ -31,7 +31,7 @@ class SchoolDetailScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'School Details', subtitle: 'Manage this school'),
+            const PageHeader(showTitle: false, title: 'School Details', subtitle: 'Manage this school'),
             const SizedBox(height: 14),
             async.when(
               loading: () => const Padding(padding: EdgeInsets.only(top: 80), child: Center(child: CircularProgressIndicator())),

@@ -87,7 +87,7 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(backupsProvider);
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'System Backups'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(backupsProvider);
@@ -99,7 +99,7 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'System Backups', subtitle: 'Create and manage platform backups', icon: Icons.list_alt_outlined),
+            const PageHeader(showTitle: false, title: 'System Backups', subtitle: 'Create and manage platform backups', icon: Icons.list_alt_outlined),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),

@@ -127,11 +127,11 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
         if (await _discard(context) && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'School Information'),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'School Information', subtitle: 'Profile, logo and contact details'),
+            const PageHeader(showTitle: false, title: 'School Information', subtitle: 'Profile, logo and contact details'),
             const SizedBox(height: 16),
             Center(child: SchoolAvatar(_logo, size: 96)),
             const SizedBox(height: 10),
@@ -255,11 +255,11 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         if (await _discard(context) && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'Subscription & Payment'),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Subscription & Payment', subtitle: 'Plan, status and payment history'),
+            const PageHeader(showTitle: false, title: 'Subscription & Payment', subtitle: 'Plan, status and payment history'),
             const SizedBox(height: 16),
             PickField<String>(
               label: 'Account status',
@@ -361,11 +361,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Support & Access'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const PageHeader(title: 'Support & Access', subtitle: 'Login link, school address and welcome message'),
+          const PageHeader(showTitle: false, title: 'Support & Access', subtitle: 'Login link, school address and welcome message'),
           const SectionTitle('Login as admin'),
           AppCard(
             child: Padding(
@@ -513,11 +513,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Welcome message'),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const PageHeader(title: 'Welcome message', subtitle: 'Send the login details to the school'),
+          const PageHeader(showTitle: false, title: 'Welcome message', subtitle: 'Send the login details to the school'),
           const SizedBox(height: 14),
           if (_error != null)
             ErrorBox(_error!, onRetry: _load)

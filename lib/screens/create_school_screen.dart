@@ -215,11 +215,11 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
         if (await confirm(context, 'Discard this form?', 'The school has not been created yet.', 'Discard') && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'Create School'),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
-            const PageHeader(title: 'Create School', subtitle: 'Manually provision a new school', icon: Icons.add_business_outlined),
+            const PageHeader(showTitle: false, title: 'Create School', subtitle: 'Manually provision a new school', icon: Icons.add_business_outlined),
             _label('School profile'),
             Center(
               child: GestureDetector(

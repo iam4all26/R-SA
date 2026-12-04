@@ -133,11 +133,11 @@ class _SmsGatewayScreenState extends ConsumerState<SmsGatewayScreen> {
         if (leave && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'SMS Gateway'),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'SMS Gateway', subtitle: 'Configure SMS API for sending messages', icon: Icons.chat_bubble_outline),
+            const PageHeader(showTitle: false, title: 'SMS Gateway', subtitle: 'Configure SMS API for sending messages', icon: Icons.chat_bubble_outline),
             const SizedBox(height: 14),
             if (_loading)
               const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))

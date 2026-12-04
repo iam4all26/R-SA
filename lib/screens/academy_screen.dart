@@ -102,7 +102,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
     final data = ref.watch(academyCategoriesProvider);
     final meta = data.valueOrNull;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Recordly Academy'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(academyCategoriesProvider);
@@ -114,7 +114,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Recordly Academy', subtitle: 'Manage training categories and videos', icon: Icons.school_outlined),
+            const PageHeader(showTitle: false, title: 'Recordly Academy', subtitle: 'Manage training categories and videos', icon: Icons.school_outlined),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search category...'))),
@@ -213,7 +213,7 @@ class AcademyVideosScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(academyVideosProvider(categoryId));
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: title),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => VideoFormScreen(categoryId: categoryId)));
@@ -236,7 +236,7 @@ class AcademyVideosScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
           children: [
-            PageHeader(title: title, subtitle: 'Manage videos for this category', icon: Icons.video_library_outlined),
+            PageHeader(showTitle: false, title: title, subtitle: 'Manage videos for this category', icon: Icons.video_library_outlined),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
@@ -392,9 +392,9 @@ class _VideoFormScreenState extends ConsumerState<VideoFormScreen> {
         if (await confirm(context, 'Discard changes?', 'Your changes have not been saved.', 'Discard') && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: widget.video == null ? 'Add Video' : 'Edit Video'),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          PageHeader(title: widget.video == null ? 'Add Video' : 'Edit Video', subtitle: 'YouTube, direct link or uploaded file', icon: Icons.video_call_outlined),
+          PageHeader(showTitle: false, title: widget.video == null ? 'Add Video' : 'Edit Video', subtitle: 'YouTube, direct link or uploaded file', icon: Icons.video_call_outlined),
           const SizedBox(height: 14),
           TextField(controller: _title, onChanged: (_) => touch(), decoration: const InputDecoration(labelText: 'Title')),
           const SizedBox(height: 12),

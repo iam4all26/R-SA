@@ -18,7 +18,7 @@ class MoreScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        const PageHeader(title: 'More', subtitle: 'All platform tools and administrative functions'),
+        const PageHeader(showTitle: false, title: 'More', subtitle: 'All platform tools and administrative functions'),
         for (final g in saGroups.entries) ...[
           SectionTitle(g.key),
           for (final it in g.value)

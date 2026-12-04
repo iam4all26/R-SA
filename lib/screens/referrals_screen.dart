@@ -169,7 +169,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(referralsProvider);
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Referral & Rewards'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(referralsProvider);
@@ -181,7 +181,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Referral & Rewards', subtitle: 'Growth settings and manual rewards', icon: Icons.card_giftcard_outlined),
+            const PageHeader(showTitle: false, title: 'Referral & Rewards', subtitle: 'Growth settings and manual rewards', icon: Icons.card_giftcard_outlined),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),

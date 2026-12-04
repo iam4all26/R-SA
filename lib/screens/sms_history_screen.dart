@@ -90,14 +90,14 @@ class _SmsHistoryScreenState extends ConsumerState<SmsHistoryScreen> {
     final cs = Theme.of(context).colorScheme;
     final list = _shown;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'SMS History'),
       body: RefreshIndicator(
         onRefresh: () => _load(reset: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'SMS History', subtitle: 'Platform SMS sending logs and records', icon: Icons.send_outlined),
+            const PageHeader(showTitle: false, title: 'SMS History', subtitle: 'Platform SMS sending logs and records', icon: Icons.send_outlined),
             const SizedBox(height: 14),
             TextField(controller: _search, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search message, sender or date...')),
             const SizedBox(height: 10),

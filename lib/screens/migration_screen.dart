@@ -61,9 +61,9 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
         if (await confirm(context, 'Discard SQL?', 'The SQL you typed has not been run.', 'Discard') && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: 'SQL Migration'),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          const PageHeader(title: 'SQL Migration', subtitle: 'Run database migration across all schools', icon: Icons.storage_outlined),
+          const PageHeader(showTitle: false, title: 'SQL Migration', subtitle: 'Run database migration across all schools', icon: Icons.storage_outlined),
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),

@@ -41,7 +41,7 @@ class SmsStoreScreen extends ConsumerWidget {
     final cs = Theme.of(context).colorScheme;
     final store = ref.watch(smsStoreProvider);
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'SMS Reseller Store'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(smsStoreProvider);
@@ -53,7 +53,7 @@ class SmsStoreScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'SMS Reseller Store', subtitle: 'Platform SMS management and sales', icon: Icons.send_outlined),
+            const PageHeader(showTitle: false, title: 'SMS Reseller Store', subtitle: 'Platform SMS management and sales', icon: Icons.send_outlined),
             const SizedBox(height: 14),
             store.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),

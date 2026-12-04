@@ -1,26 +1,56 @@
 import 'package:flutter/material.dart';
 
-/// Fades and slides its child up a little when it first appears. [index] staggers items in a list.
+/// Tells the animated widgets below it to play again (the home tabs bump this each time you open them).
+class ReplayScope extends InheritedWidget {
+  final int token;
+  const ReplayScope({super.key, required this.token, required super.child});
+
+  static int of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<ReplayScope>()?.token ?? 0;
+
+  @override
+  bool updateShouldNotify(ReplayScope old) => old.token != token;
+}
+
+/// Fades and slides its child up when it appears. Items lower on the screen start a little later,
+/// so a page of cards cascades in from the top. Plays again when a [ReplayScope] above it changes.
 class FadeSlideIn extends StatefulWidget {
   final Widget child;
-  final int index;
-  const FadeSlideIn({super.key, required this.child, this.index = 0});
+  const FadeSlideIn({super.key, required this.child});
 
   @override
   State<FadeSlideIn> createState() => _FadeSlideInState();
 }
 
 class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _c;
-  late final Animation<double> _a;
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  int _token = -1;
+  int _run = 0;
 
   @override
-  void initState() {
-    super.initState();
-    final delay = (widget.index.clamp(0, 8)) * 60;
-    final total = 380 + delay;
-    _c = AnimationController(vsync: this, duration: Duration(milliseconds: total))..forward();
-    _a = CurvedAnimation(parent: _c, curve: Interval(delay / total, 1, curve: Curves.easeOutCubic));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final t = ReplayScope.of(context);
+    if (t != _token) {
+      _token = t;
+      _play();
+    }
+  }
+
+  void _play() {
+    final run = ++_run;
+    _c.value = 0;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || run != _run) return;
+      var delay = 0;
+      final box = context.findRenderObject();
+      if (box is RenderBox && box.hasSize && box.attached) {
+        final dy = box.localToGlobal(Offset.zero).dy.clamp(0.0, 1400.0);
+        delay = (dy / 1400 * 450).round();
+      }
+      await Future<void>.delayed(Duration(milliseconds: delay));
+      if (mounted && run == _run) _c.forward(from: 0);
+    });
   }
 
   @override
@@ -33,7 +63,7 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _a,
         child: widget.child,
-        builder: (_, child) => Opacity(opacity: _a.value, child: Transform.translate(offset: Offset(0, 14 * (1 - _a.value)), child: child)),
+        builder: (_, child) => Opacity(opacity: _a.value, child: Transform.translate(offset: Offset(0, 28 * (1 - _a.value)), child: child)),
       );
 }
 
@@ -68,7 +98,7 @@ class CountUpText extends StatelessWidget {
     if (target == null || target < 10 || raw.length > 12) return Text(text, style: style);
     final hasCommas = m.group(0)!.contains(',');
     return TweenAnimationBuilder<double>(
-      key: ValueKey(text),
+      key: ValueKey('$text-${ReplayScope.of(context)}'),
       tween: Tween(begin: 0, end: 1),
       duration: const Duration(milliseconds: 900),
       curve: Curves.easeOutCubic,

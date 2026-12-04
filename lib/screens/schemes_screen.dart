@@ -91,7 +91,7 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(schemesProvider);
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Global Scheme Library'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schemesProvider);
@@ -103,7 +103,7 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Global Scheme Library', subtitle: 'Manage scheme packs and topics', icon: Icons.layers_outlined),
+            const PageHeader(showTitle: false, title: 'Global Scheme Library', subtitle: 'Manage scheme packs and topics', icon: Icons.layers_outlined),
             const SizedBox(height: 14),
             TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search scheme pack...')),
             const SizedBox(height: 10),
@@ -279,7 +279,7 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(schemeItemsProvider(widget.schemeId));
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: widget.title),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schemeItemsProvider(widget.schemeId));
@@ -291,7 +291,7 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            PageHeader(title: widget.title, subtitle: 'Topics in this scheme pack', icon: Icons.list_alt_outlined),
+            PageHeader(showTitle: false, title: widget.title, subtitle: 'Topics in this scheme pack', icon: Icons.list_alt_outlined),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: _bulk, icon: const Icon(Icons.file_upload_outlined), label: const Text('Bulk Import'))),

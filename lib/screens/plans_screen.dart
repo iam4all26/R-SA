@@ -30,7 +30,7 @@ class PlansScreen extends ConsumerWidget {
     final async = ref.watch(plansProvider);
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Subscription Plans'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(plansProvider);
@@ -42,7 +42,7 @@ class PlansScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            PageHeader(
+            PageHeader(showTitle: false, 
               title: 'Subscription Plans',
               subtitle: 'Manage platform plans and pricing',
               trailing: FilledButton.icon(
@@ -192,11 +192,11 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
         if (await confirm(context, 'Discard changes?', 'You have changes that are not saved.', 'Discard') && context.mounted) Navigator.of(context).pop();
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: _editing ? 'Edit Plan' : 'Create Plan'),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            PageHeader(title: _editing ? 'Edit Plan' : 'Create Plan', subtitle: 'Name, price and what the plan includes'),
+            PageHeader(showTitle: false, title: _editing ? 'Edit Plan' : 'Create Plan', subtitle: 'Name, price and what the plan includes'),
             const SizedBox(height: 16),
             TextField(controller: _name, onChanged: (_) => _d0(), textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Plan name', hintText: 'e.g. Standard Termly')),
             const SizedBox(height: 12),

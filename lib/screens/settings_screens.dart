@@ -48,7 +48,7 @@ class GlobalSettingsScreen extends ConsumerWidget {
         );
     void go(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w)).then((_) => ref.invalidate(settingsProvider));
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Global Settings'),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(settingsProvider);
@@ -60,7 +60,7 @@ class GlobalSettingsScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(title: 'Global Settings', subtitle: 'Platform configuration and integrations', icon: Icons.settings_outlined),
+            const PageHeader(showTitle: false, title: 'Global Settings', subtitle: 'Platform configuration and integrations', icon: Icons.settings_outlined),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
@@ -111,9 +111,9 @@ class _FormPageState extends ConsumerState<_FormPage> {
         if (await confirm(context, 'Discard changes?', 'Your changes have not been saved.', 'Discard') && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: brandBar(context, back: true),
+        appBar: brandBar(context, back: true, title: widget.title),
         body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          PageHeader(title: widget.title, subtitle: widget.subtitle, icon: widget.icon),
+          PageHeader(showTitle: false, title: widget.title, subtitle: widget.subtitle, icon: widget.icon),
           const SizedBox(height: 14),
           ...widget.fields(() => setState(() => _dirty = true)),
           const SizedBox(height: 18),
@@ -241,9 +241,9 @@ class _OtherSettingsScreen extends StatelessWidget {
           child: AppCard(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: AccentIcon(i, color: cs.primary), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w500)), subtitle: Text(sub), trailing: const Icon(Icons.chevron_right))),
         );
     return Scaffold(
-      appBar: brandBar(context, back: true),
+      appBar: brandBar(context, back: true, title: 'Other Settings'),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        const PageHeader(title: 'Other Settings', subtitle: 'General platform configurations', icon: Icons.tune),
+        const PageHeader(showTitle: false, title: 'Other Settings', subtitle: 'General platform configurations', icon: Icons.tune),
         const SizedBox(height: 14),
         row(Icons.auto_awesome_outlined, 'AI Configuration', 'Provider, model and prompt', const AiScreen()),
         row(Icons.mail_outline, 'SMTP Configuration', 'Email server for notifications', const SmtpScreen()),
