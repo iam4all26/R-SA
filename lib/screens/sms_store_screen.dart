@@ -78,7 +78,7 @@ class SmsStoreScreen extends ConsumerWidget {
                       ),
                       FilledButton(
                         style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: kSaPurple, minimumSize: const Size(96, 40)),
-                        onPressed: () => openLink(context, 'https://www.80kobo.com'),
+                        onPressed: () => openLink(context, 'https://www.80kobosms.com'),
                         child: const Text('+ Top Up'),
                       ),
                     ]),
