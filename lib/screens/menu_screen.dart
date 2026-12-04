@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -85,7 +86,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
         builder: (ctx, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(isEdit ? 'Edit Menu Item' : 'Add Menu Item', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(isEdit ? 'Edit Menu Item' : 'Add Menu Item', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             if (!isEdit) ...[
               PickField<String>(label: 'Apply to', value: scope, options: const {'everyone': 'Everyone (all roles)', 'all_staff': 'All staff (not students/parents)', 'specific': 'One role only'}, onChanged: (v) => set(() => scope = v)),
@@ -185,11 +186,11 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
             ),
             const SizedBox(height: 12),
             if (_tools) ...[
-              Card(
+              AppCard(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Text('Rebuild menu cache', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    const Text('Rebuild menu cache', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                     const SizedBox(height: 4),
                     Text('Every school reads its menu from a saved file that is updated automatically after each change. Use this if a school still shows an old menu.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
                     const SizedBox(height: 12),
@@ -214,7 +215,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
                 error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load the menu.', onRetry: () => ref.invalidate(menuProvider(_role))),
                 data: (d) {
                   final items = (d['items'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-                  if (items.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No menu items for this role.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                  if (items.isEmpty) return AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No menu items for this role.', style: TextStyle(color: cs.onSurfaceVariant)))));
                   return Column(children: [
                     for (var k = 0; k < items.length; k++) _topCard(cs, d, items, k),
                   ]);
@@ -242,14 +243,14 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
       IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline, size: 20, color: _red), onPressed: () => _delete(it)),
     ]);
     if (type == 'header') {
-      return Card(color: cs.secondaryContainer, child: ListTile(dense: true, title: Text(it['label'].toString().toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1)), trailing: actions));
+      return AppCard(color: cs.secondaryContainer, child: ListTile(dense: true, title: Text(it['label'].toString().toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 12, letterSpacing: 1)), trailing: actions));
     }
     if (type == 'separator') {
-      return Card(child: ListTile(dense: true, title: Row(children: [const Expanded(child: Divider()), const SizedBox(width: 8), Text('SEPARATOR', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)), const SizedBox(width: 8), const Expanded(child: Divider())]), trailing: actions));
+      return AppCard(child: ListTile(dense: true, title: Row(children: [const Expanded(child: Divider()), const SizedBox(width: 8), Text('SEPARATOR', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)), const SizedBox(width: 8), const Expanded(child: Divider())]), trailing: actions));
     }
     if (type == 'dropdown') {
       final kids = (it['children'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-      return Card(
+      return AppCard(
         child: Column(children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 4, 0),
@@ -257,7 +258,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
               CircleAvatar(backgroundColor: color.withValues(alpha: 0.14), child: Icon(biIcon(it['icon'].toString()), color: color, size: 20)),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(it['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                Text(it['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
                 Text('Dropdown  |  ${kids.length} items', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
               ])),
             ]),
@@ -271,7 +272,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
                 Icon(biIcon(kids[c]['icon'].toString()), size: 20, color: cs.onSurfaceVariant),
                 const SizedBox(width: 10),
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(kids[c]['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                  Text(kids[c]['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                   Text(kids[c]['url'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                 ])),
               ]),
@@ -289,7 +290,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
         ]),
       );
     }
-    return Card(
+    return AppCard(
       child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 4, 0),
@@ -297,7 +298,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
             CircleAvatar(backgroundColor: color.withValues(alpha: 0.14), child: Icon(biIcon(it['icon'].toString()), color: color, size: 20)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(it['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+              Text(it['label'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
               Text(it['url'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
             ])),
           ]),

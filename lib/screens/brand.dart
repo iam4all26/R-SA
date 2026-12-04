@@ -73,7 +73,7 @@ class Wordmark extends StatelessWidget {
         TextSpan(text: 'Recordly', style: TextStyle(color: ink)),
         const TextSpan(text: '.ng', style: TextStyle(color: kBrandBlue)),
       ]),
-      style: TextStyle(fontFamily: 'Poppins', fontSize: size, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+      style: TextStyle(fontFamily: 'Poppins', fontSize: size, fontWeight: FontWeight.w500, letterSpacing: -0.5),
     );
   }
 }
@@ -91,7 +91,7 @@ class SaPill extends StatelessWidget {
       decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(40)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (large) ...[const Icon(Icons.workspace_premium, color: Colors.white, size: 24), const SizedBox(width: 8)],
-        Text('Super Admin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 20 * f, fontFamily: 'Poppins')),
+        Text('Super Admin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 20 * f, fontFamily: 'Poppins')),
       ]),
     );
   }
@@ -123,7 +123,7 @@ class GradButton extends StatelessWidget {
                   ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
                   : Row(mainAxisSize: MainAxisSize.min, children: [
                       if (icon != null) ...[Icon(icon, color: Colors.white, size: 22), const SizedBox(width: 8)],
-                      Text(label, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
+                      Text(label, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w500)),
                     ]),
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -58,7 +59,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
         builder: (c, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(r == null ? 'Publish Update' : 'Edit Release', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(r == null ? 'Publish Update' : 'Edit Release', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: PickField<String>(label: 'App', value: app, options: apps, onChanged: (v) => set(() => app = v))),
@@ -72,7 +73,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
               Expanded(child: TextField(controller: build, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Build number', hintText: '42', helperText: 'Number after the +'))),
             ]),
             const SizedBox(height: 14),
-            const Text('Update type', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text('Update type', style: TextStyle(fontWeight: FontWeight.w500)),
             const SizedBox(height: 8),
             SegmentedButton<String>(
               showSelectedIcon: false,
@@ -121,11 +122,11 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
     final st = all.firstWhere((x) => x['app'] == _app && x['platform'] == _platform, orElse: () => <String, dynamic>{});
     final total = _i(st['total']);
     final builds = (st['builds'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    return Card(
+    return AppCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Who is using what', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          Text('Who is using what', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
           const SizedBox(height: 2),
           Text(total == 0 ? 'No phones have checked in yet. Counts appear once people open the updated app.' : '$total phone${total == 1 ? '' : 's'} active in the last 30 days', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
           for (final b in builds)
@@ -133,7 +134,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
               padding: const EdgeInsets.only(top: 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Expanded(child: Text('Build ${b['build']}${'${b['version']}'.isEmpty ? '' : '  (${b['version']})'}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Expanded(child: Text('Build ${b['build']}${'${b['version']}'.isEmpty ? '' : '  (${b['version']})'}', style: const TextStyle(fontWeight: FontWeight.w500))),
                   Text('${b['devices']} phones  -  ${b['percent']}%', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                 ]),
                 const SizedBox(height: 6),
@@ -192,7 +193,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${apps[_app]} - ${platforms[_platform]}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                       const SizedBox(height: 4),
-                      Text(latest == 0 ? 'No release published' : 'Latest: ${rule['latest_version']} (build $latest)', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                      Text(latest == 0 ? 'No release published' : 'Latest: ${rule['latest_version']} (build $latest)', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w500)),
                       const SizedBox(height: 6),
                       Text(
                         latest == 0
@@ -209,17 +210,17 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                   const SizedBox(height: 7),
                   GradButton(label: 'Publish Update', icon: Icons.add, onPressed: meta == null ? null : () => _form(meta)),
                   const SectionTitle('Release history'),
-                  if (list.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No releases for this app and platform yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
+                  if (list.isEmpty) AppCard(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No releases for this app and platform yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
                   for (final r in list)
                     Opacity(
                       opacity: r['active'] == true ? 1 : 0.55,
-                      child: Card(
+                      child: AppCard(
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
                           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text('${r['version']}  (build ${r['build']})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                                Text('${r['version']}  (build ${r['build']})', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                                 const SizedBox(height: 6),
                                 Wrap(spacing: 6, runSpacing: 6, children: [
                                   StatusChip(r['type'] == 'force' ? 'Force' : 'Optional', r['type'] == 'force' ? _red : _amber),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -158,19 +159,19 @@ class _SmsGatewayScreenState extends ConsumerState<SmsGatewayScreen> {
               const SizedBox(height: 12),
               TextField(controller: _sender, maxLength: 11, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Sender Name', counterText: '')),
               const SizedBox(height: 8),
-              Card(
+              AppCard(
                 child: SwitchListTile(
                   value: _dnd,
                   onChanged: (v) => setState(() {
                     _dnd = v;
                     _dirty = true;
                   }),
-                  title: const Text('Force DND (Do Not Disturb)', style: TextStyle(fontWeight: FontWeight.w700)),
+                  title: const Text('Force DND (Do Not Disturb)', style: TextStyle(fontWeight: FontWeight.w500)),
                   subtitle: const Text('Filter out numbers in DND list'),
                 ),
               ),
               const SizedBox(height: 8),
-              Card(
+              AppCard(
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Row(children: [
@@ -179,7 +180,7 @@ class _SmsGatewayScreenState extends ConsumerState<SmsGatewayScreen> {
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text('Wallet Balance', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-                        Text(naira(_balance), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: cs.primary)),
+                        Text(naira(_balance), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: cs.primary)),
                       ]),
                     ),
                     Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

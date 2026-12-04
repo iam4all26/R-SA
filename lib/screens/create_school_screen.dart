@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -182,7 +183,7 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
     }
   }
 
-  Widget _label(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 18, 0, 10), child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)));
+  Widget _label(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 18, 0, 10), child: Text(t, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)));
 
   @override
   Widget build(BuildContext context) {
@@ -253,7 +254,7 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
                 hintText: 'imperial',
                 suffixText: '.recordly.ng',
                 helperText: _domainMsg.isEmpty ? 'Letters and numbers only' : _domainMsg,
-                helperStyle: TextStyle(color: _domainOk == true ? const Color(0xFF1E9E6A) : (_domainOk == false ? const Color(0xFFE5484D) : null), fontWeight: FontWeight.w600),
+                helperStyle: TextStyle(color: _domainOk == true ? const Color(0xFF1E9E6A) : (_domainOk == false ? const Color(0xFFE5484D) : null), fontWeight: FontWeight.w500),
               ),
             ),
             const SizedBox(height: 12),
@@ -293,7 +294,7 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
               for (final p in plans)
                 Padding(
                   padding: EdgeInsets.zero,
-                  child: Card(
+                  child: AppCard(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                       side: BorderSide(color: _plan == p['slug'] ? cs.primary : cs.outlineVariant, width: _plan == p['slug'] ? 2 : 1),
@@ -301,9 +302,9 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
                     child: ListTile(
                       onTap: () => _setPlan(p['slug'].toString(), _d(p['price'])),
                       leading: Icon(_plan == p['slug'] ? Icons.radio_button_checked : Icons.radio_button_off, color: cs.primary),
-                      title: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      title: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                       subtitle: Text(p['duration'] == 'sessional' ? 'Per year' : 'Per term'),
-                      trailing: Text(naira(_d(p['price'])), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      trailing: Text(naira(_d(p['price'])), style: const TextStyle(fontWeight: FontWeight.w500)),
                     ),
                   ),
                 ),
@@ -360,7 +361,7 @@ class _Success extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(width: 100, child: Text(k, style: TextStyle(color: cs.onSurfaceVariant))),
-            Expanded(child: SelectableText(v, style: const TextStyle(fontWeight: FontWeight.w600))),
+            Expanded(child: SelectableText(v, style: const TextStyle(fontWeight: FontWeight.w500))),
           ]),
         );
     return Scaffold(
@@ -371,11 +372,11 @@ class _Success extends StatelessWidget {
           const SizedBox(height: 10),
           const Center(child: CircleAvatar(radius: 34, backgroundColor: Color(0xFF1E9E6A), child: Icon(Icons.check, color: Colors.white, size: 38))),
           const SizedBox(height: 14),
-          Text('School created', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text('School created', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500)),
           const SizedBox(height: 6),
           Text(made['message'].toString(), textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
           const SizedBox(height: 18),
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(children: [

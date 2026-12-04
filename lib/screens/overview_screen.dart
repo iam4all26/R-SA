@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -50,8 +51,8 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(_greeting(), style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.15)),
-                Text(name.isEmpty ? 'Super Admin' : name, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800, height: 1.15)),
+                Text(_greeting(), style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w500, height: 1.15)),
+                Text(name.isEmpty ? 'Super Admin' : name, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w500, height: 1.15)),
                 const SizedBox(height: 4),
                 Text('Platform Command Center', style: t.bodySmall?.copyWith(color: cs.onSurface.withValues(alpha: 0.8))),
               ]),
@@ -102,7 +103,7 @@ class _StatusRow extends StatelessWidget {
               child: Text.rich(TextSpan(children: [
                 const TextSpan(text: 'Platform Status: '),
                 TextSpan(text: failed ? 'Unreachable' : (online ? 'Online' : 'Checking...'), style: TextStyle(color: color)),
-              ]), style: const TextStyle(fontWeight: FontWeight.w700)),
+              ]), style: const TextStyle(fontWeight: FontWeight.w500)),
             ),
             Icon(Icons.arrow_forward, size: 20, color: Theme.of(context).colorScheme.onSurface),
           ]),
@@ -145,14 +146,14 @@ class _Body extends StatelessWidget {
         ],
       ),
       const SizedBox(height: 12),
-      Card(
+      AppCard(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Icon(Icons.stacked_bar_chart, color: cs.primary, size: 20),
               const SizedBox(width: 8),
-              const Expanded(child: Text('Registration Growth', style: TextStyle(fontWeight: FontWeight.w700))),
+              const Expanded(child: Text('Registration Growth', style: TextStyle(fontWeight: FontWeight.w500))),
               PopupMenuButton<int>(
                 initialValue: months,
                 onSelected: onMonths,
@@ -196,7 +197,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
@@ -209,7 +210,7 @@ class _Stat extends StatelessWidget {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(label, maxLines: 2, style: TextStyle(fontSize: 11.5, height: 1.15, color: cs.onSurface.withValues(alpha: 0.85))),
                 const SizedBox(height: 2),
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w500))),
               ]),
             ),
           ]),
@@ -226,7 +227,7 @@ class _Quick extends StatelessWidget {
   const _Quick({required this.icon, required this.label, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: onTap,
@@ -235,7 +236,7 @@ class _Quick extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28),
               const SizedBox(height: 8),
-              Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11.5, height: 1.15)),
+              Text(label, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11.5, height: 1.15)),
             ]),
           ),
         ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -45,7 +46,7 @@ class PlansScreen extends ConsumerWidget {
               title: 'Subscription Plans',
               subtitle: 'Manage platform plans and pricing',
               trailing: FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700), backgroundColor: kSaPurple),
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), backgroundColor: kSaPurple),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlanFormScreen())),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('New Plan'),
@@ -57,7 +58,7 @@ class PlansScreen extends ConsumerWidget {
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load plans.', onRetry: () => ref.invalidate(plansProvider)),
               data: (plans) {
                 if (plans.isEmpty) {
-                  return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No plans yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                  return AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No plans yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
                 }
                 return Column(children: [
                   for (final p in plans)
@@ -65,12 +66,12 @@ class PlansScreen extends ConsumerWidget {
                       padding: EdgeInsets.zero,
                       child: Opacity(
                         opacity: p['active'] == true ? 1 : 0.6,
-                        child: Card(
+                        child: AppCard(
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Row(children: [
-                                Expanded(child: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))),
+                                Expanded(child: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 17))),
                                 PopupMenuButton<String>(
                                   onSelected: (v) async {
                                     if (v == 'edit') {
@@ -91,7 +92,7 @@ class PlansScreen extends ConsumerWidget {
                                 ),
                               ]),
                               Text.rich(TextSpan(children: [
-                                TextSpan(text: naira(_d(p['price'])), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: cs.primary)),
+                                TextSpan(text: naira(_d(p['price'])), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500, color: cs.primary)),
                                 TextSpan(text: p['duration'] == 'sessional' ? ' / Year' : ' / Term', style: TextStyle(color: cs.onSurfaceVariant)),
                               ])),
                               if (p['description'].toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p['description'].toString(), style: TextStyle(color: cs.onSurfaceVariant))),

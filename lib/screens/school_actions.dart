@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -56,19 +57,56 @@ Future<void> toggleSchoolStatus(BuildContext context, WidgetRef ref, Map<String,
 /// One-time sign-in link into the school's admin account.
 Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynamic> school) async {
   final name = school['name'].toString();
-  final ok = await confirm(context, 'Generate Support Login Link', 'Generate a one-time login link for $name. It works once and expires in 10 minutes. Your name is recorded in the access log.', 'Generate');
+  final ok = await confirm(context, 'Generate Support Login Link', 'Generate a one-time login link for $name. The link works once and must be opened within 10 minutes; the support session then lasts 30 minutes. Your name is recorded in the access log.', 'Generate');
   if (!ok || !context.mounted) return;
+  final nav = Navigator.of(context, rootNavigator: true);
+  // a short "working" animation while the link is made (never shorter than about a second, so it can be seen)
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (c) => PopScope(
+      canPop: false,
+      child: Dialog(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            PulseIcon(icon: Icons.vpn_key_outlined, color: Theme.of(c).colorScheme.primary),
+            const SizedBox(height: 10),
+            const Text('Creating a secure link...', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+            const SizedBox(height: 4),
+            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: Theme.of(c).colorScheme.onSurfaceVariant)),
+          ]),
+        ),
+      ),
+    ),
+  );
   try {
-    final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'schools/support_link', body: {'id': school['id']}) as Map);
+    final results = await Future.wait<dynamic>([
+      ref.read(sessionProvider.notifier).call('POST', 'schools/support_link', body: {'id': school['id']}),
+      Future<void>.delayed(const Duration(milliseconds: 1100)),
+    ]);
+    nav.pop();
     if (!context.mounted) return;
+    final d = Map<String, dynamic>.from(results[0] as Map);
     final url = d['url'].toString();
+    final minutes = int.tryParse('${d['minutes']}') ?? 10;
     await showDialog<void>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Support link ready'),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Valid for ${d['minutes']} minutes, single use.'),
-          const SizedBox(height: 10),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Center(child: PopIn(child: AccentIcon(Icons.vpn_key, color: Theme.of(c).colorScheme.primary, size: 64))),
+          const SizedBox(height: 14),
+          const Center(child: Text('Support link ready', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
+          const SizedBox(height: 6),
+          Text('Open it within $minutes minutes. It works once, and the support session then lasts 30 minutes.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
+          const SizedBox(height: 12),
+          // the bar slowly empties as the link's time runs out
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 1, end: 0),
+            duration: Duration(minutes: minutes),
+            builder: (_, v, __) => ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: v, minHeight: 6)),
+          ),
+          const SizedBox(height: 12),
           SelectableText(url, style: const TextStyle(fontSize: 12)),
         ]),
         actions: [
@@ -85,6 +123,10 @@ Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynam
       ),
     );
   } on ApiException catch (e) {
+    nav.pop();
     if (context.mounted) await showMessage(context, 'Not done', e.message);
+  } catch (_) {
+    nav.pop();
+    if (context.mounted) await showMessage(context, 'Not done', 'Something went wrong. Please try again.');
   }
 }

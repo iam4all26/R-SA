@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -55,7 +56,7 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
         builder: (ctx, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s == null ? 'New Scheme Pack' : 'Edit Scheme Pack', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(s == null ? 'New Scheme Pack' : 'Edit Scheme Pack', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             TextField(controller: title, decoration: const InputDecoration(labelText: 'Title', hintText: 'Lagos State Scheme of Work 2026')),
             const SizedBox(height: 12),
@@ -114,12 +115,12 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
               data: (all) {
                 final q = _q.text.trim().toLowerCase();
                 final list = all.where((s) => q.isEmpty || '${s['title']} ${s['source']}'.toLowerCase().contains(q)).toList();
-                if (list.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No scheme packs yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                if (list.isEmpty) return AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No scheme packs yet.', style: TextStyle(color: cs.onSurfaceVariant)))));
                 return Column(children: [
                   for (final s in list)
                     Padding(
                       padding: EdgeInsets.zero,
-                      child: Card(
+                      child: AppCard(
                         child: InkWell(
                           borderRadius: BorderRadius.circular(18),
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SchemeItemsScreen(schemeId: _i(s['id']), title: s['title'].toString()))),
@@ -130,7 +131,7 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(s['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                                  Text(s['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
                                   const SizedBox(height: 2),
                                   Text('${s['source']}${s['source'].toString().isEmpty ? '' : '  |  '}${_i(s['topics'])} topics', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                                   const SizedBox(height: 6),
@@ -203,7 +204,7 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
         builder: (ctx, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(it == null ? 'Add Topic' : 'Edit Topic', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(it == null ? 'Add Topic' : 'Edit Topic', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: TextField(controller: cls, decoration: const InputDecoration(labelText: 'Class', hintText: 'JSS 1'))),
@@ -252,7 +253,7 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Bulk Import', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const Text('Bulk Import', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
           const SizedBox(height: 6),
           const Text('One topic per line:\nClass | Subject | Term | Week | Topic | Objectives\nExample: JSS 1 | Mathematics | 1 | 2 | Fractions | Add and subtract fractions', style: TextStyle(fontSize: 13)),
           const SizedBox(height: 12),
@@ -349,16 +350,16 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
                     ]),
                   ),
                 ]);
-                if (list.isEmpty) return Column(children: [filters, Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(all.isEmpty ? 'No topics yet.' : 'No topics match.', style: TextStyle(color: cs.onSurfaceVariant)))))]);
+                if (list.isEmpty) return Column(children: [filters, AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(all.isEmpty ? 'No topics yet.' : 'No topics match.', style: TextStyle(color: cs.onSurfaceVariant)))))]);
                 return Column(children: [
                   filters,
                   for (final i in list)
                     Padding(
                       padding: EdgeInsets.zero,
-                      child: Card(
+                      child: AppCard(
                         child: ListTile(
                           onTap: () => _form(i),
-                          title: Text(i['topic'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          title: Text(i['topic'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                           subtitle: Text('${i['class']}  |  ${i['subject']}\n${_terms[_i(i['term'])] ?? 'Term ${i['term']}'}, Week ${i['week']}'),
                           isThreeLine: true,
                           trailing: IconButton(

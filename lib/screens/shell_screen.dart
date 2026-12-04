@@ -38,7 +38,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Notifications', style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            Text('Notifications', style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500)),
             const SizedBox(height: 12),
             if (n('total') == 0)
               const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Nothing is waiting for you.'))
@@ -76,6 +76,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       appBar: brandBar(
         context,
         back: false,
+        showBrand: _index == 0,
         bell: IconButton(
           onPressed: () => _showPending(data),
           icon: Badge(isLabelVisible: pending > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 26)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
@@ -118,16 +119,16 @@ class _SmsHistoryScreenState extends ConsumerState<SmsHistoryScreen> {
             else if (_error != null)
               ErrorBox(_error!, onRetry: () => _load(reset: true))
             else if (list.isEmpty)
-              Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(_items.isEmpty ? 'No messages sent yet.' : 'No messages match.', style: TextStyle(color: cs.onSurfaceVariant)))))
+              AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(_items.isEmpty ? 'No messages sent yet.' : 'No messages match.', style: TextStyle(color: cs.onSurfaceVariant)))))
             else
               for (final m in list)
                 Padding(
                   padding: EdgeInsets.zero,
-                  child: Card(
+                  child: AppCard(
                     child: ListTile(
                       onTap: () => _detail(m),
                       leading: const Icon(Icons.check_circle, color: Color(0xFF1E9E6A)),
-                      title: Text(m['message'].toString().isEmpty ? 'Message' : m['message'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      title: Text(m['message'].toString().isEmpty ? 'Message' : m['message'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
                       subtitle: Text('To: ${m['details'].toString().isEmpty ? '${_i(m['recipients'])} recipients' : m['details']}\n${fmtDate(m['created_at'].toString())}, ${fmtTime(m['created_at'].toString())}'),
                       isThreeLine: true,
                       trailing: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -175,13 +176,13 @@ class _Stat extends StatelessWidget {
   const _Stat(this.icon, this.value, this.label, this.color);
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           child: Column(children: [
             Icon(icon, color: color),
             const SizedBox(height: 4),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
             Text(label, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ]),
         ),

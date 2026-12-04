@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -96,7 +97,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
             title: 'Manage Schools',
             subtitle: 'All registered schools on the platform',
             trailing: FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700), backgroundColor: kSaPurple),
+              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), backgroundColor: kSaPurple),
               onPressed: widget.onAdd,
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Add School'),
@@ -131,7 +132,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
                         selected: _status == e.key,
                         showCheckmark: false,
                         selectedColor: cs.primary,
-                        labelStyle: TextStyle(fontWeight: FontWeight.w600, color: _status == e.key ? Colors.white : cs.onSurface),
+                        labelStyle: TextStyle(fontWeight: FontWeight.w500, color: _status == e.key ? Colors.white : cs.onSurface),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: cs.outlineVariant)),
                         onSelected: (_) {
                           _status = e.key;
@@ -151,7 +152,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
           const SizedBox(height: 12),
           for (final s in _items) _SchoolTile(s),
           if (_items.isEmpty && !_loading && _error == null)
-            Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No schools found.', style: TextStyle(color: cs.onSurfaceVariant))))),
+            AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No schools found.', style: TextStyle(color: cs.onSurfaceVariant))))),
           if (_error != null) ErrorBox(_error!, onRetry: () => _load(reset: _items.isEmpty)),
           if (_loading) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
           if (_more && !_loading && _error == null) OutlinedButton(onPressed: () => _load(), child: const Text('Load more')),
@@ -188,7 +189,7 @@ class _SchoolTile extends ConsumerWidget {
     final second = trial ? (days == null ? 'Trial' : (_i(days) > 0 ? '${_i(days)} days' : 'Ended')) : s['plan_name'].toString();
     return Padding(
       padding: EdgeInsets.zero,
-      child: Card(
+      child: AppCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(s['id'])))),
@@ -199,7 +200,7 @@ class _SchoolTile extends ConsumerWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  Text(s['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
                   Text('${s['subdomain']}.recordly.ng', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 4, children: [

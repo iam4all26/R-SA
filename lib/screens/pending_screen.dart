@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -85,7 +86,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             SizedBox(width: 100, child: Text(k, style: TextStyle(color: cs.onSurfaceVariant))),
-            Expanded(child: Text(v.isEmpty ? '-' : v, style: const TextStyle(fontWeight: FontWeight.w600))),
+            Expanded(child: Text(v.isEmpty ? '-' : v, style: const TextStyle(fontWeight: FontWeight.w500))),
           ]),
         );
     showModalBottomSheet<void>(
@@ -96,7 +97,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(it['school'].toString(), style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+            Text(it['school'].toString(), style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500)),
             const SizedBox(height: 8),
             row('Website', it['subdomain'].toString().isEmpty ? '' : '${it['subdomain']}.recordly.ng'),
             if (signup) row('Admin email', it['email'].toString()) else row('Payment type', it['type'].toString()),
@@ -137,7 +138,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
               trailing: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-                child: Text('${signups.length + renewals.length} Pending', style: TextStyle(fontWeight: FontWeight.w700, color: cs.primary, fontSize: 12.5)),
+                child: Text('${signups.length + renewals.length} Pending', style: TextStyle(fontWeight: FontWeight.w500, color: cs.primary, fontSize: 12.5)),
               ),
             ),
             const SizedBox(height: 14),
@@ -156,7 +157,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
             else if (async.hasError && !async.hasValue)
               ErrorBox(async.error is ApiException ? (async.error as ApiException).message : 'Could not load pending items.', onRetry: () => ref.invalidate(pendingProvider))
             else if (shown.isEmpty)
-              Card(
+              AppCard(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
                   child: Column(children: [
@@ -191,10 +192,10 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final sub = it['subdomain'].toString();
-    final small = OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700));
+    final small = OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500));
     return Padding(
       padding: EdgeInsets.zero,
-      child: Card(
+      child: AppCard(
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -203,7 +204,7 @@ class _ItemCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(it['school'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                  Text(it['school'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
                   if (sub.isNotEmpty) Text('$sub.recordly.ng', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5)),
                   const SizedBox(height: 2),
                   Text(

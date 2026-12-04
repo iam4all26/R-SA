@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -191,7 +192,7 @@ class _ReadRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           SizedBox(width: 110, child: Text(k, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))),
-          Expanded(child: Text(v.isEmpty ? '-' : v, style: const TextStyle(fontWeight: FontWeight.w600))),
+          Expanded(child: Text(v.isEmpty ? '-' : v, style: const TextStyle(fontWeight: FontWeight.w500))),
         ]),
       );
 }
@@ -291,17 +292,17 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
             GradButton(label: 'Save changes', icon: Icons.save_outlined, busy: _busy, onPressed: _dirty ? _save : null),
             const SectionTitle('Payment history'),
             if (widget.history.isEmpty)
-              Card(child: Padding(padding: const EdgeInsets.all(22), child: Center(child: Text('No completed payments on record yet.', style: TextStyle(color: cs.onSurfaceVariant)))))
+              AppCard(child: Padding(padding: const EdgeInsets.all(22), child: Center(child: Text('No completed payments on record yet.', style: TextStyle(color: cs.onSurfaceVariant)))))
             else ...[
               Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('${widget.history.length} payment(s) - ${naira(total)} in total', style: TextStyle(color: cs.onSurfaceVariant))),
               for (final h in widget.history)
                 Padding(
                   padding: EdgeInsets.zero,
-                  child: Card(
+                  child: AppCard(
                     child: ListTile(
-                      title: Text(h['type'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      title: Text(h['type'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                       subtitle: Text(fmtDate(h['created_at'].toString())),
-                      trailing: Text(naira(_d(h['amount'])), style: const TextStyle(fontWeight: FontWeight.w800)),
+                      trailing: Text(naira(_d(h['amount'])), style: const TextStyle(fontWeight: FontWeight.w500)),
                     ),
                   ),
                 ),
@@ -366,7 +367,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
         children: [
           const PageHeader(title: 'Support & Access', subtitle: 'Login link, school address and welcome message'),
           const SectionTitle('Login as admin'),
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -377,11 +378,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             ),
           ),
           const SectionTitle('School address'),
-          Card(
+          AppCard(
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('Now: $_current.recordly.ng', style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text('Now: $_current.recordly.ng', style: const TextStyle(fontWeight: FontWeight.w500)),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _sub,
@@ -394,11 +395,11 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
             ),
           ),
           const SectionTitle('Welcome message'),
-          Card(
+          AppCard(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               leading: Icon(Icons.chat_outlined, color: cs.primary, size: 28),
-              title: const Text('Welcome message', style: TextStyle(fontWeight: FontWeight.w700)),
+              title: const Text('Welcome message', style: TextStyle(fontWeight: FontWeight.w500)),
               subtitle: const Text('Login details to send to the school'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WelcomeScreen(schoolId: _i(widget.school['id'])))),
@@ -523,7 +524,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           else if (_w == null)
             const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
           else ...[
-            Text(_w!['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+            Text(_w!['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
             const SizedBox(height: 12),
             TextField(controller: _name, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Administrator name', hintText: 'School Administrator')),
             const SizedBox(height: 10),
@@ -534,7 +535,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
             TextField(controller: _phone, onChanged: (_) => setState(() {}), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'WhatsApp phone number')),
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Include free-trial notice'), value: _trial, onChanged: (v) => setState(() => _trial = v)),
             const SectionTitle('Preview'),
-            Card(child: Padding(padding: const EdgeInsets.all(14), child: SelectableText(_build(), style: const TextStyle(fontSize: 13, height: 1.4)))),
+            AppCard(child: Padding(padding: const EdgeInsets.all(14), child: SelectableText(_build(), style: const TextStyle(fontSize: 13, height: 1.4)))),
             const SizedBox(height: 14),
             GradButton(label: 'Copy message', icon: Icons.copy, onPressed: () => copyText(context, _build(), 'Welcome message copied')),
             const SizedBox(height: 10),

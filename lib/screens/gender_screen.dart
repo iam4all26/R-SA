@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
@@ -162,7 +163,7 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
               const SizedBox(height: 12),
               GradButton(label: _bulkMode ? 'Import Names' : 'Add Name', icon: Icons.add, busy: _busy, onPressed: _submit),
               const SizedBox(height: 18),
-              Text('Dictionary Entries (${_n(_matching)})', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+              Text('Dictionary Entries (${_n(_matching)})', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
               const SizedBox(height: 8),
               TextField(
                 controller: _search,
@@ -176,13 +177,13 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
               else if (_error != null)
                 ErrorBox(_error!, onRetry: () => _load(reset: true))
               else if (_items.isEmpty)
-                Card(child: Padding(padding: const EdgeInsets.all(26), child: Center(child: Text('No names found.', style: TextStyle(color: cs.onSurfaceVariant)))))
+                AppCard(child: Padding(padding: const EdgeInsets.all(26), child: Center(child: Text('No names found.', style: TextStyle(color: cs.onSurfaceVariant)))))
               else
                 for (final n in _items)
-                  Card(
+                  AppCard(
                     child: ListTile(
                       dense: true,
-                      title: Text(_cap(n['name'].toString()), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(_cap(n['name'].toString()), style: const TextStyle(fontWeight: FontWeight.w500)),
                       leading: StatusChip(n['gender'].toString(), n['gender'] == 'Male' ? _male : _female),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
@@ -219,11 +220,11 @@ class _Stat extends StatelessWidget {
   const _Stat(this.label, this.value, this.color);
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Column(children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: color))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: color))),
             Text(label, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ]),
         ),

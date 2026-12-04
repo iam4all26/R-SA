@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -72,7 +73,7 @@ class SmsStoreScreen extends ConsumerWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           const Text('Wallet Balance', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                          FittedBox(fit: BoxFit.scaleDown, child: Text(naira(_d(d['wallet'])), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w800))),
+                          FittedBox(fit: BoxFit.scaleDown, child: Text(naira(_d(d['wallet'])), style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w500))),
                         ]),
                       ),
                       FilledButton(
@@ -95,15 +96,15 @@ class SmsStoreScreen extends ConsumerWidget {
                     TextButton(onPressed: () => _bundleSheet(context, ref, bundles), child: const Text('Manage')),
                   ]),
                   if (bundles.isEmpty)
-                    Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No bundles yet. Tap Manage to add one.', style: TextStyle(color: cs.onSurfaceVariant)))))
+                    AppCard(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No bundles yet. Tap Manage to add one.', style: TextStyle(color: cs.onSurfaceVariant)))))
                   else
                     for (final b in bundles)
                       Padding(
                         padding: EdgeInsets.zero,
-                        child: Card(
+                        child: AppCard(
                           child: ListTile(
                             leading: AccentIcon(Icons.layers_outlined, color: cs.primary),
-                            title: Text('${_units(_i(b['units']))} units', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            title: Text('${_units(_i(b['units']))} units', style: const TextStyle(fontWeight: FontWeight.w500)),
                             subtitle: Text('${naira(_d(b['price']))}  |  ${naira(_d(b['price']) / (_i(b['units']) == 0 ? 1 : _i(b['units'])))} / unit'),
                             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                               StatusChip(b['active'] == true ? 'Active' : 'Off', b['active'] == true ? const Color(0xFF1E9E6A) : const Color(0xFF8A8FA3)),
@@ -132,7 +133,7 @@ class SmsStoreScreen extends ConsumerWidget {
         builder: (c, set) => Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Add SMS Credit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Add SMS Credit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 4),
             const Text('Manually credit units to a school. Use this only for payments you have confirmed.', style: TextStyle(fontSize: 13)),
             const SizedBox(height: 14),
@@ -173,7 +174,7 @@ class SmsStoreScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
-            const Text('SMS Units', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('SMS Units', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(child: StatCard(icon: Icons.payments_outlined, label: 'Revenue', value: naira(_d(d['revenue'])), color: const Color(0xFF1E9E6A))),
@@ -188,7 +189,7 @@ class SmsStoreScreen extends ConsumerWidget {
             ]),
             const SectionTitle('School balances'),
             for (final s in schools)
-              ListTile(contentPadding: EdgeInsets.zero, title: Text(s['name'].toString()), trailing: Text(_units(_i(s['units'])), style: const TextStyle(fontWeight: FontWeight.w800))),
+              ListTile(contentPadding: EdgeInsets.zero, title: Text(s['name'].toString()), trailing: Text(_units(_i(s['units'])), style: const TextStyle(fontWeight: FontWeight.w500))),
           ]),
         ),
       ),
@@ -204,17 +205,17 @@ class SmsStoreScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
-            const Text('Purchase Queue', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Purchase Queue', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 4),
             const Text('Approve only after you have confirmed the payment succeeded (for example on Paystack).', style: TextStyle(fontSize: 13)),
             const SizedBox(height: 12),
             if (queue.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Center(child: Text('Nothing waiting.'))),
             for (final p in queue)
-              Card(
+              AppCard(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(p['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    Text(p['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
                     const SizedBox(height: 2),
                     Text('${_units(_i(p['units']))} units  |  ${naira(_d(p['amount']))}'),
                     Text('Ref: ${p['reference']}  |  ${fmtDate(p['created_at'].toString())}', style: const TextStyle(fontSize: 12)),
@@ -265,7 +266,7 @@ class SmsStoreScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
-            const Text('Manage Pricing Tiers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Manage Pricing Tiers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 10),
             GradButton(label: 'Add Bundle', icon: Icons.add, onPressed: () {
               Navigator.pop(c);
@@ -273,9 +274,9 @@ class SmsStoreScreen extends ConsumerWidget {
             }),
             const SizedBox(height: 10),
             for (final b in bundles)
-              Card(
+              AppCard(
                 child: ListTile(
-                  title: Text('${_units(_i(b['units']))} units - ${naira(_d(b['price']))}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text('${_units(_i(b['units']))} units - ${naira(_d(b['price']))}', style: const TextStyle(fontWeight: FontWeight.w500)),
                   subtitle: Text('Order ${b['sort_order']}  |  ${b['active'] == true ? 'Active' : 'Off'}'),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     Switch(
@@ -309,7 +310,7 @@ class SmsStoreScreen extends ConsumerWidget {
       builder: (c) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(b == null ? 'Add Bundle' : 'Edit Bundle', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(b == null ? 'Add Bundle' : 'Edit Bundle', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
           const SizedBox(height: 14),
           TextField(controller: units, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Units')),
           const SizedBox(height: 12),
@@ -350,7 +351,7 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
@@ -359,7 +360,7 @@ class _Tile extends StatelessWidget {
           child: Column(children: [
             Badge(isLabelVisible: badge > 0, label: Text('$badge'), child: Icon(icon, color: cs.primary, size: 28)),
             const SizedBox(height: 6),
-            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
           ]),
         ),
       ),

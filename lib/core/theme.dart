@@ -43,7 +43,7 @@ ThemeData buildTheme(Brightness brightness) {
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w700, color: scheme.onSurface),
+      titleTextStyle: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w500, color: scheme.onSurface),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -57,17 +57,21 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     // No tick marks on selected tabs/chips anywhere in the app - the highlighted colour shows what is active.
     chipTheme: const ChipThemeData(showCheckmark: false),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
@@ -92,7 +96,7 @@ ThemeData buildTheme(Brightness brightness) {
         return TextStyle(
           fontFamily: 'Poppins',
           fontSize: 12,
-          fontWeight: on ? FontWeight.w700 : FontWeight.w500,
+          fontWeight: on ? FontWeight.w500 : FontWeight.w400,
           color: on ? scheme.primary : scheme.onSurfaceVariant,
         );
       }),

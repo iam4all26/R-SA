@@ -1,0 +1,34 @@
+S8 Super Admin App - lighter UI + animations (extract at repo root, then flutter pub get)
+pubspec.yaml (adds cached_network_image)
+lib/core/anim.dart (new)
+ (changed)lib/core/anim.dart
+ (changed)lib/core/theme.dart
+ (changed)lib/screens/academy_screen.dart
+ (changed)lib/screens/app_versions_screen.dart
+ (changed)lib/screens/backups_screen.dart
+ (changed)lib/screens/brand.dart
+ (changed)lib/screens/broadcast_screen.dart
+ (changed)lib/screens/browser_screen.dart
+ (changed)lib/screens/create_school_screen.dart
+ (changed)lib/screens/gender_screen.dart
+ (changed)lib/screens/login_screen.dart
+ (changed)lib/screens/menu_screen.dart
+ (changed)lib/screens/migration_screen.dart
+ (changed)lib/screens/more_screen.dart
+ (changed)lib/screens/overview_screen.dart
+ (changed)lib/screens/pending_screen.dart
+ (changed)lib/screens/plans_screen.dart
+ (changed)lib/screens/referrals_screen.dart
+ (changed)lib/screens/revenue_screen.dart
+ (changed)lib/screens/schemes_screen.dart
+ (changed)lib/screens/school_actions.dart
+ (changed)lib/screens/school_detail_screen.dart
+ (changed)lib/screens/school_forms.dart
+ (changed)lib/screens/schools_screen.dart
+ (changed)lib/screens/settings_screens.dart
+ (changed)lib/screens/shell_screen.dart
+ (changed)lib/screens/sms_gateway_screen.dart
+ (changed)lib/screens/sms_history_screen.dart
+ (changed)lib/screens/sms_store_screen.dart
+ (changed)lib/screens/trial_codes_screen.dart
+ (changed)lib/screens/widgets.dart

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -71,14 +72,14 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
               Icon(Icons.warning_amber_rounded, color: _red),
               SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('HIGH RISK OPERATION', style: TextStyle(color: _red, fontWeight: FontWeight.w800)),
+                Text('HIGH RISK OPERATION', style: TextStyle(color: _red, fontWeight: FontWeight.w500)),
                 SizedBox(height: 2),
                 Text('This runs your SQL on every school database and can affect ALL schools. Back up first.', style: TextStyle(fontSize: 13)),
               ])),
             ]),
           ),
           const SizedBox(height: 14),
-          const Text('SQL Command', style: TextStyle(fontWeight: FontWeight.w700)),
+          const Text('SQL Command', style: TextStyle(fontWeight: FontWeight.w500)),
           const SizedBox(height: 8),
           TextField(controller: _sql, onChanged: (_) => setState(() {}), maxLines: 9, style: const TextStyle(fontFamily: 'monospace', fontSize: 13), decoration: const InputDecoration(hintText: "ALTER TABLE schools\nADD COLUMN plan_type VARCHAR(20) NOT NULL DEFAULT 'basic';")),
           const SizedBox(height: 8),
@@ -88,16 +89,16 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
           FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: _red, minimumSize: const Size(0, 54)), onPressed: _busy ? null : _run, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.play_arrow), label: Text(_busy ? 'Running... keep this screen open' : 'Run Migration')),
           const SectionTitle('Execution Log'),
           if (log == null)
-            Card(child: Padding(padding: const EdgeInsets.all(20), child: Text('No migration has been run yet.', style: TextStyle(color: cs.onSurfaceVariant))))
+            AppCard(child: Padding(padding: const EdgeInsets.all(20), child: Text('No migration has been run yet.', style: TextStyle(color: cs.onSurfaceVariant))))
           else ...[
-            Text('${log['message']}  |  ${fmtDate(log['ran_at'].toString())}, ${fmtTime(log['ran_at'].toString())}', style: const TextStyle(fontWeight: FontWeight.w600)),
+            Text('${log['message']}  |  ${fmtDate(log['ran_at'].toString())}, ${fmtTime(log['ran_at'].toString())}', style: const TextStyle(fontWeight: FontWeight.w500)),
             const SizedBox(height: 8),
             for (final r in (log['results'] as List))
-              Card(
+              AppCard(
                 child: ListTile(
                   dense: true,
                   leading: Icon(r['status'] == 'success' ? Icons.check_circle : Icons.error, color: r['status'] == 'success' ? const Color(0xFF1E9E6A) : _red),
-                  title: Text(r['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w600)),
+                  title: Text(r['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                   subtitle: Text(r['status'] == 'success' ? r['db'].toString() : '${r['db']}\n${r['message']}', style: const TextStyle(fontSize: 12)),
                 ),
               ),

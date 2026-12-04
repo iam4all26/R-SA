@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -44,7 +45,7 @@ class _TrialCodesScreenState extends ConsumerState<TrialCodesScreen> {
         builder: (c) => AlertDialog(
           title: const Text('Code generated'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            SelectableText(code, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, letterSpacing: 3)),
+            SelectableText(code, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w500, letterSpacing: 3)),
             const SizedBox(height: 6),
             Text('$days day(s) trial'),
           ]),
@@ -84,11 +85,11 @@ class _TrialCodesScreenState extends ConsumerState<TrialCodesScreen> {
           children: [
             const PageHeader(title: 'Trial Codes', subtitle: 'Generate and manage trial access', icon: Icons.confirmation_number_outlined),
             const SizedBox(height: 14),
-            Card(
+            AppCard(
               child: Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Generate new code', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                  const Text('Generate new code', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                   const SizedBox(height: 4),
                   Text('Codes let a school test a plan for free. Each code works once.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
                   const SizedBox(height: 14),
@@ -113,15 +114,15 @@ class _TrialCodesScreenState extends ConsumerState<TrialCodesScreen> {
               loading: () => const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load codes.', onRetry: () => ref.invalidate(trialCodesProvider)),
               data: (list) => list.isEmpty
-                  ? Card(child: Padding(padding: const EdgeInsets.all(26), child: Center(child: Text('No codes yet.', style: TextStyle(color: cs.onSurfaceVariant)))))
+                  ? AppCard(child: Padding(padding: const EdgeInsets.all(26), child: Center(child: Text('No codes yet.', style: TextStyle(color: cs.onSurfaceVariant)))))
                   : Column(children: [
                       for (final c in list)
                         Padding(
                           padding: EdgeInsets.zero,
-                          child: Card(
+                          child: AppCard(
                             child: ListTile(
                               contentPadding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-                              title: Text(c['code'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.5, fontSize: 16)),
+                              title: Text(c['code'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, letterSpacing: 1.5, fontSize: 16)),
                               subtitle: Text('${_i(c['days'])} days - ${planOpts[c['plan']] ?? c['plan']}  |  ${fmtDate(c['created_at'].toString())}'),
                               trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                                 StatusChip(c['status'] == 'active' ? 'Unused' : 'Used', c['status'] == 'active' ? const Color(0xFF1E9E6A) : const Color(0xFF8A8FA3)),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -42,11 +43,11 @@ class SchoolDetailScreen extends ConsumerWidget {
                       padding: EdgeInsets.zero,
                       child: Opacity(
                         opacity: onTap == null ? 0.6 : 1,
-                        child: Card(
+                        child: AppCard(
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                             leading: Icon(icon, color: cs.primary, size: 28),
-                            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
                             subtitle: Text(sub),
                             trailing: onTap == null ? const StatusChip('Soon', Color(0xFFE8890C)) : const Icon(Icons.chevron_right),
                             onTap: onTap,
@@ -56,7 +57,7 @@ class SchoolDetailScreen extends ConsumerWidget {
                     );
                 Future<void> go(Widget w) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Card(
+                  AppCard(
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(children: [
@@ -64,7 +65,7 @@ class SchoolDetailScreen extends ConsumerWidget {
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(s['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                            Text(s['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                             Text('${s['subdomain']}.recordly.ng', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
                             const SizedBox(height: 6),
                             Wrap(spacing: 6, runSpacing: 4, children: [
@@ -86,7 +87,7 @@ class SchoolDetailScreen extends ConsumerWidget {
                       child: SizedBox(
                         height: 54,
                         child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 54), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 54), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
                           onPressed: () => loginAsAdmin(context, ref, s),
                           icon: const Icon(Icons.person_outline, size: 20),
                           label: const Text('Login as Admin'),

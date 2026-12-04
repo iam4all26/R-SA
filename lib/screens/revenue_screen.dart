@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 import '../core/api.dart';
@@ -32,7 +33,7 @@ class PeriodChips extends StatelessWidget {
               showCheckmark: false,
               onSelected: (_) => onChanged(e.key),
               selectedColor: cs.primary,
-              labelStyle: TextStyle(fontWeight: FontWeight.w600, color: value == e.key ? Colors.white : cs.onSurface),
+              labelStyle: TextStyle(fontWeight: FontWeight.w500, color: value == e.key ? Colors.white : cs.onSurface),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: cs.outlineVariant)),
             ),
           ),
@@ -48,7 +49,7 @@ Future<void> showReceipt(BuildContext context, Map<String, dynamic> t) {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(k, style: TextStyle(color: cs.onSurfaceVariant)),
           const SizedBox(width: 16),
-          Expanded(child: Text(v.isEmpty ? '-' : v, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600))),
+          Expanded(child: Text(v.isEmpty ? '-' : v, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w500))),
         ]),
       );
   final ref = (t['reference'] ?? '').toString();
@@ -62,7 +63,7 @@ Future<void> showReceipt(BuildContext context, Map<String, dynamic> t) {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           const Center(child: CircleAvatar(radius: 24, backgroundColor: Color(0xFF1E9E6A), child: Icon(Icons.check, color: Colors.white))),
           const SizedBox(height: 10),
-          Text('Payment Successful', textAlign: TextAlign.center, style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text('Payment Successful', textAlign: TextAlign.center, style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500)),
           const SizedBox(height: 12),
           row('Billed to', (t['school'] ?? '').toString()),
           row('Email', (t['email'] ?? '').toString()),
@@ -75,8 +76,8 @@ Future<void> showReceipt(BuildContext context, Map<String, dynamic> t) {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(14)),
             child: Row(children: [
-              const Expanded(child: Text('Total Paid', style: TextStyle(fontWeight: FontWeight.w600))),
-              Text(naira(_d(t['amount'])), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Color(0xFF1E9E6A))),
+              const Expanded(child: Text('Total Paid', style: TextStyle(fontWeight: FontWeight.w500))),
+              Text(naira(_d(t['amount'])), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: Color(0xFF1E9E6A))),
             ]),
           ),
           if (ref.isNotEmpty) ...[
@@ -105,14 +106,14 @@ class TransactionTile extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.zero,
-      child: Card(
+      child: AppCard(
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
           leading: AccentIcon(Icons.apartment, color: cs.primary, size: 42),
-          title: Text((t['school'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Text((t['school'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
           subtitle: Text('${t['plan']} - ${t['type']}', maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(naira(_d(t['amount'])), style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(naira(_d(t['amount'])), style: const TextStyle(fontWeight: FontWeight.w500)),
             Text(fmtDate((t['created_at'] ?? '').toString()), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
           ]),
           onTap: () => showReceipt(context, t),
@@ -167,7 +168,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('Total Revenue', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w500)),
                         const SizedBox(height: 2),
-                        FittedBox(fit: BoxFit.scaleDown, child: Text(naira(_d(d['total'])), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800))),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(naira(_d(d['total'])), style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500))),
                       ]),
                     ),
                   ]),
@@ -183,7 +184,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(4, 20, 0, 6),
                   child: Row(children: [
-                    const Expanded(child: Text('Recent Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700))),
+                    const Expanded(child: Text('Recent Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500))),
                     TextButton(
                       onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TransactionsScreen(period: _period))),
                       child: const Text('View All'),
@@ -191,7 +192,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                   ]),
                 ),
                 if (list.isEmpty)
-                  Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No transactions found for this period.', style: TextStyle(color: cs.onSurfaceVariant)))))
+                  AppCard(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No transactions found for this period.', style: TextStyle(color: cs.onSurfaceVariant)))))
                 else
                   for (final t in list) TransactionTile(t),
               ]);
@@ -211,13 +212,13 @@ class _Mini extends StatelessWidget {
   const _Mini({required this.icon, required this.color, required this.label, required this.value});
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           child: Column(children: [
             Icon(icon, color: color, size: 24),
             const SizedBox(height: 6),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ]),
         ),

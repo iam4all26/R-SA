@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -43,7 +44,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
         builder: (c, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Reward Configuration', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Reward Configuration', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             SwitchListTile(contentPadding: EdgeInsets.zero, value: enabled, onChanged: (v) => set(() => enabled = v), title: const Text('Programme status'), subtitle: Text(enabled ? 'Referrals are on' : 'Referrals are off')),
             TextField(controller: cash, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Cash commission (%)')),
             const SizedBox(height: 12),
@@ -83,7 +84,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
         builder: (c, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Log Manual Referral', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Log Manual Referral', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             PickField<int>(label: 'Inviter school', value: a, options: opts, onChanged: (v) => set(() => a = v)),
             const SizedBox(height: 12),
@@ -127,7 +128,7 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
         builder: (c, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Generate Coupon', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            const Text('Generate Coupon', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             PickField<int>(label: 'School', value: tid, options: opts, onChanged: (v) => set(() => tid = v)),
             const SizedBox(height: 12),
@@ -191,11 +192,11 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
                 final refs = (d['referrals'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
                 final cps = (d['coupons'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Card(
+                  AppCard(
                     child: ListTile(
                       onTap: () => _settings(s),
                       leading: AccentIcon(Icons.tune, color: cs.primary),
-                      title: const Text('Reward Configuration', style: TextStyle(fontWeight: FontWeight.w700)),
+                      title: const Text('Reward Configuration', style: TextStyle(fontWeight: FontWeight.w500)),
                       subtitle: Text('${s['enabled'] == true ? 'On' : 'Off'}  |  ${_d(s['cash_percent'])}% cash  |  ${s['discount_percent']}% coupon  |  ${s['validity_days']} days'),
                       trailing: const Icon(Icons.chevron_right),
                     ),
@@ -207,24 +208,24 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
                     Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: () => _coupon(schools), icon: const Icon(Icons.confirmation_number_outlined), label: const Text('New Coupon'))),
                   ]),
                   const SectionTitle('Recent referrals'),
-                  if (refs.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(22), child: Center(child: Text('No referrals yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
+                  if (refs.isEmpty) AppCard(child: Padding(padding: const EdgeInsets.all(22), child: Center(child: Text('No referrals yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
                   for (final r in refs)
-                    Card(
+                    AppCard(
                       child: ListTile(
-                        title: Text('${r['referrer']}  ->  ${r['referred']}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        title: Text('${r['referrer']}  ->  ${r['referred']}', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                         subtitle: Text(fmtDate(r['created_at'].toString())),
                         trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                          Text(naira(_d(r['cash'])), style: const TextStyle(fontWeight: FontWeight.w800)),
+                          Text(naira(_d(r['cash'])), style: const TextStyle(fontWeight: FontWeight.w500)),
                           StatusChip(r['status'] == 'paid' ? 'Paid' : 'Pending', r['status'] == 'paid' ? const Color(0xFF1E9E6A) : const Color(0xFFE8890C)),
                         ]),
                       ),
                     ),
                   const SectionTitle('Recent coupons'),
-                  if (cps.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(22), child: Center(child: Text('No coupons yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
+                  if (cps.isEmpty) AppCard(child: Padding(padding: const EdgeInsets.all(22), child: Center(child: Text('No coupons yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
                   for (final c in cps)
-                    Card(
+                    AppCard(
                       child: ListTile(
-                        title: Text(c['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                        title: Text(c['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                         subtitle: Text('${c['code']}  |  expires ${fmtDate(c['expires_at'].toString())}'),
                         trailing: StatusChip(c['used'] == true ? 'Used' : 'Active (${c['percent']}%)', c['used'] == true ? const Color(0xFF8A8FA3) : const Color(0xFF1E9E6A)),
                       ),

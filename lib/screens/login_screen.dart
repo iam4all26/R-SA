@@ -77,7 +77,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: 10),
                   const Center(child: SaPill(large: true)),
                   const SizedBox(height: 26),
-                  Text('Super Admin Login', textAlign: TextAlign.center, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+                  Text('Super Admin Login', textAlign: TextAlign.center, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w500)),
                   const SizedBox(height: 4),
                   Text('Access the Recordly platform control center',
                       textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
@@ -110,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Center(
                     child: TextButton(
                       onPressed: _forgot,
-                      child: Text('Forgot your password?', style: TextStyle(fontWeight: FontWeight.w700, color: cs.primary)),
+                      child: Text('Forgot your password?', style: TextStyle(fontWeight: FontWeight.w500, color: cs.primary)),
                     ),
                   ),
                   const SizedBox(height: 8),

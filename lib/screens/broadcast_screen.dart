@@ -68,7 +68,7 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.8),
             child: Column(children: [
-              const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text('Select schools', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)))),
+              const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text('Select schools', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)))),
               Expanded(
                 child: ListView(children: [
                   for (final s in _schools)
@@ -143,7 +143,7 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
             else if (_error != null)
               ErrorBox(_error!, onRetry: _load)
             else ...[
-              const Text('Send To', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Send To', style: TextStyle(fontWeight: FontWeight.w500)),
               const SizedBox(height: 8),
               PickField<bool>(label: 'Recipients', value: _all, options: {true: 'All Schools (${_schools.where((s) => s['valid'] == true).length})', false: 'Select Specific Schools'}, onChanged: (v) {
                 setState(() => _all = v);
@@ -154,7 +154,7 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
                 OutlinedButton.icon(onPressed: _pickSchools, icon: const Icon(Icons.checklist), label: Text(sendLabel)),
               ],
               const SizedBox(height: 14),
-              const Text('Message', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text('Message', style: TextStyle(fontWeight: FontWeight.w500)),
               const SizedBox(height: 8),
               TextField(controller: _msg, maxLines: 7, maxLength: 1000, buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: 'Type your SMS message here...')),
               Align(alignment: Alignment.centerRight, child: Text('$len / 160 ($pages page${pages == 1 ? '' : 's'})', style: TextStyle(fontSize: 12, color: len > 160 ? const Color(0xFFD33F3F) : cs.onSurfaceVariant))),

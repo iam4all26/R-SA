@@ -1,4 +1,6 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'brand.dart';
@@ -39,7 +41,7 @@ class SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 20, 4, 10),
-        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+        child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500)),
       );
 }
 
@@ -91,7 +93,7 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Card(
+    return AppCard(
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
@@ -104,7 +106,7 @@ class StatCard extends StatelessWidget {
               child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
                 const SizedBox(height: 2),
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800))),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: CountUpText(value, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700))),
               ]),
             ),
           ]),
@@ -123,7 +125,7 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
         decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
-        child: Text(text, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: color)),
+        child: Text(text, style: TextStyle(fontWeight: FontWeight.w500, fontSize: 12, color: color)),
       );
 }
 
@@ -141,7 +143,7 @@ class PageHeader extends StatelessWidget {
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          Text(title, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(subtitle, style: TextStyle(color: cs.onSurface.withValues(alpha: 0.8), fontSize: 13)),
         ]),
@@ -151,18 +153,21 @@ class PageHeader extends StatelessWidget {
   }
 }
 
-/// Top bar used on every screen: menu or back, logo, name, Super Admin pill and bell.
-AppBar brandBar(BuildContext context, {required bool back, Widget? bell}) {
+/// Top bar. Inside a page it is just a back arrow (the page title is already on the page).
+/// On the home tabs [showBrand] adds the logo and Super Admin pill; [bell] is the notifications button.
+AppBar brandBar(BuildContext context, {required bool back, Widget? bell, bool showBrand = false}) {
   return AppBar(
     automaticallyImplyLeading: false,
     leadingWidth: back ? 52 : 0,
     leading: back ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop()) : const SizedBox.shrink(),
     titleSpacing: back ? 0 : 16,
-    title: const Row(children: [
-      LogoMark(height: 30),
-      SizedBox(width: 10),
-      Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: SaPill())),
-    ]),
+    title: showBrand
+        ? const Row(children: [
+            LogoMark(height: 30),
+            SizedBox(width: 10),
+            Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: SaPill())),
+          ])
+        : null,
     actions: [if (bell != null) bell, const SizedBox(width: 6)],
   );
 }
@@ -185,7 +190,7 @@ class ComingSoonScreen extends StatelessWidget {
         const SizedBox(height: 60),
         Center(child: AccentIcon(icon, color: cs.primary, size: 76)),
         const SizedBox(height: 18),
-        Center(child: Text('This page is coming soon', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
+        Center(child: Text('This page is coming soon', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500))),
         const SizedBox(height: 10),
         const Center(child: StatusChip('Coming soon', Color(0xFFE8890C))),
       ],
@@ -229,12 +234,12 @@ Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.7),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(title, style: Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+          Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 8), child: Text(title, style: Theme.of(c).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w500))),
           Flexible(
             child: ListView(shrinkWrap: true, children: [
               for (final e in options.entries)
                 ListTile(
-                  title: Text(e.value, style: e.key == selected ? TextStyle(fontWeight: FontWeight.w800, color: Theme.of(c).colorScheme.primary) : null),
+                  title: Text(e.value, style: e.key == selected ? TextStyle(fontWeight: FontWeight.w500, color: Theme.of(c).colorScheme.primary) : null),
                   selected: e.key == selected,
                   selectedTileColor: Theme.of(c).colorScheme.primary.withValues(alpha: 0.08),
                   onTap: () => Navigator.pop(c, e.key),
@@ -288,7 +293,15 @@ class SchoolAvatar extends StatelessWidget {
         width: size,
         height: size,
         color: Colors.white,
-        child: Image.network('https://recordly.ng/assets/img/${Uri.encodeComponent(logo)}', fit: BoxFit.contain, errorBuilder: (_, __, ___) => fallback),
+        // Cached on the phone by file name: downloaded once, reused until the school uploads a new logo file.
+        child: CachedNetworkImage(
+          imageUrl: 'https://recordly.ng/assets/img/${Uri.encodeComponent(logo)}',
+          cacheKey: 'school-logo-$logo',
+          fit: BoxFit.contain,
+          fadeInDuration: const Duration(milliseconds: 150),
+          placeholder: (_, __) => fallback,
+          errorWidget: (_, __, ___) => fallback,
+        ),
       ),
     );
   }

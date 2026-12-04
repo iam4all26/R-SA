@@ -78,7 +78,7 @@ class _InAppBrowserScreenState extends State<InAppBrowserScreen> {
           leading: IconButton(icon: const Icon(Icons.close), tooltip: 'Close', onPressed: () => Navigator.pop(context)),
           titleSpacing: 0,
           title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.title ?? (_title.isEmpty ? host : _title), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            Text(widget.title ?? (_title.isEmpty ? host : _title), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
             Text(host, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400)),
           ]),
           actions: [
@@ -101,7 +101,7 @@ class _InAppBrowserScreenState extends State<InAppBrowserScreen> {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     const Icon(Icons.wifi_off_rounded, size: 48),
                     const SizedBox(height: 12),
-                    const Text('This page could not be loaded', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    const Text('This page could not be loaded', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                     const SizedBox(height: 6),
                     Text(_error!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
                     const SizedBox(height: 16),

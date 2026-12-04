@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
@@ -25,11 +26,11 @@ class MoreScreen extends ConsumerWidget {
               padding: EdgeInsets.zero,
               child: Opacity(
                 opacity: builtTitles.contains(it.title) ? 1 : 0.65,
-                child: Card(
+                child: AppCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
                     leading: AccentIcon(it.icon, color: accentAt(0), size: 42),
-                    title: Text(it.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    title: Text(it.title, style: const TextStyle(fontWeight: FontWeight.w500)),
                     subtitle: Text(it.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
                     trailing: builtTitles.contains(it.title) ? const Icon(Icons.chevron_right) : const StatusChip('Soon', Color(0xFFE8890C)),
                     onTap: () => onOpen(it),
@@ -39,7 +40,7 @@ class MoreScreen extends ConsumerWidget {
             ),
         ],
         const SectionTitle('Display'),
-        Card(
+        AppCard(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: SegmentedButton<ThemeMode>(

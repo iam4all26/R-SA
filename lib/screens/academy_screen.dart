@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -59,7 +60,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
         builder: (ctx, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(c == null ? 'New Category' : 'Edit Category', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            Text(c == null ? 'New Category' : 'Edit Category', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 14),
             TextField(controller: title, decoration: const InputDecoration(labelText: 'Title')),
             const SizedBox(height: 12),
@@ -127,16 +128,16 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
               data: (d) {
                 final q = _q.text.trim().toLowerCase();
                 final list = (d['categories'] as List).map((e) => Map<String, dynamic>.from(e as Map)).where((c) => q.isEmpty || c['title'].toString().toLowerCase().contains(q)).toList();
-                if (list.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No categories found.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                if (list.isEmpty) return AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No categories found.', style: TextStyle(color: cs.onSurfaceVariant)))));
                 return Column(children: [
                   for (final c in list)
                     Padding(
                       padding: EdgeInsets.zero,
-                      child: Card(
+                      child: AppCard(
                         child: ListTile(
                           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AcademyVideosScreen(categoryId: _i(c['id']), title: c['title'].toString()))),
                           leading: AccentIcon(biIcon(c['icon'].toString()), color: cs.primary),
-                          title: Text(c['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          title: Text(c['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                           subtitle: Text('${_i(c['videos'])} videos  |  ${c['role_label']}  |  ${c['min_plan']}'),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _form(d, c)),
@@ -177,13 +178,13 @@ class _ActionTile extends StatelessWidget {
   const _ActionTile(this.icon, this.label, this.onTap);
 
   @override
-  Widget build(BuildContext context) => Card(
+  Widget build(BuildContext context) => AppCard(
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Column(children: [Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28), const SizedBox(height: 6), Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))]),
+            child: Column(children: [Icon(icon, color: Theme.of(context).colorScheme.primary, size: 28), const SizedBox(height: 6), Text(label, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13))]),
           ),
         ),
       );
@@ -242,15 +243,15 @@ class AcademyVideosScreen extends ConsumerWidget {
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load videos.', onRetry: () => ref.invalidate(academyVideosProvider(categoryId))),
               data: (d) {
                 final list = (d['videos'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-                if (list.isEmpty) return Card(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No videos yet. Tap Add Video.', style: TextStyle(color: cs.onSurfaceVariant)))));
+                if (list.isEmpty) return AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No videos yet. Tap Add Video.', style: TextStyle(color: cs.onSurfaceVariant)))));
                 return Column(children: [
                   for (final v in list)
                     Padding(
                       padding: EdgeInsets.zero,
-                      child: Card(
+                      child: AppCard(
                         child: ListTile(
                           leading: IconButton(icon: Icon(Icons.play_circle_fill, color: cs.primary, size: 34), onPressed: () => openLink(context, _watchUrl(v))),
-                          title: Text(v['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                          title: Text(v['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                           subtitle: Text('${v['type'] == 'youtube' ? 'YouTube' : v['type'] == 'upload' ? 'Uploaded file' : 'Direct link'}  |  order ${v['sort_order']}'),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -35,11 +36,11 @@ class GlobalSettingsScreen extends ConsumerWidget {
     final data = ref.watch(settingsProvider);
     Widget row(IconData icon, String title, String sub, VoidCallback onTap, {Widget? trailing}) => Padding(
           padding: EdgeInsets.zero,
-          child: Card(
+          child: AppCard(
             child: ListTile(
               onTap: onTap,
               leading: AccentIcon(icon, color: cs.primary),
-              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
               subtitle: Text(sub),
               trailing: trailing ?? const Icon(Icons.chevron_right),
             ),
@@ -237,7 +238,7 @@ class _OtherSettingsScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     Widget row(IconData i, String t, String sub, Widget page) => Padding(
           padding: EdgeInsets.zero,
-          child: Card(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: AccentIcon(i, color: cs.primary), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w700)), subtitle: Text(sub), trailing: const Icon(Icons.chevron_right))),
+          child: AppCard(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: AccentIcon(i, color: cs.primary), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w500)), subtitle: Text(sub), trailing: const Icon(Icons.chevron_right))),
         );
     return Scaffold(
       appBar: brandBar(context, back: true),

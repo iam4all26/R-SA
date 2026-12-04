@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
@@ -33,7 +34,7 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.8),
             child: Column(children: [
-              const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text('Choose what to back up', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)))),
+              const Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 8), child: Align(alignment: Alignment.centerLeft, child: Text('Choose what to back up', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)))),
               Expanded(
                 child: ListView(children: [
                   for (final t in targets)
@@ -107,7 +108,7 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
                 final targets = (d['targets'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
                 final files = (d['files'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Create New Backup', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  const Text('Create New Backup', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
                   const SizedBox(height: 10),
                   PickField<String>(label: 'Backup type', value: _mode, options: {'all': 'Everything (global + all ${targets.length - 1} schools)', 'global': 'Global registry only', 'pick': 'Choose schools...'}, onChanged: (v) {
                     setState(() => _mode = v);
@@ -119,14 +120,14 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
                   const SizedBox(height: 4),
                   if (_busy) Text('Working... this can take a few minutes.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
                   SectionTitle('Available Backups (${files.length})'),
-                  if (files.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No backups yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
+                  if (files.isEmpty) AppCard(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No backups yet.', style: TextStyle(color: cs.onSurfaceVariant))))),
                   for (final f in files)
                     Padding(
                       padding: EdgeInsets.zero,
-                      child: Card(
+                      child: AppCard(
                         child: ListTile(
                           leading: AccentIcon(Icons.folder_zip_outlined, color: cs.primary),
-                          title: Text(f['file'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                          title: Text(f['file'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                           subtitle: Text('${_size(_i(f['size']))}  |  ${fmtDate(f['created_at'].toString())}, ${fmtTime(f['created_at'].toString())}'),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(icon: Icon(Icons.download_outlined, color: cs.primary), onPressed: () => _download(f['file'].toString())),
