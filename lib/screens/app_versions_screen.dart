@@ -116,6 +116,36 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
     }
   }
 
+  Widget _adoption(Map<String, dynamic> d, ColorScheme cs) {
+    final all = (d['stats'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map));
+    final st = all.firstWhere((x) => x['app'] == _app && x['platform'] == _platform, orElse: () => <String, dynamic>{});
+    final total = _i(st['total']);
+    final builds = (st['builds'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Who is using what', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+          const SizedBox(height: 2),
+          Text(total == 0 ? 'No phones have checked in yet. Counts appear once people open the updated app.' : '$total phone${total == 1 ? '' : 's'} active in the last 30 days', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+          for (final b in builds)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Expanded(child: Text('Build ${b['build']}${'${b['version']}'.isEmpty ? '' : '  (${b['version']})'}', style: const TextStyle(fontWeight: FontWeight.w700))),
+                  Text('${b['devices']} phones  -  ${b['percent']}%', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                ]),
+                const SizedBox(height: 6),
+                ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: ((b['percent'] as num?) ?? 0).toDouble() / 100, minHeight: 8, backgroundColor: cs.surfaceContainerHighest)),
+                if (_i(b['schools']) > 0) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${b['schools']} school${_i(b['schools']) == 1 ? '' : 's'}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),
+              ]),
+            ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -175,6 +205,8 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                     ]),
                   ),
                   const SizedBox(height: 12),
+                  _adoption(d, cs),
+                  const SizedBox(height: 7),
                   GradButton(label: 'Publish Update', icon: Icons.add, onPressed: meta == null ? null : () => _form(meta)),
                   const SectionTitle('Release history'),
                   if (list.isEmpty) Card(child: Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('No releases for this app and platform yet.', style: TextStyle(color: cs.onSurfaceVariant))))),

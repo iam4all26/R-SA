@@ -1,0 +1,2 @@
+S7 Super Admin App (extract at repo root)
+lib/screens/app_versions_screen.dart - adds "Who is using what" adoption card
