@@ -12,6 +12,7 @@ import 'smtp_screen.dart';
 import 'backups_screen.dart';
 import 'migration_screen.dart';
 import 'school_health_screen.dart';
+import 'school_tools_screen.dart';
 import 'referrals_screen.dart';
 import 'sms_store_screen.dart';
 import 'sms_history_screen.dart';
@@ -58,6 +59,8 @@ Widget screenFor(SaItem it) {
       return const MigrationScreen();
     case 'School Health Scan':
       return const SchoolHealthScreen();
+    case 'School Tools':
+      return const SchoolToolsScreen();
     case 'App Versions':
       return const AppVersionsScreen();
     case 'Referral Management':
@@ -68,4 +71,4 @@ Widget screenFor(SaItem it) {
 }
 
 /// Items that are already built (used to hide the "Soon" chip).
-const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway', 'Recordly Academy', 'Global Scheme Library', 'Global Menu Editor', 'Gender Dictionary', 'Global Settings', 'AI Configuration', 'SMTP Configuration', 'System Backups', 'SQL Migration', 'School Health Scan', 'Referral Management', 'App Versions'};
+const Set<String> builtTitles = {'Create School', 'Subscription Plans', 'Trial Codes', 'SMS Reseller Store', 'SMS History', 'Broadcast System', 'SMS Gateway', 'Recordly Academy', 'Global Scheme Library', 'Global Menu Editor', 'Gender Dictionary', 'Global Settings', 'AI Configuration', 'SMTP Configuration', 'System Backups', 'SQL Migration', 'School Health Scan', 'School Tools', 'Referral Management', 'App Versions'};
