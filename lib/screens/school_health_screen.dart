@@ -18,6 +18,7 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
   String? _error;
   int? _scanned, _total;
   List<Map<String, dynamic>>? _findings;
+  String? _filter; // a finding title, or null for all
 
   Future<void> _scan() async {
     setState(() {
@@ -28,6 +29,7 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
       final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'health/scan', body: {}, timeout: const Duration(minutes: 4)) as Map);
       _scanned = (d['scanned'] as num?)?.toInt() ?? 0;
       _total = (d['total'] as num?)?.toInt() ?? 0;
+      _filter = null;
       _findings = ((d['findings'] as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } on ApiException catch (e) {
       _error = e.message;
@@ -35,15 +37,37 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  Widget _badge(List<Map<String, dynamic>> g) {
+    final bad = g.any((f) => f['title'] == 'Could not scan') || g.length >= 4;
+    final color = bad ? Colors.red.shade400 : Colors.orange.shade700;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: color.withOpacity(0.18), borderRadius: BorderRadius.circular(20)),
+      child: Text('${g.length}', style: TextStyle(color: color, fontWeight: FontWeight.w700)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final findings = _findings;
-    // group the findings by school, keeping the server order (schools A-Z)
+    // categories with the number of schools that have them
+    final cats = <String, Set<int>>{};
+    for (final f in findings ?? const <Map<String, dynamic>>[]) {
+      cats.putIfAbsent(f['title'].toString(), () => <int>{}).add((f['school_id'] as num).toInt());
+    }
+    // group by school, only the chosen category, worst school first
     final groups = <int, List<Map<String, dynamic>>>{};
     for (final f in findings ?? const <Map<String, dynamic>>[]) {
+      if (_filter != null && f['title'] != _filter) continue;
       groups.putIfAbsent((f['school_id'] as num).toInt(), () => []).add(f);
     }
+    final schoolCount = {for (final f in findings ?? const <Map<String, dynamic>>[]) f['school_id']}.length;
+    final ordered = groups.values.toList()
+      ..sort((a, b) {
+        final c = b.length.compareTo(a.length);
+        return c != 0 ? c : a.first['school'].toString().compareTo(b.first['school'].toString());
+      });
     return Scaffold(
       appBar: brandBar(context, back: true, title: 'School Health Scan'),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
@@ -58,7 +82,7 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
         const SizedBox(height: 14),
         if (_error != null) ErrorBox(_error!, onRetry: _scan),
         if (findings != null) ...[
-          Text('Scanned $_scanned of $_total school(s). ${findings.length} finding(s) in ${groups.length} school(s).', style: const TextStyle(fontWeight: FontWeight.w600)),
+          Text('Scanned $_scanned of $_total school(s). ${findings.length} finding(s) in $schoolCount school(s).', style: const TextStyle(fontWeight: FontWeight.w600)),
           const SizedBox(height: 10),
           if (findings.isEmpty)
             Card(
@@ -71,31 +95,47 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
                 ]),
               ),
             ),
-          for (final g in groups.values)
+          if (cats.isNotEmpty)
+            Wrap(spacing: 8, runSpacing: 6, children: [
+              ChoiceChip(label: Text('All ($schoolCount)'), selected: _filter == null, onSelected: (_) => setState(() => _filter = null)),
+              for (final e in cats.entries)
+                ChoiceChip(label: Text('${e.key} (${e.value.length})'), selected: _filter == e.key, onSelected: (_) => setState(() => _filter = _filter == e.key ? null : e.key)),
+            ]),
+          const SizedBox(height: 10),
+          for (final g in ordered)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(g.first['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                    Text(g.first['subdomain'].toString(), style: TextStyle(color: cs.outline, fontSize: 12)),
-                    for (final f in g) ...[
-                      const Divider(height: 20),
-                      Row(children: [
-                        Icon(f['title'] == 'Could not scan' ? Icons.error_outline : Icons.warning_amber_rounded, size: 18, color: f['title'] == 'Could not scan' ? cs.error : Colors.orange.shade700),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(f['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w600))),
-                      ]),
-                      const SizedBox(height: 4),
-                      Text(f['detail'].toString(), style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
+                clipBehavior: Clip.antiAlias,
+                child: Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    key: PageStorageKey<String>('school-${g.first['school_id']}-${_filter ?? 'all'}'),
+                    initiallyExpanded: false,
+                    tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                    expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                    title: Text(g.first['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                    subtitle: Text(g.first['subdomain'].toString(), style: TextStyle(color: cs.outline, fontSize: 12)),
+                    trailing: _badge(g),
+                    children: [
+                      for (final f in g) ...[
+                        const Divider(height: 16),
+                        Row(children: [
+                          Icon(f['title'] == 'Could not scan' ? Icons.error_outline : Icons.warning_amber_rounded, size: 18, color: f['title'] == 'Could not scan' ? cs.error : Colors.orange.shade700),
+                          const SizedBox(width: 8),
+                          Expanded(child: Text(f['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w600))),
+                        ]),
+                        const SizedBox(height: 4),
+                        Text(f['detail'].toString(), style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
+                      ],
                     ],
-                  ]),
+                  ),
                 ),
               ),
             ),
           if (findings.isNotEmpty)
-            Text('To fix a finding, use School tools on the website for now.', style: TextStyle(color: cs.outline, fontSize: 12)),
+            Text('Tap a school to see its problems. To fix one, use School Tools.', style: TextStyle(color: cs.outline, fontSize: 12)),
         ],
       ]),
     );

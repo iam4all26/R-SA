@@ -117,6 +117,7 @@ class _ToolScreenState extends ConsumerState<_ToolScreen> {
   // parameters that drive the preview
   int? _src, _dst, _from, _keep, _remove, _term;
   bool _keepDiffering = false, _makeCurrent = true, _addTerms = true;
+  final Set<String> _useUnlinked = {};
   final _name = TextEditingController();
   final _start = TextEditingController();
   final _end = TextEditingController();
@@ -226,7 +227,11 @@ class _ToolScreenState extends ConsumerState<_ToolScreen> {
           if (b['undone'] == true)
             const Text('Undone', style: TextStyle(fontSize: 12))
           else
-            OutlinedButton(onPressed: _busy ? null : () => _undo(action, b['batch'].toString(), 'Put back what ${b['batch']} changed? Rows changed since then are left alone.'), child: const Text('Undo')),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(72, 40), padding: const EdgeInsets.symmetric(horizontal: 14)),
+              onPressed: _busy ? null : () => _undo(action, b['batch'].toString(), 'Put back what ${b['batch']} changed? Rows changed since then are left alone.'),
+              child: const Text('Undo'),
+            ),
         ]),
       ],
     ]);
@@ -320,19 +325,14 @@ class _ToolScreenState extends ConsumerState<_ToolScreen> {
     final link = _i(plan['to_link']), fill = _i(plan['to_fill']);
     final conflicts = _maps(plan['conflicts']);
     return [
-      Text('Links scores that belong to no session to the session of their term, and fills a missing mark from the unlinked copy. A mark that already exists is never overwritten.', style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 13)),
+      Text('Links scores that belong to no session to the session of their term, and fills a missing mark from the unlinked copy. Link and Fill never overwrites a mark that already exists. Marks that differ are handled separately below, and only when you choose.', style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 13)),
       const SizedBox(height: 12),
       _card([
         Text('$link score(s) to link, $fill missing mark(s) to fill', style: const TextStyle(fontWeight: FontWeight.w700)),
-        Text('${plan['same']} duplicate(s) already identical. ${plan['conflict_count']} mark(s) differ and will NOT be changed.', style: const TextStyle(fontSize: 13)),
+        Text('${plan['same']} duplicate(s) already identical. ${plan['conflict_count']} mark(s) differ; Link and Fill will not change them.', style: const TextStyle(fontSize: 13)),
         for (final t in _maps(plan['terms'])) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${t['term']} (${t['session']}): ${t['link']} to link, ${t['twins']} twin(s)', style: const TextStyle(fontSize: 13))),
       ]),
-      if (conflicts.isNotEmpty)
-        _card([
-          const Text('Marks that differ (check against the paper records)', style: TextStyle(fontWeight: FontWeight.w700)),
-          for (final c in conflicts) Padding(padding: const EdgeInsets.only(top: 4), child: Text('${c['student']} - ${c['subject']} - ${c['field']}: unlinked ${c['old']}, current ${c['dest']}', style: const TextStyle(fontSize: 13))),
-          if (_i(plan['conflict_count']) > conflicts.length) Text('and ${_i(plan['conflict_count']) - conflicts.length} more', style: const TextStyle(fontSize: 12)),
-        ]),
+      if (conflicts.isNotEmpty) ..._conflictCards(plan, conflicts),
       _backupBox(),
       const SizedBox(height: 8),
       _applyButton('Link and Fill', link > 0 || fill > 0, () async {
@@ -343,6 +343,66 @@ class _ToolScreenState extends ConsumerState<_ToolScreen> {
       const SizedBox(height: 14),
       _undoList('Recent links', _maps(d['batches']), 'undo', (b) => '${b['batch']} - ${b['rows']} score(s) linked - ${b['at']}'),
       _undoList('Recent filled marks', _maps(d['fill_batches']), 'undofill', (b) => '${b['batch']} - ${b['rows']} mark(s) filled - ${b['at']}'),
+      _undoList('Recent changed marks (differing marks)', _maps(d['override_batches']), 'undoresolve', (b) => '${b['batch']} - ${b['rows']} mark(s) changed - ${b['at']}'),
+    ];
+  }
+
+  /// Differing marks: nothing changes unless you choose. Bulk rules skip rows whose subject no longer exists.
+  List<Widget> _conflictCards(Map<String, dynamic> plan, List<Map<String, dynamic>> conflicts) {
+    final cc = Map<String, dynamic>.from(plan['change_counts'] as Map);
+    Future<void> bulk(String mode, String label) async {
+      final n = _i(cc[mode]);
+      if (n == 0) {
+        await showMessage(context, label, 'This rule would not change any mark.');
+        return;
+      }
+      if (!await confirm(context, label, '$n mark(s) will change to the value this rule picks. Rows whose subject no longer exists are skipped. You can undo it from the list below.', 'Change', color: _red)) return;
+      final r = await _run('resolve', {'mode': mode});
+      if (r != null) await _load();
+    }
+
+    final picked = _useUnlinked.where((k) => conflicts.any((c) => c['key'] == k)).toList();
+    return [
+      _card([
+        Text('${plan['conflict_count']} mark(s) differ', style: const TextStyle(fontWeight: FontWeight.w700)),
+        const Text('The current mark stays unless you choose otherwise. A mark with a missing subject is never changed by the rules below.', style: TextStyle(fontSize: 12)),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: _busy ? null : () => bulk('unlinked', 'Use the unlinked mark'), child: Text('Use unlinked (${_i(cc['unlinked'])})')),
+          OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: _busy ? null : () => bulk('higher', 'Keep the higher mark'), child: Text('Keep higher (${_i(cc['higher'])})')),
+          OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40), padding: const EdgeInsets.symmetric(horizontal: 14)), onPressed: _busy ? null : () => bulk('lower', 'Keep the lower mark'), child: Text('Keep lower (${_i(cc['lower'])})')),
+        ]),
+        if (_i(cc['unknown_subject']) > 0) Padding(padding: const EdgeInsets.only(top: 6), child: Text('${cc['unknown_subject']} mark(s) have a subject that no longer exists: choose them one by one below.', style: TextStyle(color: Colors.orange.shade800, fontSize: 12))),
+      ]),
+      _card([
+        const Text('Choose one by one', style: TextStyle(fontWeight: FontWeight.w700)),
+        const Text('Tick a row to replace the current mark with the unlinked one.', style: TextStyle(fontSize: 12)),
+        for (final c in conflicts)
+          CheckboxListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _useUnlinked.contains(c['key']),
+            onChanged: (v) => setState(() => v == true ? _useUnlinked.add('${c['key']}') : _useUnlinked.remove('${c['key']}')),
+            title: Text('${c['student']} - ${c['known'] == true ? c['subject'] : 'subject missing'} - ${c['field']}', style: const TextStyle(fontSize: 13)),
+            subtitle: Text('current ${c['dest']}  |  unlinked ${c['old']}', style: const TextStyle(fontSize: 12)),
+          ),
+        if (_i(plan['conflict_count']) > conflicts.length) Text('Showing the first ${conflicts.length}. Use the rules above for the rest.', style: const TextStyle(fontSize: 12)),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          onPressed: _busy || picked.isEmpty
+              ? null
+              : () async {
+                  if (!await confirm(context, 'Replace ${picked.length} mark(s)?', 'The current mark is replaced by the unlinked one for the rows you ticked. You can undo it from the list below.', 'Replace', color: _red)) return;
+                  final r = await _run('resolve', {'mode': 'unlinked', 'keys': picked});
+                  if (r != null) {
+                    _useUnlinked.clear();
+                    await _load();
+                  }
+                },
+          child: Text('Apply my choices (${picked.length})'),
+        ),
+      ]),
     ];
   }
 

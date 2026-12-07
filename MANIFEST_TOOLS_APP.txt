@@ -1,7 +1,9 @@
 R-SA App - Health Scan + School Tools (extract at the repo root, replaces the earlier Health1 app zip)
-lib/screens/school_health_screen.dart (new)
+lib/screens/school_health_screen.dart (new; schools collapsed, filter by problem type, worst first)
 lib/screens/school_tools_screen.dart  (new) - Merge classes, Class lists, Scores without a session, Duplicate subjects, Undo a split, Move a term
 lib/screens/catalog.dart (changed: "School Health Scan" and "School Tools" under System Control)
 lib/screens/routes.dart (changed: routes + builtTitles)
 Built on the repo as cloned at commit 40fb443. Dart NOT compiled by me.
 Every change needs the backup tick; every tool previews first; all except the term move have an undo list.
+Fix: Undo rows no longer squeeze their text into one column (school_tools_screen.dart).
+Tools3: Scores tool now resolves differing marks: use unlinked / keep higher / keep lower (bulk, with counts) or tick rows one by one. Current marks never change unless you choose; each change is logged and can be undone.
