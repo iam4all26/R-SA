@@ -57,7 +57,7 @@ Future<void> toggleSchoolStatus(BuildContext context, WidgetRef ref, Map<String,
 /// One-time sign-in link into the school's admin account.
 Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynamic> school) async {
   final name = school['name'].toString();
-  final ok = await confirm(context, 'Generate Support Login Link', 'Generate a one-time login link for $name. The link works once and must be opened within 10 minutes; the support session then lasts 30 minutes. Your name is recorded in the access log.', 'Generate');
+  final ok = await confirm(context, 'Generate Support Login Link', 'Generate a one-time login link for $name. The link works once and must be opened within 10 minutes. Your name is recorded in the access log.', 'Generate');
   if (!ok || !context.mounted) return;
   final nav = Navigator.of(context, rootNavigator: true);
   // a short "working" animation while the link is made (never shorter than about a second, so it can be seen)
@@ -98,7 +98,7 @@ Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynam
           const SizedBox(height: 14),
           const Center(child: Text('Support link ready', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
           const SizedBox(height: 6),
-          Text('Open it within $minutes minutes. It works once, and the support session then lasts 30 minutes.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
+          Text('Open it within $minutes minutes. It works once.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
           const SizedBox(height: 12),
           // the bar slowly empties as the link's time runs out
           TweenAnimationBuilder<double>(
