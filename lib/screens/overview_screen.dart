@@ -133,7 +133,6 @@ class _Body extends StatelessWidget {
 
     final smsAlert = d['sms_alert'] is Map ? Map<String, dynamic>.from(d['sms_alert'] as Map) : const <String, dynamic>{};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      GridView.count(
       if (smsAlert['low'] == true)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -153,6 +152,7 @@ class _Body extends StatelessWidget {
           ),
         ),
 
+      GridView.count(
         crossAxisCount: 2,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
