@@ -53,7 +53,23 @@ class SmsStoreScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'SMS Reseller Store', subtitle: 'Platform SMS management and sales', icon: Icons.send_outlined),
+            PageHeader(
+              showTitle: false,
+              title: 'SMS Reseller Store',
+              subtitle: 'Platform SMS management and sales',
+              icon: Icons.send_outlined,
+              trailing: store.hasValue
+                  ? IconButton(
+                      tooltip: '80kobo requirement calculator',
+                      icon: Icon(Icons.calculate_outlined, color: cs.primary, size: 30),
+                      onPressed: () {
+                        final d = store.value!;
+                        final schools = (d['schools'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+                        _calcSheet(context, d, schools);
+                      },
+                    )
+                  : null,
+            ),
             const SizedBox(height: 14),
             store.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
@@ -156,6 +172,86 @@ class SmsStoreScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Same as the website's "80kobo Requirement Calculator": how many raw 80kobo units a number of school units needs.
+  Future<void> _calcSheet(BuildContext context, Map<String, dynamic> d, List<Map<String, dynamic>> schools) {
+    final unitsC = TextEditingController();
+    final rateC = TextEditingController(text: '${_i(d['rate']) == 0 ? 4 : _i(d['rate'])}');
+    final searchC = TextEditingController();
+    final wallet = _d(d['wallet']);
+    final all = _i(d['outstanding_units']);
+    String fmt(double n) => n == n.roundToDouble() ? _units(n.round()) : n.toStringAsFixed(2);
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => StatefulBuilder(
+        builder: (c, set) {
+          final units = double.tryParse(unitsC.text.trim()) ?? 0;
+          final rate = double.tryParse(rateC.text.trim()) ?? 0;
+          final raw = units * rate;
+          final gap = wallet - raw;
+          final q = searchC.text.trim().toLowerCase();
+          final shown = schools.where((s) => q.isEmpty || s['name'].toString().toLowerCase().contains(q)).toList();
+          Widget row(String a, String b, {Color? color}) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(children: [Expanded(child: Text(a, style: const TextStyle(fontSize: 13))), Text(b, style: TextStyle(fontWeight: FontWeight.w600, color: color))]),
+              );
+          return SafeArea(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.9),
+              child: ListView(padding: EdgeInsets.fromLTRB(16, 0, 16, MediaQuery.of(c).viewInsets.bottom + 16), shrinkWrap: true, children: [
+                const Text('80kobo Requirement Calculator', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 4),
+                const Text('Enter the units a school has to see what you need on your real SMS website.', style: TextStyle(fontSize: 13)),
+                const SizedBox(height: 12),
+                TextField(controller: unitsC, keyboardType: TextInputType.number, onChanged: (_) => set(() {}), decoration: const InputDecoration(labelText: 'School units', hintText: 'e.g. 198')),
+                const SizedBox(height: 10),
+                TextField(controller: rateC, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => set(() {}), decoration: const InputDecoration(labelText: 'Raw 80kobo units per 1 school unit')),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(onPressed: () => set(() => unitsC.text = '$all'), child: Text('Use all schools combined (${_units(all)} units)')),
+                ),
+                AppCard(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(children: [
+                      row('Raw units needed on 80kobo', fmt(raw)),
+                      row('SMS pages with Force DND (2 units each)', fmt((units / 2).floorToDouble())),
+                      row('SMS pages without DND (1 unit each)', fmt(units)),
+                      const Divider(),
+                      row('Your 80kobo balance now', fmt(wallet)),
+                      row(gap >= 0 ? 'Surplus on 80kobo' : 'Shortfall - top up', fmt(gap.abs()), color: gap >= 0 ? const Color(0xFF1E9E6A) : const Color(0xFFE5484D)),
+                    ]),
+                  ),
+                ),
+                const SectionTitle('Schools and current units'),
+                TextField(controller: searchC, onChanged: (_) => set(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search school')),
+                const SizedBox(height: 6),
+                for (final s in shown)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    dense: true,
+                    title: Text(s['name'].toString()),
+                    subtitle: Text('Raw needed: ${_units((_i(s['units']) * (double.tryParse(rateC.text.trim()) ?? 0)).round())}'),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(_units(_i(s['units'])), style: TextStyle(fontWeight: FontWeight.w600, color: _i(s['units']) < 20 ? const Color(0xFFE5484D) : null)),
+                      TextButton(onPressed: () => set(() => unitsC.text = '${_i(s['units'])}'), child: const Text('Calculate')),
+                    ]),
+                  ),
+                const SizedBox(height: 4),
+                const Text('Schools under 20 units are shown in red.', style: TextStyle(fontSize: 12)),
+              ]),
+            ),
+          );
+        },
+      ),
+    ).whenComplete(() {
+      unitsC.dispose();
+      rateC.dispose();
+      searchC.dispose();
+    });
   }
 
   Future<void> _alertSheet(BuildContext context, WidgetRef ref, double current) async {

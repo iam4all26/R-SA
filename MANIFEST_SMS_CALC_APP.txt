@@ -1,0 +1,4 @@
+Extract at the R-SA repo root. No API change. Replaces lib/screens/sms_store_screen.dart (keeps the stat cards and low-balance warning).
+A calculator icon at the top right of SMS Reseller Store opens the 80kobo Requirement Calculator in a bottom sheet:
+school units, raw units per school unit (4), "use all schools combined", raw units needed, SMS pages with/without DND, your 80kobo balance, surplus or shortfall, and the school list with search and a Calculate button for each.
+Dart not compiled; brackets counted only.
