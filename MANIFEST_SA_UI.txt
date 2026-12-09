@@ -1,0 +1,4 @@
+Extract at the R-SA repo root (lib/...).
+lib/core/theme.dart                      filled buttons are purple with white text in dark mode too (Add School and every button that sets only a purple background)
+lib/screens/sms_store_screen.dart        Revenue / Units sold / Outstanding / Raw SMS owed cards now on the SMS Reseller Store home (under the wallet); the SMS Units sheet keeps the school balances
+Dart not compiled; reviewed by reading only. No API change.

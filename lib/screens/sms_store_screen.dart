@@ -85,6 +85,22 @@ class SmsStoreScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   Row(children: [
+                    Expanded(child: StatCard(icon: Icons.payments_outlined, label: 'Revenue', value: naira(_d(d['revenue'])), color: const Color(0xFF1E9E6A))),
+                    const SizedBox(width: 10),
+                    Expanded(child: StatCard(icon: Icons.sell_outlined, label: 'Units sold', value: _units(_i(d['units_sold'])), color: const Color(0xFF5B3BCA))),
+                  ]),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: StatCard(icon: Icons.inventory_2_outlined, label: 'Outstanding', value: _units(_i(d['outstanding_units'])), color: const Color(0xFFE8890C))),
+                    const SizedBox(width: 10),
+                    Expanded(child: StatCard(icon: Icons.sms_outlined, label: 'Raw SMS owed', value: _units(_i(d['raw_liability'])), color: const Color(0xFFD64B7A))),
+                  ]),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                    child: Text('Outstanding = units schools have bought and not used yet. Raw SMS owed = outstanding units x ${_i(d['rate'])}, the real SMS you must still deliver on 80kobosms.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(children: [
                     Expanded(child: _Tile(icon: Icons.add_circle_outline, label: 'Add Credit', onTap: () => _addCredit(context, ref, schools))),
                     const SizedBox(width: 10),
                     Expanded(child: _Tile(icon: Icons.layers_outlined, label: 'SMS Units', onTap: () => _unitsSheet(context, d, schools, purchases))),
@@ -175,18 +191,6 @@ class SmsStoreScreen extends ConsumerWidget {
           constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
             const Text('SMS Units', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: StatCard(icon: Icons.payments_outlined, label: 'Revenue', value: naira(_d(d['revenue'])), color: const Color(0xFF1E9E6A))),
-              const SizedBox(width: 10),
-              Expanded(child: StatCard(icon: Icons.sell_outlined, label: 'Units sold', value: _units(_i(d['units_sold'])), color: const Color(0xFF5B3BCA))),
-            ]),
-            const SizedBox(height: 10),
-            Row(children: [
-              Expanded(child: StatCard(icon: Icons.inventory_2_outlined, label: 'Outstanding units', value: _units(_i(d['outstanding_units'])), color: const Color(0xFFE8890C))),
-              const SizedBox(width: 10),
-              Expanded(child: StatCard(icon: Icons.sms_outlined, label: 'Raw SMS owed (x${_i(d['rate'])})', value: _units(_i(d['raw_liability'])), color: const Color(0xFFD64B7A))),
-            ]),
             const SectionTitle('School balances'),
             for (final s in schools)
               ListTile(contentPadding: EdgeInsets.zero, title: Text(s['name'].toString()), trailing: Text(_units(_i(s['units'])), style: const TextStyle(fontWeight: FontWeight.w500))),

@@ -63,6 +63,9 @@ ThemeData buildTheme(Brightness brightness) {
     }),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        // purple with white text in light AND dark mode (the dark scheme's primary is a light lavender, whose default text colour is black)
+        backgroundColor: kSaPurple,
+        foregroundColor: Colors.white,
         minimumSize: const Size.fromHeight(52),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
