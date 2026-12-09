@@ -131,8 +131,28 @@ class _Body extends StatelessWidget {
     final revenue = Map<String, dynamic>.from(d['revenue'] as Map);
     final growth = (d['growth'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
 
+    final smsAlert = d['sms_alert'] is Map ? Map<String, dynamic>.from(d['sms_alert'] as Map) : const <String, dynamic>{};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       GridView.count(
+      if (smsAlert['low'] == true)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => onOpen(const SaItem('SMS Reseller Store', 'SMS wallet and sales', Icons.sms_outlined)),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: const Color(0xFFE5484D).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE5484D))),
+              child: Row(children: [
+                const Icon(Icons.warning_amber_rounded, color: Color(0xFFE5484D)),
+                const SizedBox(width: 10),
+                Expanded(child: Text('SMS wallet is low: ${naira(_d(smsAlert['balance']))} left (limit ${naira(_d(smsAlert['limit']))}). Tap to open the SMS store.', style: const TextStyle(fontSize: 13))),
+                const Icon(Icons.chevron_right),
+              ]),
+            ),
+          ),
+        ),
+
         crossAxisCount: 2,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
