@@ -52,10 +52,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               if (n('signups') > 0) _row(Icons.person_add_alt_1_outlined, '${n('signups')} school signup(s) waiting for approval'),
               if (n('renewals') > 0) _row(Icons.autorenew, '${n('renewals')} renewal(s) waiting for approval'),
               if (n('sms') > 0) _row(Icons.sms_outlined, '${n('sms')} SMS purchase(s) waiting'),
-              if (n('signups') + n('renewals') > 0) ...[
-                const SizedBox(height: 10),
-                FilledButton(onPressed: () { Navigator.pop(c); _openPending(); }, child: const Text('Review pending signups')),
-              ],
+              const SizedBox(height: 10),
+              FilledButton(onPressed: () { Navigator.pop(c); _openPending(); }, child: const Text('Review pending items')),
             ],
           ]),
         ),
