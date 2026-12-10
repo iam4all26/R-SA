@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
@@ -256,6 +258,73 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
   List<Map<String, dynamic>> _files = [];
   final Set<String> _sel = {};
   int _canUndo = 0;
+  final Map<String, Future<Uint8List?>> _pics = {};
+
+  /// One picture from the server (shrunk). where: root = loose file, folder = already in the school folder.
+  Future<Uint8List?> _pic(String file, String where, int max) {
+    return _pics.putIfAbsent('$_school|$where|$file|$max', () async {
+      try {
+        final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'passports/image', query: {'school_id': _school, 'file': file, 'where': where, 'max': max}, timeout: const Duration(minutes: 1)) as Map);
+        return base64Decode(d['data'].toString());
+      } catch (_) {
+        return null;
+      }
+    });
+  }
+
+  Widget _img(String file, String where, int max, double size) {
+    return FutureBuilder<Uint8List?>(
+      future: _pic(file, where, max),
+      builder: (c, snap) {
+        Widget child;
+        if (snap.connectionState != ConnectionState.done) {
+          child = const Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)));
+        } else if (snap.data == null) {
+          child = const Icon(Icons.broken_image_outlined);
+        } else {
+          child = Image.memory(snap.data!, fit: BoxFit.cover, gaplessPlayback: true);
+        }
+        return ClipRRect(borderRadius: BorderRadius.circular(8), child: Container(width: size, height: size, color: Theme.of(c).colorScheme.surfaceContainerHighest, child: child));
+      },
+    );
+  }
+
+  Future<Uint8List?> _folderPic(String prefixed, String plain) async {
+    final v = await _pic(prefixed, 'folder', 700);
+    return v ?? await _pic(plain, 'folder', 700);
+  }
+
+  void _enlarge(Map<String, dynamic> f) {
+    final prefixed = '${_meta?['folder']}_${f['filename']}';
+    final exists = f['dest_exists'] == true;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(f['name'].toString()),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(exists ? 'Loose file (${f['filename']})' : f['filename'].toString(), style: const TextStyle(fontSize: 12)),
+            const SizedBox(height: 6),
+            _img(f['filename'].toString(), 'root', 700, 260),
+            if (exists) ...[
+              const SizedBox(height: 14),
+              const Text('Already in the school folder', style: TextStyle(fontSize: 12)),
+              const SizedBox(height: 6),
+              FutureBuilder<Uint8List?>(
+                future: _folderPic(prefixed, f['filename'].toString()),
+                builder: (c, snap) => snap.connectionState != ConnectionState.done
+                    ? const SizedBox(width: 260, height: 40, child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
+                    : snap.data == null
+                        ? const Text('Preview not available.')
+                        : ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(snap.data!, width: 260, fit: BoxFit.cover)),
+              ),
+            ],
+          ]),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close'))],
+      ),
+    );
+  }
 
   @override
   void initState() {
@@ -286,7 +355,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
       _files = _maps(d['files']);
       _canUndo = _i(d['can_undo']);
       for (final f in _files) {
-        if (_i(f['shared_with']) == 0) _sel.add(f['filename'].toString());
+        if (_i(f['shared_with']) == 0 && f['dest_exists'] != true) _sel.add(f['filename'].toString());
       }
     } on ApiException catch (e) {
       _error = e.message;
@@ -296,7 +365,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
 
   Future<void> _migrate() async {
     if (_sel.isEmpty) return;
-    final ok = await confirm(context, 'Move ${_sel.length} passport(s)?', 'They are moved into the folder "${_meta?['folder']}". You can undo this from here afterwards.', 'Move');
+    final ok = await confirm(context, 'Move ${_sel.length} passport(s)?', 'They are moved into the folder "${_meta?['folder']}" and renamed with the school prefix (${_meta?['folder']}_ID.jpg). A file that already exists there is not touched. You can undo this from here afterwards.', 'Move');
     if (!ok) return;
     setState(() => _busy = true);
     try {
@@ -335,7 +404,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const PageHeader(showTitle: false, title: 'Passport Migration', subtitle: 'Move loose passports into each school folder', icon: Icons.photo_library_outlined),
         const SizedBox(height: 8),
-        _note(context, 'Pick a school and scan. Passports are matched to the school by student id. Move the ones you select into that school\'s own folder.'),
+        _note(context, 'Pick a school and scan. Passports are matched to the school by student id. Tap a picture to enlarge it. Selected files are moved into that school\'s own folder with the school prefix added to the name. A file that already exists there is shown for preview only.'),
         const SizedBox(height: 14),
         if (_loading) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
         if (!_loading) ...[
@@ -369,18 +438,37 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
           const SizedBox(height: 10),
           if (_files.isNotEmpty)
             Row(children: [
-              TextButton(onPressed: () => setState(() => _sel..clear()..addAll(_files.map((f) => f['filename'].toString()))), child: const Text('Select all')),
+              TextButton(onPressed: () => setState(() => _sel..clear()..addAll(_files.where((f) => f['dest_exists'] != true).map((f) => f['filename'].toString()))), child: const Text('Select all')),
               TextButton(onPressed: () => setState(_sel.clear), child: const Text('Clear')),
             ]),
           for (final f in _files)
             Card(
-              child: CheckboxListTile(
-                value: _sel.contains(f['filename']),
-                onChanged: _busy ? null : (v) => setState(() => v == true ? _sel.add(f['filename'].toString()) : _sel.remove(f['filename'])),
-                title: Text(f['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w600)),
-                subtitle: Text('${f['reg_number']}  |  ${f['filename']}  |  ${f['date']}${_i(f['shared_with']) > 0 ? '\nAlso in ${f['shared_with']} other school(s)' : ''}',
-                    style: TextStyle(color: _i(f['shared_with']) > 0 ? Colors.orange.shade700 : cs.outline, fontSize: 12)),
-                isThreeLine: _i(f['shared_with']) > 0,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => _enlarge(f),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+                  child: Row(children: [
+                    _img(f['filename'].toString(), 'root', 160, 64),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(f['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 2),
+                        Text('${f['reg_number']}  |  ${f['filename']}  |  ${f['date']}', style: TextStyle(color: cs.outline, fontSize: 12)),
+                        if (f['dest_exists'] == true)
+                          Text('Already in the school folder. Preview only.', style: TextStyle(color: Colors.blue.shade400, fontSize: 12, fontWeight: FontWeight.w600))
+                        else if (_i(f['shared_with']) > 0)
+                          Text('Also in ${f['shared_with']} other school(s)', style: TextStyle(color: Colors.orange.shade700, fontSize: 12)),
+                        if (f['dest_exists'] != true) Text('Will be saved as ${_meta?['folder']}_${f['filename']}', style: TextStyle(color: cs.outline, fontSize: 11)),
+                      ]),
+                    ),
+                    if (f['dest_exists'] != true)
+                      Checkbox(value: _sel.contains(f['filename']), onChanged: _busy ? null : (v) => setState(() => v == true ? _sel.add(f['filename'].toString()) : _sel.remove(f['filename'])))
+                    else
+                      const SizedBox(width: 12),
+                  ]),
+                ),
               ),
             ),
           if (_files.isEmpty) _resultCard(context, 'Nothing to move', 'No loose passport files match this school.', const []),
