@@ -1,0 +1,397 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api.dart';
+import '../core/session.dart';
+import 'brand.dart';
+import 'school_actions.dart';
+import 'widgets.dart';
+
+List<Map<String, dynamic>> _maps(dynamic l) => ((l as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+
+Future<List<Map<String, dynamic>>> _loadSchools(WidgetRef ref) async {
+  final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'school-tools/schools') as Map);
+  return _maps(d['schools']);
+}
+
+Widget _note(BuildContext context, String text) => Text(text, style: TextStyle(color: Theme.of(context).colorScheme.outline, fontSize: 13));
+
+Widget _resultCard(BuildContext context, String title, String sub, List<String> lines, {bool error = false}) {
+  final cs = Theme.of(context).colorScheme;
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Icon(error ? Icons.error_outline : Icons.check_circle_outline, size: 18, color: error ? cs.error : Colors.green.shade600),
+            const SizedBox(width: 8),
+            Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700))),
+          ]),
+          if (sub.isNotEmpty) Padding(padding: const EdgeInsets.only(left: 26, top: 2), child: Text(sub, style: TextStyle(color: cs.outline, fontSize: 12))),
+          for (final l in lines) Padding(padding: const EdgeInsets.only(left: 26, top: 4), child: Text(l, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13))),
+        ]),
+      ),
+    ),
+  );
+}
+
+// ======================================================================================  Smart Schema Sync
+
+/// Website: Smart Schema Sync. Scan is read-only. Apply creates missing tables (CREATE TABLE IF NOT EXISTS) and adds missing columns
+/// (ALTER TABLE ADD COLUMN), exactly like the website tool.
+class SchemaSyncScreen extends ConsumerStatefulWidget {
+  const SchemaSyncScreen({super.key});
+
+  @override
+  ConsumerState<SchemaSyncScreen> createState() => _SchemaSyncScreenState();
+}
+
+class _SchemaSyncScreenState extends ConsumerState<SchemaSyncScreen> {
+  bool _busy = false;
+  String? _error, _progress;
+  List<Map<String, dynamic>> _schools = [];
+  final List<Map<String, dynamic>> _scan = []; // one per school: {school, tables, columns, error}
+  final List<Map<String, dynamic>> _done = [];
+  bool _scanned = false;
+
+  Future<Map<String, dynamic>> _post(String path, int id) async =>
+      Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', path, body: {'school_id': id}, timeout: const Duration(minutes: 3)) as Map);
+
+  Future<void> _runScan() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+      _scan.clear();
+      _done.clear();
+      _scanned = false;
+    });
+    try {
+      _schools = await _loadSchools(ref);
+      for (var n = 0; n < _schools.length; n++) {
+        final s = _schools[n];
+        if (mounted) setState(() => _progress = 'Scanning ${n + 1} of ${_schools.length}: ${s['name']}');
+        try {
+          final d = await _post('schema-sync/scan', _i(s['id']));
+          _scan.add({'school': s, 'tables': List<String>.from((d['missing_tables'] as List?) ?? const []), 'columns': _maps(d['missing_columns']), 'error': null});
+        } on ApiException catch (e) {
+          _scan.add({'school': s, 'tables': <String>[], 'columns': <Map<String, dynamic>>[], 'error': e.message});
+        }
+      }
+      _scanned = true;
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() {
+      _busy = false;
+      _progress = null;
+    });
+  }
+
+  bool _needs(Map<String, dynamic> r) => r['error'] == null && ((r['tables'] as List).isNotEmpty || (r['columns'] as List).isNotEmpty);
+
+  Future<void> _apply() async {
+    final todo = _scan.where(_needs).toList();
+    if (todo.isEmpty) return;
+    final ok = await confirm(context, 'Apply to ${todo.length} school(s)?',
+        'This creates the missing tables and adds the missing columns in each listed school database (ALTER TABLE ADD COLUMN, the same as the website tool). Nothing is dropped or changed. Take a backup first if you have not.', 'Apply');
+    if (!ok) return;
+    setState(() {
+      _busy = true;
+      _done.clear();
+    });
+    for (var n = 0; n < todo.length; n++) {
+      final s = Map<String, dynamic>.from(todo[n]['school'] as Map);
+      if (mounted) setState(() => _progress = 'Applying ${n + 1} of ${todo.length}: ${s['name']}');
+      try {
+        final d = await _post('schema-sync/run', _i(s['id']));
+        _done.add({'school': s, 'lines': List<String>.from((d['actions'] as List?) ?? const []), 'error': false});
+      } on ApiException catch (e) {
+        _done.add({'school': s, 'lines': [e.message], 'error': true});
+      }
+    }
+    if (mounted) setState(() {
+      _busy = false;
+      _progress = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final need = _scan.where(_needs).toList();
+    return Scaffold(
+      appBar: brandBar(context, back: true, title: 'Smart Schema Sync'),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
+        const PageHeader(showTitle: false, title: 'Smart Schema Sync', subtitle: 'Bring every school database up to the master structure', icon: Icons.sync_alt),
+        const SizedBox(height: 8),
+        _note(context, 'Scan checks every school (any status) for missing tables and for the columns added in recent updates. It only reads. Apply then creates the missing tables and adds the missing columns, school by school.'),
+        const SizedBox(height: 14),
+        GradButton(label: _scanned ? 'Scan Again' : 'Scan All Schools', icon: Icons.search, busy: _busy && _done.isEmpty && !_scanned, onPressed: _busy ? null : _runScan),
+        if (_progress != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_progress!, style: const TextStyle(fontWeight: FontWeight.w600))),
+        const SizedBox(height: 14),
+        if (_error != null) ErrorBox(_error!, onRetry: _runScan),
+        if (_scanned) ...[
+          Text('${_scan.length} school(s) scanned. ${need.length} need changes.', style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(height: 10),
+          if (need.isNotEmpty && _done.isEmpty) ...[
+            GradButton(label: 'Apply to ${need.length} School(s)', icon: Icons.play_arrow, busy: _busy, onPressed: _busy ? null : _apply),
+            const SizedBox(height: 12),
+          ],
+          for (final r in _scan)
+            if (r['error'] != null)
+              _resultCard(context, (r['school'] as Map)['name'].toString(), 'Could not scan', [r['error'].toString()], error: true)
+            else if (_needs(r))
+              _resultCard(context, (r['school'] as Map)['name'].toString(), (r['school'] as Map)['status'].toString(), [
+                if ((r['tables'] as List).isNotEmpty) 'Missing tables: ${(r['tables'] as List).join(', ')}',
+                for (final c in (r['columns'] as List)) "Missing column ${(c as Map)['table']}.${c['column']}",
+              ]),
+          if (need.isEmpty) _resultCard(context, 'All schools are up to date', '', const []),
+        ],
+        if (_done.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          const SectionTitle('Result'),
+          for (final r in _done) _resultCard(context, (r['school'] as Map)['name'].toString(), '', List<String>.from(r['lines'] as List), error: r['error'] == true),
+        ],
+      ]),
+    );
+  }
+}
+
+// ======================================================================================  Global Registry Backfill
+
+/// Website: Global Registry Backfill. Copies each school's type, motto, assessment type, current session and admin username into
+/// the global tenants table. Nothing inside a school is changed.
+class RegistryBackfillScreen extends ConsumerStatefulWidget {
+  const RegistryBackfillScreen({super.key});
+
+  @override
+  ConsumerState<RegistryBackfillScreen> createState() => _RegistryBackfillScreenState();
+}
+
+class _RegistryBackfillScreenState extends ConsumerState<RegistryBackfillScreen> {
+  bool _busy = false;
+  String? _error, _progress;
+  final List<Map<String, dynamic>> _results = [];
+
+  Future<void> _run() async {
+    final ok = await confirm(context, 'Run for all schools?',
+        'This reads each school (type, motto, assessment type, current session, admin username) and updates its record in the global school list. Nothing inside a school is changed.', 'Run');
+    if (!ok) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _results.clear();
+    });
+    try {
+      final schools = await _loadSchools(ref);
+      for (var n = 0; n < schools.length; n++) {
+        final s = schools[n];
+        if (mounted) setState(() => _progress = 'Syncing ${n + 1} of ${schools.length}: ${s['name']}');
+        try {
+          final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'registry-backfill/run', body: {'school_id': _i(s['id'])}, timeout: const Duration(minutes: 2)) as Map);
+          final v = Map<String, dynamic>.from(d['values'] as Map);
+          _results.add({
+            'name': s['name'],
+            'status': s['status'],
+            'error': false,
+            'lines': [
+              'Type: ${v['school_type'] ?? '-'}',
+              'Session: ${v['current_session'] ?? '-'}',
+              'Admin: ${v['admin_username'] ?? '-'}',
+              ...List<String>.from((d['notes'] as List?) ?? const []),
+            ],
+          });
+        } on ApiException catch (e) {
+          _results.add({'name': s['name'], 'status': s['status'], 'error': true, 'lines': [e.message]});
+        }
+      }
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() {
+      _busy = false;
+      _progress = null;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final failed = _results.where((r) => r['error'] == true).length;
+    return Scaffold(
+      appBar: brandBar(context, back: true, title: 'Global Registry Backfill'),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
+        const PageHeader(showTitle: false, title: 'Global Registry Backfill', subtitle: 'Refresh the global school list from each school', icon: Icons.account_tree_outlined),
+        const SizedBox(height: 8),
+        _note(context, 'Use this after Smart Schema Sync so older schools show their type, current session and admin username in the global list.'),
+        const SizedBox(height: 14),
+        GradButton(label: _results.isEmpty ? 'Run For All Schools' : 'Run Again', icon: Icons.play_arrow, busy: _busy, onPressed: _busy ? null : _run),
+        if (_progress != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_progress!, style: const TextStyle(fontWeight: FontWeight.w600))),
+        const SizedBox(height: 14),
+        if (_error != null) ErrorBox(_error!, onRetry: _run),
+        if (_results.isNotEmpty && !_busy) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('${_results.length - failed} synced, $failed failed.', style: const TextStyle(fontWeight: FontWeight.w600))),
+        for (final r in _results) _resultCard(context, r['name'].toString(), r['status'].toString(), List<String>.from(r['lines'] as List), error: r['error'] == true),
+      ]),
+    );
+  }
+}
+
+// ======================================================================================  Passport Migration
+
+/// Website: Passport Migration. Moves a school's loose passports into its own folder. Student ids repeat across schools, so
+/// files that another school also has an id for are marked and start unselected.
+class PassportMigrationScreen extends ConsumerStatefulWidget {
+  const PassportMigrationScreen({super.key});
+
+  @override
+  ConsumerState<PassportMigrationScreen> createState() => _PassportMigrationScreenState();
+}
+
+class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScreen> {
+  List<Map<String, dynamic>> _schools = [];
+  int? _school;
+  bool _loading = true, _busy = false;
+  String? _error, _info;
+  Map<String, dynamic>? _meta;
+  List<Map<String, dynamic>> _files = [];
+  final Set<String> _sel = {};
+  int _canUndo = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      try {
+        final l = await _loadSchools(ref);
+        _schools = l.where((s) => s['status'] == 'active').toList();
+      } on ApiException catch (e) {
+        _error = e.message;
+      }
+      if (mounted) setState(() => _loading = false);
+    });
+  }
+
+  Future<void> _scan() async {
+    if (_school == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _info = null;
+      _files = [];
+      _sel.clear();
+    });
+    try {
+      final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'passports/scan', query: {'school_id': _school}, timeout: const Duration(minutes: 3)) as Map);
+      _meta = Map<String, dynamic>.from(d['school'] as Map);
+      _files = _maps(d['files']);
+      _canUndo = _i(d['can_undo']);
+      for (final f in _files) {
+        if (_i(f['shared_with']) == 0) _sel.add(f['filename'].toString());
+      }
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _migrate() async {
+    if (_sel.isEmpty) return;
+    final ok = await confirm(context, 'Move ${_sel.length} passport(s)?', 'They are moved into the folder "${_meta?['folder']}". You can undo this from here afterwards.', 'Move');
+    if (!ok) return;
+    setState(() => _busy = true);
+    try {
+      final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'passports/migrate', body: {'school_id': _school, 'files': _sel.toList()}, timeout: const Duration(minutes: 3)) as Map);
+      final sk = (d['skipped'] as List?)?.length ?? 0;
+      _info = 'Moved ${_i(d['moved'])} file(s)${sk > 0 ? ', skipped $sk' : ''}.';
+      await _scan();
+      return;
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _undo() async {
+    final ok = await confirm(context, 'Undo moves?', 'Moves $_canUndo file(s) that this tool moved for this school back to the main passports folder.', 'Undo');
+    if (!ok) return;
+    setState(() => _busy = true);
+    try {
+      final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'passports/undo', body: {'school_id': _school}, timeout: const Duration(minutes: 3)) as Map);
+      final sk = (d['skipped'] as List?)?.length ?? 0;
+      _info = 'Moved back ${_i(d['restored'])} file(s)${sk > 0 ? ', skipped $sk' : ''}.';
+      await _scan();
+      return;
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: brandBar(context, back: true, title: 'Passport Migration'),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
+        const PageHeader(showTitle: false, title: 'Passport Migration', subtitle: 'Move loose passports into each school folder', icon: Icons.photo_library_outlined),
+        const SizedBox(height: 8),
+        _note(context, 'Pick a school and scan. Passports are matched to the school by student id. Move the ones you select into that school\'s own folder.'),
+        const SizedBox(height: 14),
+        if (_loading) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
+        if (!_loading) ...[
+          DropdownButtonFormField<int>(
+            value: _school,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'School', border: OutlineInputBorder()),
+            items: [for (final s in _schools) DropdownMenuItem(value: _i(s['id']), child: Text(s['name'].toString(), overflow: TextOverflow.ellipsis))],
+            onChanged: _busy ? null : (v) => setState(() {
+              _school = v;
+              _files = [];
+              _meta = null;
+              _info = null;
+            }),
+          ),
+          const SizedBox(height: 12),
+          GradButton(label: 'Scan School', icon: Icons.search, busy: _busy && _files.isEmpty, onPressed: (_busy || _school == null) ? null : _scan),
+        ],
+        const SizedBox(height: 14),
+        if (_error != null) ErrorBox(_error!, onRetry: _scan),
+        if (_info != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_info!, style: TextStyle(color: Colors.green.shade600, fontWeight: FontWeight.w600))),
+        if (_meta != null) ...[
+          Text('Destination: passports/${_meta!['folder']}/', style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text('${_files.length} loose file(s) match this school\'s students.', style: TextStyle(color: cs.outline)),
+          if (_files.any((f) => _i(f['shared_with']) > 0))
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Files marked "also in N other school(s)" use a student id that exists in other schools too, so the picture may belong to one of them. They start unselected.', style: TextStyle(color: Colors.orange.shade700, fontSize: 12)),
+            ),
+          const SizedBox(height: 10),
+          if (_files.isNotEmpty)
+            Row(children: [
+              TextButton(onPressed: () => setState(() => _sel..clear()..addAll(_files.map((f) => f['filename'].toString()))), child: const Text('Select all')),
+              TextButton(onPressed: () => setState(_sel.clear), child: const Text('Clear')),
+            ]),
+          for (final f in _files)
+            Card(
+              child: CheckboxListTile(
+                value: _sel.contains(f['filename']),
+                onChanged: _busy ? null : (v) => setState(() => v == true ? _sel.add(f['filename'].toString()) : _sel.remove(f['filename'])),
+                title: Text(f['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${f['reg_number']}  |  ${f['filename']}  |  ${f['date']}${_i(f['shared_with']) > 0 ? '\nAlso in ${f['shared_with']} other school(s)' : ''}',
+                    style: TextStyle(color: _i(f['shared_with']) > 0 ? Colors.orange.shade700 : cs.outline, fontSize: 12)),
+                isThreeLine: _i(f['shared_with']) > 0,
+              ),
+            ),
+          if (_files.isEmpty) _resultCard(context, 'Nothing to move', 'No loose passport files match this school.', const []),
+          const SizedBox(height: 10),
+          if (_files.isNotEmpty) GradButton(label: 'Move ${_sel.length} Selected', icon: Icons.drive_file_move_outline, busy: _busy, onPressed: (_busy || _sel.isEmpty) ? null : _migrate),
+          if (_canUndo > 0) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(onPressed: _busy ? null : _undo, icon: const Icon(Icons.undo), label: Text('Undo earlier moves ($_canUndo)')),
+          ],
+        ],
+      ]),
+    );
+  }
+}

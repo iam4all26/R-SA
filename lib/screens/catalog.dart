@@ -18,7 +18,6 @@ const Map<String, List<SaItem>> saGroups = {
     SaItem('SMS Reseller Store', 'Wallet, units and pricing tiers', Icons.storefront_outlined),
     SaItem('SMS History', 'Message logs and sending records', Icons.history),
     SaItem('Broadcast System', 'Send SMS to multiple schools', Icons.send_outlined),
-    SaItem('Message Schools', 'Send a notice to school admins (website and app)', Icons.campaign_outlined),
     SaItem('SMS Gateway', 'API settings for sending SMS', Icons.sms_outlined),
   ],
   'Training & Content': [
@@ -35,6 +34,9 @@ const Map<String, List<SaItem>> saGroups = {
     SaItem('SQL Migration', 'Run SQL across all schools', Icons.storage_outlined),
     SaItem('School Health Scan', 'Check every school for structure problems', Icons.health_and_safety_outlined),
     SaItem('School Tools', 'Repair tools for one school at a time', Icons.build_outlined),
+    SaItem('Smart Schema Sync', 'Add missing tables and columns to schools', Icons.sync_alt),
+    SaItem('Global Registry Backfill', 'Refresh the global school list from each school', Icons.account_tree_outlined),
+    SaItem('Passport Migration', 'Move loose passports into school folders', Icons.photo_library_outlined),
     SaItem('Referral Management', 'Referral programme and rewards', Icons.card_giftcard_outlined),
     SaItem('App Versions', 'Control app updates for all schools', Icons.system_update_outlined),
   ],
