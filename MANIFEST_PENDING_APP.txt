@@ -1,5 +1,0 @@
-R-SA App - Pending screen now includes SMS purchases (extract at the repo root)
-lib/screens/pending_screen.dart - third tab "SMS (n)" with Approve / Decline / Inspect; the screen opens on the first tab that has items; title is now "Pending"
-lib/screens/shell_screen.dart   - notification sheet always offers "Review pending items" (before, SMS-only pending had no button)
-Approve/Decline for SMS use the existing routes sms/purchases/approve and sms/purchases/decline (same as the SMS store queue).
-Built on repo commit a105356. Dart NOT compiled by me.

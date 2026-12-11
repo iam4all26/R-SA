@@ -1,2 +1,0 @@
-S10 Super Admin App - home shortcuts (extract at repo root, over S9)
-lib/screens/overview_screen.dart (changed: Shortcuts hub with Customize; replaces the 4 Quick Actions)

@@ -1,4 +1,0 @@
-Extract at the R-SA repo root. Includes the earlier SMS cards change (Recordly_SA_UI1), so this replaces that file.
-lib/screens/sms_store_screen.dart   red low-balance banner, "Low balance warning" row to set the limit, stat cards on the home
-lib/screens/overview_screen.dart    red SMS wallet warning on the Overview; tap opens the SMS Reseller Store
-Dart not compiled; reviewed by reading only.

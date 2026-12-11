@@ -1,6 +1,0 @@
-R-SA APP - S1 (repo-root paths). No pubspec change.
-NEW:      lib/screens/revenue_screen.dart, lib/screens/pending_screen.dart
-REPLACED: lib/core/data.dart, lib/screens/{widgets,shell_screen,overview_screen}.dart
-Revenue tab: period chips, purple Total Revenue card, Successful/Failed/Paid Schools, Recent Transactions + View All (30 at a time), receipt sheet.
-Pending Signups page (from the Overview tile, quick action or the bell): School Signups / Renewals tabs, Approve / Reject / Inspect with confirm dialogs.
-Dart NOT compiled.

@@ -1,7 +1,0 @@
-R-SA APP - S2a (repo-root paths). RUN flutter pub get (pubspec adds url_launcher and file_picker).
-NEW:      lib/screens/{schools_screen,school_detail_screen,school_forms,school_actions}.dart
-REPLACED: pubspec.yaml, lib/core/{api,session,data}.dart, lib/screens/{widgets,shell_screen}.dart
-Schools tab: search, All/Active/Trial/Expired/Suspended chips with counts, plan filter, rows with status + plan chips, 3-dot menu.
-School Details: Open Portal, Login as Admin, School Information (+logo), Subscription & Payment (+history), Support & Access
-(login link, rename link, welcome message with WhatsApp), Suspend/Activate. "School Settings" shows Soon (Global Menu stage).
-"Add School" opens a Coming-soon page until S2b. Dart NOT compiled.

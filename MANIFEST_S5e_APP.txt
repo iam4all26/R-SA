@@ -1,3 +1,0 @@
-S5e App - Scheme Library: pack card layout fix + class/subject/term filters. Extract at repo root.
-  MANIFEST_S5e_APP.txt
-  lib/screens/schemes_screen.dart

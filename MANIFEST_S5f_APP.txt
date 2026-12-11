@@ -1,4 +1,0 @@
-S5f App - removes selection tick marks everywhere (tabs, chips, pickers). Extract at repo root.
-  MANIFEST_S5f_APP.txt
-  lib/core/theme.dart
-  lib/screens/widgets.dart

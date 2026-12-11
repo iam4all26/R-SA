@@ -1,7 +1,0 @@
-S3 App - extract at the repo root. Overwrites lib/core/data.dart and lib/screens/routes.dart.
-  lib/core/data.dart
-  lib/screens/broadcast_screen.dart
-  lib/screens/routes.dart
-  lib/screens/sms_gateway_screen.dart
-  lib/screens/sms_history_screen.dart
-  lib/screens/sms_store_screen.dart

@@ -1,2 +1,0 @@
-S10b App - fix 80kobo link (extract at repo root)
-lib/screens/sms_store_screen.dart (changed: link is now https://www.80kobosms.com)

@@ -1,4 +1,0 @@
-S5c App - Menu Editor layout fix. Extract at repo root.
-  MANIFEST_S5c_APP.txt
-  lib/screens/bi_icons.dart
-  lib/screens/menu_screen.dart

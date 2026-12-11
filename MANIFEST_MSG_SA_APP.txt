@@ -1,3 +1,0 @@
-Super Admin App - Message Schools (extract at the R-SA repo root)
-lib/screens/messages_screen.dart (new), lib/screens/catalog.dart + routes.dart (changed: "Message Schools" under Communication)
-Built on repo commit a105356. Dart NOT compiled by me.

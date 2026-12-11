@@ -1,5 +1,0 @@
-S5d App - real in-app browser (WebView). Extract at repo root. Overwrites pubspec.yaml and lib/screens/widgets.dart.
-  MANIFEST_S5d_APP.txt
-  lib/screens/browser_screen.dart
-  lib/screens/widgets.dart
-  pubspec.yaml

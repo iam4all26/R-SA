@@ -1,9 +1,0 @@
-S5g App - fixes the S5f build error (showSelectedIcon in theme) + analyzer warnings. Extract at repo root.
-  MANIFEST_S5g_APP.txt
-  lib/core/theme.dart
-  lib/screens/gender_screen.dart
-  lib/screens/menu_screen.dart
-  lib/screens/migration_screen.dart
-  lib/screens/sms_history_screen.dart
-  lib/screens/sms_store_screen.dart
-  lib/screens/widgets.dart

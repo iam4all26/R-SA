@@ -1,9 +1,0 @@
-S5 App - extract at the repo root. Overwrites lib/core/data.dart and lib/screens/routes.dart.
-  lib/core/data.dart
-  lib/screens/ai_screen.dart
-  lib/screens/backups_screen.dart
-  lib/screens/migration_screen.dart
-  lib/screens/referrals_screen.dart
-  lib/screens/routes.dart
-  lib/screens/settings_screens.dart
-  lib/screens/smtp_screen.dart

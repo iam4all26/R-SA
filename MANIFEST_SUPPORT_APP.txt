@@ -1,1 +1,0 @@
-R-SA App - text only: lib/screens/school_actions.dart no longer says the support session lasts 30 minutes. Not compiled.
