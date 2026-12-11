@@ -1,0 +1,289 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../core/api.dart';
+import '../core/session.dart';
+import 'brand.dart';
+import 'school_actions.dart';
+import 'widgets.dart';
+
+int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
+List<Map<String, dynamic>> _maps(dynamic l) => ((l as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
+
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+String _when(dynamic t) {
+  if (t == null) return '-';
+  final d = DateTime.fromMillisecondsSinceEpoch(_i(t) * 1000);
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(d.day)} ${_months[d.month - 1]} ${d.year}, ${two(d.hour)}:${two(d.minute)}';
+}
+
+String _size(int b) => b >= 1048576 ? '${(b / 1048576).toStringAsFixed(1)} MB' : (b >= 1024 ? '${(b / 1024).round()} KB' : '$b B');
+
+Color _levelColor(String l) {
+  switch (l) {
+    case 'fatal':
+      return Colors.red.shade500;
+    case 'warning':
+      return Colors.orange.shade700;
+    case 'notice':
+      return Colors.blue.shade500;
+    default:
+      return Colors.blueGrey;
+  }
+}
+
+String _levelName(String l) => l.isEmpty ? '' : l[0].toUpperCase() + l.substring(1);
+
+/// Reads the platform error log (website: Error Log). Errors are grouped, paths are shortened and secrets are masked on the server.
+/// When everything is fixed the log file can be deleted from here.
+class ErrorLogScreen extends ConsumerStatefulWidget {
+  const ErrorLogScreen({super.key});
+
+  @override
+  ConsumerState<ErrorLogScreen> createState() => _ErrorLogScreenState();
+}
+
+class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
+  bool _loading = true, _busy = false;
+  String? _error;
+  List<Map<String, dynamic>> _files = [];
+  Map<String, dynamic>? _sum;
+  String? _file, _school, _level;
+  String _range = 'all';
+  final _search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final q = <String, dynamic>{'range': _range};
+      if (_file != null) q['file'] = _file;
+      if (_school != null) q['school'] = _school;
+      if (_level != null) q['level'] = _level;
+      if (_search.text.trim().isNotEmpty) q['q'] = _search.text.trim();
+      final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'error-log', query: q, timeout: const Duration(minutes: 1)) as Map);
+      _files = _maps(d['files']);
+      _sum = d['summary'] == null ? null : Map<String, dynamic>.from(d['summary'] as Map);
+      _file = _sum == null ? null : (_sum!['file'] as Map)['key'].toString();
+    } on ApiException catch (e) {
+      _error = e.message;
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _delete() async {
+    final f = _file;
+    if (f == null) return;
+    final ok = await confirm(context, 'Delete this log file?', '"$f" will be deleted permanently. Do this only after the errors are fixed. A new file is created automatically at the next error.', 'Delete', color: Colors.red.shade600);
+    if (!ok) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(sessionProvider.notifier).call('POST', 'error-log/delete', body: {'file': f, 'confirm': 'DELETE'});
+      _file = null;
+      _school = null;
+      _level = null;
+      _search.clear();
+      await _load();
+      if (mounted) await showMessage(context, 'Deleted', '"$f" was deleted.');
+    } on ApiException catch (e) {
+      if (mounted) await showMessage(context, 'Not deleted', e.message);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Widget _stat(String level, int n) {
+    final sel = _level == level;
+    final c = _levelColor(level);
+    return Expanded(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          _level = sel ? null : level;
+          _load();
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(color: c.withOpacity(sel ? 0.22 : 0.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: sel ? c : Colors.transparent, width: 1.5)),
+          child: Column(children: [
+            Text('$n', style: TextStyle(color: c, fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(_levelName(level), style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final sum = _sum;
+    final totals = sum == null ? <String, dynamic>{} : Map<String, dynamic>.from(sum['totals'] as Map);
+    final schools = sum == null ? <Map<String, dynamic>>[] : _maps(sum['schools']);
+    final groups = sum == null ? <Map<String, dynamic>>[] : _maps(sum['groups']);
+    return Scaffold(
+      appBar: brandBar(context, back: true, title: 'Error Log'),
+      body: RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
+          const PageHeader(showTitle: false, title: 'Error Log', subtitle: 'Errors from every school, grouped and cleaned', icon: Icons.bug_report_outlined),
+          const SizedBox(height: 8),
+          if (_loading && sum == null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
+          if (_error != null) ErrorBox(_error!, onRetry: _load),
+          if (!_loading && _error == null && sum == null)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Row(children: [
+                  Icon(Icons.check_circle, color: Colors.green.shade600),
+                  const SizedBox(width: 10),
+                  const Expanded(child: Text('No error log files. Nothing has been logged since the last clean-up.')),
+                ]),
+              ),
+            ),
+          if (sum != null) ...[
+            if (_files.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: DropdownButtonFormField<String>(
+                  value: _file,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Log file', border: OutlineInputBorder()),
+                  items: [for (final f in _files) DropdownMenuItem(value: f['key'].toString(), child: Text('${f['key']}  (${_size(_i(f['size']))})', overflow: TextOverflow.ellipsis))],
+                  onChanged: (v) {
+                    _file = v;
+                    _school = null;
+                    _level = null;
+                    _search.clear();
+                    _load();
+                  },
+                ),
+              ),
+            Row(children: [
+              _stat('fatal', _i(totals['fatal'])),
+              const SizedBox(width: 8),
+              _stat('warning', _i(totals['warning'])),
+              const SizedBox(width: 8),
+              _stat('notice', _i(totals['notice'])),
+              const SizedBox(width: 8),
+              _stat('other', _i(totals['other'])),
+            ]),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _search,
+              textInputAction: TextInputAction.search,
+              onSubmitted: (_) => _load(),
+              decoration: InputDecoration(
+                hintText: 'Search message or file',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _search.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () { _search.clear(); _load(); }),
+                border: const OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 4, children: [
+              for (final r in const {'all': 'All time', '24h': 'Last 24h', '7d': 'Last 7 days'}.entries)
+                ChoiceChip(label: Text(r.value), selected: _range == r.key, onSelected: (_) { _range = r.key; _load(); }),
+            ]),
+            const SizedBox(height: 4),
+            Wrap(spacing: 8, runSpacing: 4, children: [
+              for (final s in schools)
+                ChoiceChip(
+                  label: Text('${s['tag'] == '-' ? 'Platform' : s['tag'].toString().toUpperCase()} (${_i(s['count'])})'),
+                  selected: _school == s['tag'],
+                  avatar: _i(s['fatal']) > 0 ? Icon(Icons.error, size: 16, color: Colors.red.shade400) : null,
+                  onSelected: (_) {
+                    _school = _school == s['tag'] ? null : s['tag'].toString();
+                    _load();
+                  },
+                ),
+            ]),
+            const SizedBox(height: 10),
+            Text(
+              '${_file ?? ''}  |  ${_size(_i((sum['file'] as Map)['size']))}  |  updated ${_when((sum['file'] as Map)['modified'])}${(sum['file'] as Map)['truncated'] == true ? '  |  newest 3 MB only' : ''}',
+              style: TextStyle(color: cs.outline, fontSize: 12),
+            ),
+            const SizedBox(height: 4),
+            Text('${_i(sum['group_count'])} different error(s). Fatal first, then by how often they repeat.', style: const TextStyle(fontWeight: FontWeight.w600)),
+            const SizedBox(height: 10),
+            if (_loading) const LinearProgressIndicator(),
+            if (groups.isEmpty && !_loading) Card(child: Padding(padding: const EdgeInsets.all(16), child: Text('No errors match these filters.', style: TextStyle(color: cs.outline)))),
+            for (final g in groups)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: Theme(
+                    data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                    child: ExpansionTile(
+                      tilePadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+                      childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+                      expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                      leading: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(color: _levelColor(g['level'].toString()).withOpacity(0.16), borderRadius: BorderRadius.circular(8)),
+                        child: Text(_levelName(g['level'].toString()), style: TextStyle(color: _levelColor(g['level'].toString()), fontSize: 11, fontWeight: FontWeight.w700)),
+                      ),
+                      title: Text(g['message'].toString(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      subtitle: Text(
+                        '${g['school'] == null ? 'Platform' : g['school'].toString().toUpperCase()}${g['file'] != null ? '  |  ${g['file']}:${g['line']}' : ''}  |  ${_when(g['last'])}',
+                        style: TextStyle(color: cs.outline, fontSize: 11),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        decoration: BoxDecoration(color: cs.onSurface.withOpacity(0.85), borderRadius: BorderRadius.circular(20)),
+                        child: Text('${_i(g['count'])}x', style: TextStyle(color: cs.surface, fontSize: 12, fontWeight: FontWeight.w800)),
+                      ),
+                      children: [
+                        SelectableText(g['message'].toString(), style: const TextStyle(fontSize: 13)),
+                        const SizedBox(height: 8),
+                        Text('First seen ${_when(g['first'])}\nLast seen ${_when(g['last'])}', style: TextStyle(color: cs.outline, fontSize: 12)),
+                        if (g['file'] != null) ...[
+                          const SizedBox(height: 6),
+                          SelectableText('${g['file']}:${g['line']}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
+                        ],
+                        if ((g['trace'] as List).isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(color: Colors.black.withOpacity(0.85), borderRadius: BorderRadius.circular(8)),
+                            child: SelectableText((g['trace'] as List).join('\n'), style: const TextStyle(color: Colors.white, fontFamily: 'monospace', fontSize: 11)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _delete,
+              style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade600, side: BorderSide(color: Colors.red.shade400)),
+              icon: _busy ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.delete_outline),
+              label: const Text('Delete this log file'),
+            ),
+            const SizedBox(height: 6),
+            Text('Delete it after the errors are fixed. A new file starts at the next error.', style: TextStyle(color: cs.outline, fontSize: 12)),
+          ],
+        ]),
+      ),
+    );
+  }
+}

@@ -33,6 +33,7 @@ const Map<String, List<SaItem>> saGroups = {
     SaItem('System Backups', 'Create and manage platform backups', Icons.backup_outlined),
     SaItem('SQL Migration', 'Run SQL across all schools', Icons.storage_outlined),
     SaItem('School Health Scan', 'Check every school for structure problems', Icons.health_and_safety_outlined),
+    SaItem('Error Log', 'Read errors by school, then clear the log', Icons.bug_report_outlined),
     SaItem('School Tools', 'Repair tools for one school at a time', Icons.build_outlined),
     SaItem('Smart Schema Sync', 'Add missing tables and columns to schools', Icons.sync_alt),
     SaItem('Global Registry Backfill', 'Refresh the global school list from each school', Icons.account_tree_outlined),
