@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
+import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
@@ -79,6 +80,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
       _files = _maps(d['files']);
       _sum = d['summary'] == null ? null : Map<String, dynamic>.from(d['summary'] as Map);
       _file = _sum == null ? null : (_sum!['file'] as Map)['key'].toString();
+      ref.invalidate(overviewProvider); // viewing the log marks it as read, so the indicators clear
     } on ApiException catch (e) {
       _error = e.message;
     }
@@ -218,6 +220,17 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
               style: TextStyle(color: cs.outline, fontSize: 12),
             ),
             const SizedBox(height: 4),
+            if (_i(sum['new_total']) > 0)
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: cs.primary.withOpacity(0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: cs.primary)),
+                child: Row(children: [
+                  Icon(Icons.notifications_active_outlined, color: cs.primary),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text('${_i(sum['new_total'])} new error(s) since you last opened this log. They are marked NEW.', style: const TextStyle(fontSize: 13))),
+                ]),
+              ),
             Text('${_i(sum['group_count'])} different error(s). Fatal first, then by how often they repeat.', style: const TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 10),
             if (_loading) const LinearProgressIndicator(),
@@ -238,7 +251,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                         decoration: BoxDecoration(color: _levelColor(g['level'].toString()).withOpacity(0.16), borderRadius: BorderRadius.circular(8)),
                         child: Text(_levelName(g['level'].toString()), style: TextStyle(color: _levelColor(g['level'].toString()), fontSize: 11, fontWeight: FontWeight.w700)),
                       ),
-                      title: Text(g['message'].toString(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                      title: Text((_i(g['new']) > 0 ? 'NEW  ' : '') + g['message'].toString(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       subtitle: Text(
                         '${g['school'] == null ? 'Platform' : g['school'].toString().toUpperCase()}${g['file'] != null ? '  |  ${g['file']}:${g['line']}' : ''}  |  ${_when(g['last'])}',
                         style: TextStyle(color: cs.outline, fontSize: 11),

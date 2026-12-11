@@ -28,15 +28,19 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         _replay[i]++;
       });
 
-  void _openItem(SaItem it) => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => screenFor(it)),
-      );
+  // After any page closes, reload the overview so the pending and error-log indicators are current.
+  void _openItem(SaItem it) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => screenFor(it)))
+      .then((_) => ref.invalidate(overviewProvider));
 
-  void _openPending() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PendingScreen()));
+  void _openPending() => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PendingScreen())).then((_) => ref.invalidate(overviewProvider));
 
   void _showPending(Map<String, dynamic>? d) {
     final p = d == null ? const <String, dynamic>{} : Map<String, dynamic>.from(d['pending'] as Map);
     int n(String k) => (p[k] as num?)?.toInt() ?? 0;
+    final el = d != null && d['error_log'] is Map ? Map<String, dynamic>.from(d['error_log'] as Map) : const <String, dynamic>{};
+    final errNew = (el['new'] as num?)?.toInt() ?? 0;
+    final errFatal = (el['fatal'] as num?)?.toInt() ?? 0;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -46,9 +50,14 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Notifications', style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500)),
             const SizedBox(height: 12),
-            if (n('total') == 0)
+            if (errNew > 0) ...[
+              _row(Icons.bug_report_outlined, '$errNew new error(s) in the log${errFatal > 0 ? ' ($errFatal fatal)' : ''}'),
+              OutlinedButton(onPressed: () { Navigator.pop(c); _openItem(const SaItem('Error Log', 'Read errors by school, then clear the log', Icons.bug_report_outlined)); }, child: const Text('Open Error Log')),
+              const SizedBox(height: 8),
+            ],
+            if (n('total') == 0 && errNew == 0)
               const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('Nothing is waiting for you.'))
-            else ...[
+            else if (n('total') > 0) ...[
               if (n('signups') > 0) _row(Icons.person_add_alt_1_outlined, '${n('signups')} school signup(s) waiting for approval'),
               if (n('renewals') > 0) _row(Icons.autorenew, '${n('renewals')} renewal(s) waiting for approval'),
               if (n('sms') > 0) _row(Icons.sms_outlined, '${n('sms')} SMS purchase(s) waiting'),
@@ -70,6 +79,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget build(BuildContext context) {
     final data = ref.watch(overviewProvider(6)).valueOrNull;
     final pending = (data == null) ? 0 : ((data['pending'] as Map)['total'] as num?)?.toInt() ?? 0;
+    final errNew = (data == null || data['error_log'] is! Map) ? 0 : ((data['error_log'] as Map)['new'] as num?)?.toInt() ?? 0;
     final pages = <Widget>[
       OverviewScreen(onGo: go, onOpen: _openItem, onPending: _openPending),
       SchoolsScreen(onAdd: () => _openItem(saGroups['Schools & Plans']![0])),
@@ -84,7 +94,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         title: const ['', 'Manage Schools', 'Revenue', 'More'][_index],
         bell: IconButton(
           onPressed: () => _showPending(data),
-          icon: Badge(isLabelVisible: pending > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 26)),
+          icon: Badge(isLabelVisible: pending > 0 || errNew > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 26)),
         ),
       ),
       body: IndexedStack(index: _index, children: [for (var i = 0; i < pages.length; i++) ReplayScope(token: _replay[i], child: pages[i])]),

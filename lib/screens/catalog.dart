@@ -18,6 +18,7 @@ const Map<String, List<SaItem>> saGroups = {
     SaItem('SMS Reseller Store', 'Wallet, units and pricing tiers', Icons.storefront_outlined),
     SaItem('SMS History', 'Message logs and sending records', Icons.history),
     SaItem('Broadcast System', 'Send SMS to multiple schools', Icons.send_outlined),
+    SaItem('Message Schools', 'Send a notice to school admins (website and app)', Icons.campaign_outlined),
     SaItem('SMS Gateway', 'API settings for sending SMS', Icons.sms_outlined),
   ],
   'Training & Content': [

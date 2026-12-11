@@ -132,7 +132,28 @@ class _Body extends StatelessWidget {
     final growth = (d['growth'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
 
     final smsAlert = d['sms_alert'] is Map ? Map<String, dynamic>.from(d['sms_alert'] as Map) : const <String, dynamic>{};
+    final errLog = d['error_log'] is Map ? Map<String, dynamic>.from(d['error_log'] as Map) : const <String, dynamic>{};
+    final errNew = _i(errLog['new']);
+    final errFatal = _i(errLog['fatal']);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (errNew > 0)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: () => onOpen(const SaItem('Error Log', 'Read errors by school, then clear the log', Icons.bug_report_outlined)),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14), border: Border.all(color: kSaPurple)),
+              child: Row(children: [
+                const Icon(Icons.bug_report_outlined, color: kSaPurple),
+                const SizedBox(width: 10),
+                Expanded(child: Text('$errNew new error(s) in the log${errFatal > 0 ? ' ($errFatal fatal)' : ''}. Tap to read them.', style: const TextStyle(fontSize: 13))),
+                const Icon(Icons.chevron_right),
+              ]),
+            ),
+          ),
+        ),
       if (smsAlert['low'] == true)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -166,7 +187,7 @@ class _Body extends StatelessWidget {
           _Stat(icon: Icons.warning_amber_rounded, color: const Color(0xFFE5484D), label: 'Pending Actions', value: '${_i(pending['total'])}', onTap: onPending),
         ],
       ),
-      _Shortcuts(onOpen: onOpen, onPending: onPending, pending: _i(pending['total'])),
+      _Shortcuts(onOpen: onOpen, onPending: onPending, pending: _i(pending['total']), errors: errNew),
       const SizedBox(height: 12),
       AppCard(
         child: Padding(
@@ -312,7 +333,8 @@ class _Shortcuts extends ConsumerWidget {
   final void Function(SaItem) onOpen;
   final VoidCallback onPending;
   final int pending;
-  const _Shortcuts({required this.onOpen, required this.onPending, required this.pending});
+  final int errors;
+  const _Shortcuts({required this.onOpen, required this.onPending, required this.pending, this.errors = 0});
 
   Future<void> _customize(BuildContext context, WidgetRef ref) async {
     await showModalBottomSheet<void>(
@@ -392,7 +414,7 @@ class _Shortcuts extends ConsumerWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Badge(isLabelVisible: it.title == _kPendingShortcut && pending > 0, label: Text('$pending'), child: Icon(it.icon, color: cs.primary, size: 28)),
+                      Badge(isLabelVisible: (it.title == _kPendingShortcut && pending > 0) || (it.title == 'Error Log' && errors > 0), label: Text(it.title == 'Error Log' ? '$errors' : '$pending'), child: Icon(it.icon, color: cs.primary, size: 28)),
                       const SizedBox(height: 8),
                       Text(it.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11, height: 1.15)),
                     ]),
