@@ -45,7 +45,48 @@ class SectionTitle extends StatelessWidget {
       );
 }
 
-/// A rounded square holding an icon, tinted with [color].
+/// A glossy "3D" rounded tile holding a white icon: gradient body, top-left shine and a soft coloured shadow.
+class Tile3D extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+  const Tile3D(this.icon, {super.key, required this.color, this.size = 44});
+
+  @override
+  Widget build(BuildContext context) {
+    final hsl = HSLColor.fromColor(color);
+    final top = hsl.withLightness((hsl.lightness + 0.16).clamp(0.0, 0.85)).withSaturation((hsl.saturation + 0.05).clamp(0.0, 1.0)).toColor();
+    final bottom = hsl.withLightness((hsl.lightness - 0.07).clamp(0.12, 1.0)).toColor();
+    final r = size * 0.3;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [top, bottom]),
+        borderRadius: BorderRadius.circular(r),
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.38), blurRadius: size * 0.32, offset: Offset(0, size * 0.13))],
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28), width: 1),
+      ),
+      child: Stack(alignment: Alignment.center, children: [
+        Positioned(
+          top: size * 0.06,
+          left: size * 0.1,
+          right: size * 0.1,
+          height: size * 0.34,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(r * 0.9), bottom: Radius.circular(size)),
+              gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white.withValues(alpha: 0.34), Colors.white.withValues(alpha: 0.0)]),
+            ),
+          ),
+        ),
+        Icon(icon, color: Colors.white, size: size * 0.52, shadows: [Shadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 4, offset: const Offset(0, 2))]),
+      ]),
+    );
+  }
+}
+
+/// Icon chip used across the app. Now the same glossy tile as the home screen.
 class AccentIcon extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -53,12 +94,7 @@ class AccentIcon extends StatelessWidget {
   const AccentIcon(this.icon, {super.key, required this.color, this.size = 44});
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(size * 0.3)),
-        child: Icon(icon, color: color, size: size * 0.5),
-      );
+  Widget build(BuildContext context) => Tile3D(icon, color: color, size: size);
 }
 
 class ErrorBox extends StatelessWidget {

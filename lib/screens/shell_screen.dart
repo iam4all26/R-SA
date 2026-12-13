@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/data.dart';
+import '../core/theme.dart';
 import 'catalog.dart';
 import 'more_screen.dart';
 import 'overview_screen.dart';
 import 'pending_screen.dart';
+import 'quick_actions.dart';
 import 'revenue_screen.dart';
 import 'routes.dart';
 import 'schools_screen.dart';
@@ -80,34 +83,138 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final data = ref.watch(overviewProvider(6)).valueOrNull;
     final pending = (data == null) ? 0 : ((data['pending'] as Map)['total'] as num?)?.toInt() ?? 0;
     final errNew = (data == null || data['error_log'] is! Map) ? 0 : ((data['error_log'] as Map)['new'] as num?)?.toInt() ?? 0;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final pages = <Widget>[
-      OverviewScreen(onGo: go, onOpen: _openItem, onPending: _openPending),
+      OverviewScreen(
+        onGo: go,
+        onOpen: _openItem,
+        onPending: _openPending,
+        onBell: () => _showPending(data),
+        onSearch: () => showToolSearch(context, onOpen: _openItem, onPending: _openPending),
+      ),
       SchoolsScreen(onAdd: () => _openItem(saGroups['Schools & Plans']![0])),
       const RevenueScreen(),
       MoreScreen(onOpen: _openItem),
     ];
-    return Scaffold(
-      appBar: brandBar(
-        context,
-        back: false,
-        showBrand: _index == 0,
-        title: const ['', 'Manage Schools', 'Revenue', 'More'][_index],
-        bell: IconButton(
-          onPressed: () => _showPending(data),
-          icon: Badge(isLabelVisible: pending > 0 || errNew > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 26)),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // the home header is dark purple, so its status bar icons are white; other tabs follow the theme
+      value: (_index == 0 || dark) ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent) : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        appBar: _index == 0
+            ? null
+            : brandBar(
+                context,
+                back: false,
+                showBrand: false,
+                title: const ['', 'Manage Schools', 'Revenue', 'More'][_index],
+                bell: IconButton(
+                  onPressed: () => _showPending(data),
+                  icon: Badge(isLabelVisible: pending > 0 || errNew > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 24)),
+                ),
+              ),
+        body: IndexedStack(index: _index, children: [for (var i = 0; i < pages.length; i++) ReplayScope(token: _replay[i], child: pages[i])]),
+        bottomNavigationBar: _NavBar(
+          index: _index,
+          onGo: go,
+          onCenter: () => showQuickActions(context, onOpen: _openItem, onPending: _openPending, pending: pending, errors: errNew),
         ),
       ),
-      body: IndexedStack(index: _index, children: [for (var i = 0; i < pages.length; i++) ReplayScope(token: _replay[i], child: pages[i])]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: go,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Overview'),
-          NavigationDestination(icon: Icon(Icons.apartment_outlined), selectedIcon: Icon(Icons.apartment), label: 'Schools'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_outlined), selectedIcon: Icon(Icons.bar_chart_rounded), label: 'Revenue'),
-          NavigationDestination(icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'More'),
-        ],
+    );
+  }
+}
+
+/// Floating bottom bar: two tabs, the Quick Actions button in the middle, two tabs.
+class _NavBar extends StatelessWidget {
+  final int index;
+  final void Function(int) onGo;
+  final VoidCallback onCenter;
+  const _NavBar({required this.index, required this.onGo, required this.onCenter});
+
+  Widget _item(BuildContext context, int i, IconData icon, IconData onIcon, String label) {
+    final cs = Theme.of(context).colorScheme;
+    final on = index == i;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => go2(i),
+        child: Center(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: on ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B52EE), Color(0xFF4A25B8)]) : null,
+              boxShadow: on ? [BoxShadow(color: kSaPurple.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 5))] : null,
+            ),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Icon(on ? onIcon : icon, size: 22, color: on ? Colors.white : cs.onSurfaceVariant),
+              const SizedBox(height: 2),
+              Text(label, style: TextStyle(fontSize: 10.5, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? Colors.white : cs.onSurfaceVariant)),
+            ]),
+          ),
+        ),
       ),
+    );
+  }
+
+  void go2(int i) => onGo(i);
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final cs = Theme.of(context).colorScheme;
+    final bottom = MediaQuery.of(context).padding.bottom;
+    return SizedBox(
+      height: 120 + bottom,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: 10 + bottom,
+          height: 70,
+          child: Container(
+            decoration: BoxDecoration(
+              color: dark ? cs.surfaceContainerHigh : Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
+              boxShadow: [BoxShadow(color: (dark ? Colors.black : kSaPurple).withValues(alpha: dark ? 0.4 : 0.16), blurRadius: 24, offset: const Offset(0, 10))],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(children: [
+              _item(context, 0, Icons.home_outlined, Icons.home_rounded, 'Overview'),
+              _item(context, 1, Icons.apartment_outlined, Icons.apartment_rounded, 'Schools'),
+              const SizedBox(width: 78),
+              _item(context, 2, Icons.bar_chart_outlined, Icons.bar_chart_rounded, 'Revenue'),
+              _item(context, 3, Icons.grid_view_outlined, Icons.grid_view_rounded, 'More'),
+            ]),
+          ),
+        ),
+        Positioned(
+          bottom: 10 + bottom + 70 - 36,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: GestureDetector(
+              onTap: onCenter,
+              child: Container(
+                width: 68,
+                height: 68,
+                padding: const EdgeInsets.all(3.5),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD25E), Color(0xFFE79A0B)]),
+                  boxShadow: [BoxShadow(color: const Color(0xFFF2A100).withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 6)), BoxShadow(color: kSaPurple.withValues(alpha: 0.35), blurRadius: 22, offset: const Offset(0, 10))],
+                ),
+                child: Container(
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A5CF6), Color(0xFF4A25B8)])),
+                  child: const Icon(Icons.add_rounded, color: Colors.white, size: 36),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }

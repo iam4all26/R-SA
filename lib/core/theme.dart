@@ -32,7 +32,7 @@ ThemeData buildTheme(Brightness brightness) {
         borderSide: BorderSide(color: c, width: w),
       );
 
-  return ThemeData(
+  final base = ThemeData(
     useMaterial3: true,
     fontFamily: 'Poppins',
     colorScheme: scheme,
@@ -43,7 +43,7 @@ ThemeData buildTheme(Brightness brightness) {
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0,
-      titleTextStyle: TextStyle(fontFamily: 'Poppins', fontSize: 20, fontWeight: FontWeight.w500, color: scheme.onSurface),
+      titleTextStyle: TextStyle(fontFamily: 'Poppins', fontSize: 17, fontWeight: FontWeight.w500, color: scheme.onSurface),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -63,18 +63,18 @@ ThemeData buildTheme(Brightness brightness) {
     }),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(50),
         // purple with white text in light AND dark mode (the dark scheme's primary is a light lavender, whose default text colour is black)
         backgroundColor: kSaPurple,
         foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(52),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        minimumSize: const Size.fromHeight(50),
+        textStyle: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
@@ -107,6 +107,28 @@ ThemeData buildTheme(Brightness brightness) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+    ),
+  );
+  // Poppins is a wide face, so the stock Material sizes look oversized. These are one step smaller throughout the app.
+  TextStyle? sz(TextStyle? t, double size) => t?.copyWith(fontSize: size);
+  final t = base.textTheme;
+  return base.copyWith(
+    textTheme: t.copyWith(
+      displayLarge: sz(t.displayLarge, 40),
+      displayMedium: sz(t.displayMedium, 34),
+      displaySmall: sz(t.displaySmall, 28),
+      headlineLarge: sz(t.headlineLarge, 25),
+      headlineMedium: sz(t.headlineMedium, 22),
+      headlineSmall: sz(t.headlineSmall, 19),
+      titleLarge: sz(t.titleLarge, 17),
+      titleMedium: sz(t.titleMedium, 14.5),
+      titleSmall: sz(t.titleSmall, 12.5),
+      bodyLarge: sz(t.bodyLarge, 14),
+      bodyMedium: sz(t.bodyMedium, 12.5),
+      bodySmall: sz(t.bodySmall, 11),
+      labelLarge: sz(t.labelLarge, 12.5),
+      labelMedium: sz(t.labelMedium, 11),
+      labelSmall: sz(t.labelSmall, 10),
     ),
   );
 }

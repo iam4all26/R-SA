@@ -6,7 +6,9 @@ import '../core/theme.dart';
 /// stays sharp at any size and follows light/dark.
 class LogoMark extends StatelessWidget {
   final double height;
-  const LogoMark({super.key, this.height = 48});
+  final Color? ink; // override the dark/light colour, e.g. white on the purple header
+  final Color? gap; // colour of the ring around the tick badge (the page colour behind the mark)
+  const LogoMark({super.key, this.height = 48, this.ink, this.gap});
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +17,7 @@ class LogoMark extends StatelessWidget {
       width: height * 0.84,
       height: height,
       child: CustomPaint(
-        painter: _MarkPainter(dark ? const Color(0xFFEDEAFB) : const Color(0xFF0B1030), Theme.of(context).scaffoldBackgroundColor),
+        painter: _MarkPainter(ink ?? (dark ? const Color(0xFFEDEAFB) : const Color(0xFF0B1030)), gap ?? Theme.of(context).scaffoldBackgroundColor),
       ),
     );
   }
