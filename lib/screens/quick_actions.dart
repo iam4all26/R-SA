@@ -39,6 +39,30 @@ Color toolColor(String title) {
   return palette[h % palette.length];
 }
 
+/// Shorter names for the small tiles, so a label never breaks in the middle of a word.
+const Map<String, String> _short = {
+  'Subscription Plans': 'Plans',
+  'SMS Reseller Store': 'SMS Store',
+  'Broadcast System': 'Broadcast',
+  'Recordly Academy': 'Academy',
+  'Global Menu Editor': 'Menu Editor',
+  'Global Scheme Library': 'Schemes',
+  'School Health Scan': 'Health Scan',
+  'Passport Migration': 'Passports',
+  'Global Registry Backfill': 'Registry',
+  'Smart Schema Sync': 'Schema Sync',
+  'Referral Management': 'Referrals',
+  'SMTP Configuration': 'SMTP',
+  'AI Configuration': 'AI Setup',
+  'Gender Dictionary': 'Genders',
+  'Pending Signups': 'Signups',
+  'Message Schools': 'Messages',
+  'Global Settings': 'Settings',
+  'System Backups': 'Backups',
+  'Create School': 'New School',
+};
+String shortTitle(String t) => _short[t] ?? t;
+
 /// One tool as a small card: glossy icon above a two-line label, with an optional count badge.
 class ToolTile extends StatelessWidget {
   final SaItem item;
@@ -71,10 +95,10 @@ class ToolTile extends StatelessWidget {
               Badge(
                 isLabelVisible: badge > 0,
                 label: Text('$badge'),
-                child: Tile3D(item.icon, color: toolColor(item.title), size: 38),
+                child: Tile3D(item.icon, color: toolColor(item.title), size: 40),
               ),
               const SizedBox(height: 7),
-              Text(item.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 10.5, height: 1.15)),
+              Text(shortTitle(item.title), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 10.5, height: 1.15)),
             ]),
           ),
         ),
@@ -94,12 +118,13 @@ class ToolGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.count(
-      crossAxisCount: 5,
+      crossAxisCount: 4,
+      padding: EdgeInsets.zero, // a GridView otherwise adds the phone's status-bar height above itself
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 8,
       crossAxisSpacing: 8,
-      childAspectRatio: 0.78,
+      childAspectRatio: 0.92,
       children: [
         for (final it in items) ToolTile(item: it, badge: badge(it), onTap: () => onTap(it)),
         if (last != null) last!,

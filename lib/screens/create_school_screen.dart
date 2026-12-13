@@ -3,12 +3,15 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
+import 'page_hero.dart';
 import 'school_actions.dart';
 import 'school_detail_screen.dart';
 import 'school_forms.dart';
@@ -183,7 +186,6 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
     }
   }
 
-  Widget _label(String t) => Padding(padding: const EdgeInsets.fromLTRB(4, 18, 0, 10), child: Text(t, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)));
 
   @override
   Widget build(BuildContext context) {
@@ -208,141 +210,237 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
       }
     }
 
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    Widget card(IconData icon, Color color, String title, String sub, List<Widget> children) => Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+          decoration: BoxDecoration(
+            color: dark ? cs.surfaceContainerHigh : Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
+            boxShadow: dark ? null : [BoxShadow(color: kSaPurple.withValues(alpha: 0.08), blurRadius: 18, offset: const Offset(0, 8))],
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Tile3D(icon, color: color, size: 34),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  Text(sub, style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            ...children,
+          ]),
+        );
+    const gap = SizedBox(height: 11);
+    InputDecoration dec(String label, IconData icon, {String? hint, String? helper, String? suffix, TextStyle? helperStyle}) => InputDecoration(
+          labelText: label,
+          hintText: hint,
+          helperText: helper,
+          helperStyle: helperStyle,
+          suffixText: suffix,
+          isDense: true,
+          prefixIcon: Icon(icon, size: 19, color: cs.primary),
+        );
+
+    Widget planCard(Map<String, dynamic> p) {
+      final on = _plan == p['slug'];
+      return InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _setPlan(p['slug'].toString(), _d(p['price'])),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: on ? kSaPurple.withValues(alpha: dark ? 0.25 : 0.07) : (dark ? cs.surfaceContainerHighest.withValues(alpha: 0.3) : Colors.white),
+            border: Border.all(color: on ? kSaPurple : (dark ? cs.outlineVariant : const Color(0xFFE2DCF7)), width: on ? 1.8 : 1),
+          ),
+          child: Row(children: [
+            Icon(on ? Icons.radio_button_checked : Icons.radio_button_off, color: on ? kSaPurple : cs.onSurfaceVariant, size: 20),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(p['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                Text(p['duration'] == 'sessional' ? '(Yearly)' : '(Termly)', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
+                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(naira(_d(p['price'])), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kSaPurple))),
+              ]),
+            ),
+          ]),
+        ),
+      );
+    }
+
+    Widget typeSeg(String label, IconData icon, bool value) {
+      final on = _trial == value;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => setState(() {
+            _trial = value;
+            _dirty = true;
+            if (_trial) {
+              _amount.text = '0';
+            } else if (_plan != null) {
+              final p = plans.where((x) => x['slug'] == _plan);
+              if (p.isNotEmpty) _amount.text = _d(p.first['price']).toStringAsFixed(0);
+            }
+          }),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: on ? const LinearGradient(colors: [Color(0xFF7B52EE), Color(0xFF4A25B8)]) : null,
+            ),
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(icon, size: 17, color: on ? Colors.white : cs.onSurface),
+              const SizedBox(width: 6),
+              Text(label, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: on ? Colors.white : cs.onSurface)),
+            ]),
+          ),
+        ),
+      );
+    }
+
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
         if (await confirm(context, 'Discard this form?', 'The school has not been created yet.', 'Discard') && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'Create School'),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            const PageHeader(showTitle: false, title: 'Create School', subtitle: 'Manually provision a new school', icon: Icons.add_business_outlined),
-            _label('School profile'),
-            Center(
-              child: GestureDetector(
-                onTap: _pickLogo,
-                child: Container(
-                  width: 92,
-                  height: 92,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(color: cs.outlineVariant, width: 1.5),
-                    color: cs.primary.withValues(alpha: 0.06),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: _logoBytes != null ? Image.memory(_logoBytes!, fit: BoxFit.cover) : Icon(Icons.add_a_photo_outlined, color: cs.primary, size: 30),
-                ),
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          body: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              const HeroHeader(
+                back: true,
+                image: 'assets/images/school_3d.png',
+                text: HeroTitle('Create School', 'Manually provision a new school on the platform'),
               ),
-            ),
-            const SizedBox(height: 6),
-            Center(child: Text(_logoBytes == null ? 'School logo (optional)' : 'Tap to change', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12))),
-            const SizedBox(height: 12),
-            TextField(controller: _name, onChanged: (_) => _touch(), textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'School name', hintText: 'e.g. Imperial College')),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _sub,
-              autocorrect: false,
-              onChanged: (v) {
-                _touch();
-                _checkDomain(v);
-              },
-              decoration: InputDecoration(
-                labelText: 'Subdomain (URL)',
-                hintText: 'imperial',
-                suffixText: '.recordly.ng',
-                helperText: _domainMsg.isEmpty ? 'Letters and numbers only' : _domainMsg,
-                helperStyle: TextStyle(color: _domainOk == true ? const Color(0xFF1E9E6A) : (_domainOk == false ? const Color(0xFFE5484D) : null), fontWeight: FontWeight.w500),
-              ),
-            ),
-            const SizedBox(height: 12),
-            PickField<String>(label: 'School type', value: _type, options: _types, onChanged: (v) => setState(() { _type = v; _dirty = true; })),
-            const SizedBox(height: 12),
-            PickField<String>(label: 'Assessment type', value: _assessType, options: _assess, onChanged: (v) => setState(() { _assessType = v; _dirty = true; })),
-            const SizedBox(height: 12),
-            TextField(controller: _motto, onChanged: (_) => _touch(), decoration: const InputDecoration(labelText: 'School motto (optional)', hintText: 'e.g. Knowledge is Power')),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: TextField(controller: _s1, onChanged: (_) => _touch(), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Session start'))),
-              const SizedBox(width: 10),
-              Expanded(child: TextField(controller: _s2, onChanged: (_) => _touch(), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Session end'))),
-            ]),
-            _label('Administrator account'),
-            TextField(controller: _admin, onChanged: (_) => _touch(), textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Full name')),
-            const SizedBox(height: 12),
-            TextField(controller: _user, onChanged: (_) => _touch(), autocorrect: false, decoration: const InputDecoration(labelText: 'Username')),
-            const SizedBox(height: 12),
-            TextField(controller: _email, onChanged: (_) => _touch(), keyboardType: TextInputType.emailAddress, autocorrect: false, decoration: const InputDecoration(labelText: 'Email address')),
-            const SizedBox(height: 12),
-            TextField(controller: _phone, onChanged: (_) => _touch(), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone number (optional)')),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _pass,
-              onChanged: (_) => _touch(),
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              decoration: const InputDecoration(labelText: 'Default password', helperText: 'Default is 123456. Numbers only.', counterText: ''),
-            ),
-            _label('Plan'),
-            if (plansAsync.hasError)
-              ErrorBox('Could not load plans.', onRetry: () => ref.invalidate(plansProvider))
-            else if (plansAsync.isLoading)
-              const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
-            else
-              for (final p in plans)
-                Padding(
-                  padding: EdgeInsets.zero,
-                  child: AppCard(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                      side: BorderSide(color: _plan == p['slug'] ? cs.primary : cs.outlineVariant, width: _plan == p['slug'] ? 2 : 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 28),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  card(Icons.school_rounded, kSaPurple, 'School Profile', 'Basic information about the school', [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      GestureDetector(
+                        onTap: _pickLogo,
+                        child: Container(
+                          width: 92,
+                          height: 112,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: kSaPurple.withValues(alpha: 0.5), width: 1.4),
+                            color: kSaPurple.withValues(alpha: 0.06),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: _logoBytes != null
+                              ? Image.memory(_logoBytes!, fit: BoxFit.cover)
+                              : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  const Icon(Icons.add_a_photo_outlined, color: kSaPurple, size: 28),
+                                  const SizedBox(height: 6),
+                                  Text('School Logo\n(Optional)', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant, height: 1.25)),
+                                ]),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(children: [
+                          TextField(controller: _name, onChanged: (_) => _touch(), textCapitalization: TextCapitalization.words, decoration: dec('School name', Icons.apartment_rounded, hint: 'e.g. Imperial College')),
+                          gap,
+                          TextField(
+                            controller: _sub,
+                            autocorrect: false,
+                            onChanged: (v) {
+                              _touch();
+                              _checkDomain(v);
+                            },
+                            decoration: dec('Subdomain', Icons.link_rounded,
+                                hint: 'imperial',
+                                suffix: '.recordly.ng',
+                                helper: _domainMsg.isEmpty ? 'Letters and numbers only' : _domainMsg,
+                                helperStyle: TextStyle(color: _domainOk == true ? const Color(0xFF1E9E6A) : (_domainOk == false ? const Color(0xFFE5484D) : null), fontWeight: FontWeight.w500)),
+                          ),
+                        ]),
+                      ),
+                    ]),
+                    gap,
+                    Row(children: [
+                      Expanded(child: PickField<String>(label: 'School type', value: _type, options: _types, onChanged: (v) => setState(() { _type = v; _dirty = true; }))),
+                      const SizedBox(width: 10),
+                      Expanded(child: PickField<String>(label: 'Assessment', value: _assessType, options: _assess, onChanged: (v) => setState(() { _assessType = v; _dirty = true; }))),
+                    ]),
+                    gap,
+                    TextField(controller: _motto, onChanged: (_) => _touch(), decoration: dec('School motto (optional)', Icons.format_quote_rounded, hint: 'e.g. Knowledge is Power')),
+                    gap,
+                    Row(children: [
+                      Expanded(child: TextField(controller: _s1, onChanged: (_) => _touch(), keyboardType: TextInputType.number, decoration: dec('Session start', Icons.event_outlined))),
+                      const SizedBox(width: 10),
+                      Expanded(child: TextField(controller: _s2, onChanged: (_) => _touch(), keyboardType: TextInputType.number, decoration: dec('Session end', Icons.event_available_outlined))),
+                    ]),
+                  ]),
+                  card(Icons.admin_panel_settings_rounded, const Color(0xFF2F6FDB), 'Administrator Account', 'Login details for the school', [
+                    TextField(controller: _admin, onChanged: (_) => _touch(), textCapitalization: TextCapitalization.words, decoration: dec('Full name', Icons.person_outline)),
+                    gap,
+                    Row(children: [
+                      Expanded(child: TextField(controller: _user, onChanged: (_) => _touch(), autocorrect: false, decoration: dec('Username', Icons.alternate_email))),
+                      const SizedBox(width: 10),
+                      Expanded(child: TextField(controller: _phone, onChanged: (_) => _touch(), keyboardType: TextInputType.phone, decoration: dec('Phone (optional)', Icons.phone_outlined))),
+                    ]),
+                    gap,
+                    TextField(controller: _email, onChanged: (_) => _touch(), keyboardType: TextInputType.emailAddress, autocorrect: false, decoration: dec('Email address', Icons.mail_outline)),
+                    gap,
+                    TextField(
+                      controller: _pass,
+                      onChanged: (_) => _touch(),
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      decoration: dec('Default password', Icons.lock_outline, helper: 'Default is 123456. Numbers only.').copyWith(counterText: ''),
                     ),
-                    child: ListTile(
-                      onTap: () => _setPlan(p['slug'].toString(), _d(p['price'])),
-                      leading: Icon(_plan == p['slug'] ? Icons.radio_button_checked : Icons.radio_button_off, color: cs.primary),
-                      title: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
-                      subtitle: Text(p['duration'] == 'sessional' ? 'Per year' : 'Per term'),
-                      trailing: Text(naira(_d(p['price'])), style: const TextStyle(fontWeight: FontWeight.w500)),
+                  ]),
+                  card(Icons.workspace_premium_rounded, const Color(0xFFE8890C), 'Plan & Account Type', 'Choose a subscription plan and account type', [
+                    if (plansAsync.hasError)
+                      ErrorBox('Could not load plans.', onRetry: () => ref.invalidate(plansProvider))
+                    else if (plansAsync.isLoading)
+                      const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
+                    else if (plans.length <= 3)
+                      Row(children: [
+                        for (var i = 0; i < plans.length; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: planCard(plans[i]))],
+                      ])
+                    else
+                      Wrap(spacing: 8, runSpacing: 8, children: [for (final p in plans) SizedBox(width: (MediaQuery.of(context).size.width - 28 - 28 - 8) / 2, child: planCard(p))]),
+                    const SizedBox(height: 14),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: dark ? cs.outlineVariant : const Color(0xFFE2DCF7))),
+                      child: Row(children: [typeSeg('Paid', Icons.verified_outlined, false), typeSeg('Free Trial', Icons.timer_outlined, true)]),
                     ),
-                  ),
-                ),
-            _label('Account type'),
-            SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: const [
-                ButtonSegment(value: false, icon: Icon(Icons.verified_outlined), label: Text('Paid')),
-                ButtonSegment(value: true, icon: Icon(Icons.timer_outlined), label: Text('Free Trial')),
-              ],
-              selected: {_trial},
-              onSelectionChanged: (s) => setState(() {
-                _trial = s.first;
-                _dirty = true;
-                if (_trial) {
-                  _amount.text = '0';
-                } else if (_plan != null) {
-                  final p = plans.where((x) => x['slug'] == _plan);
-                  if (p.isNotEmpty) _amount.text = _d(p.first['price']).toStringAsFixed(0);
-                }
-              }),
-            ),
-            const SizedBox(height: 12),
-            if (_trial) ...[
-              TextField(controller: _trialDays, onChanged: (_) => _touch(), keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Trial length (days)', helperText: 'Documents carry the Recordly watermark during the trial')),
-              const SizedBox(height: 4),
-              Text('A free trial records ₦0 received.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
-            ] else
-              TextField(
-                controller: _amount,
-                onChanged: (_) => _touch(),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Amount received (₦)', helperText: "Defaults to the plan's price. Edit it if the school paid a different amount."),
+                    gap,
+                    if (_trial) ...[
+                      TextField(controller: _trialDays, onChanged: (_) => _touch(), keyboardType: TextInputType.number, decoration: dec('Trial length (days)', Icons.hourglass_bottom_rounded, helper: 'Documents carry the Recordly watermark during the trial')),
+                      const SizedBox(height: 4),
+                      Text('A free trial records \u20a60 received.', style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                    ] else
+                      TextField(
+                        controller: _amount,
+                        onChanged: (_) => _touch(),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: dec('Amount received (\u20a6)', Icons.payments_outlined, helper: "Defaults to the plan's price. Edit it if the school paid a different amount."),
+                      ),
+                  ]),
+                  const SizedBox(height: 4),
+                  GradButton(label: 'Create School', icon: Icons.add_business_outlined, busy: _busy, onPressed: () => _submit(plans)),
+                  if (_busy) Padding(padding: const EdgeInsets.only(top: 10), child: Text('Setting up the database - please keep this screen open.', textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12))),
+                ]),
               ),
-            const SizedBox(height: 22),
-            GradButton(label: 'Create School', icon: Icons.add_business_outlined, busy: _busy, onPressed: () => _submit(plans)),
-            if (_busy) Padding(padding: const EdgeInsets.only(top: 10), child: Text('Setting up the database - please keep this screen open.', textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12))),
-          ],
+            ],
+          ),
         ),
       ),
     );

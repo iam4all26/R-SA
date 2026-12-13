@@ -28,6 +28,7 @@ flutter:
   assets:
     - assets/icon/app_icon.png
     - assets/images/hero_3d.png
+    - assets/images/school_3d.png
   fonts:
     - family: Poppins
       fonts:

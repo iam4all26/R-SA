@@ -5,7 +5,7 @@ import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
-import 'brand.dart';
+import 'page_hero.dart';
 import 'catalog.dart';
 import 'quick_actions.dart';
 import 'widgets.dart';
@@ -96,21 +96,6 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
 
 // ---------------------------------------------------------------------------------------------- header
 
-class _WaveClipper extends CustomClipper<Path> {
-  @override
-  Path getClip(Size s) {
-    final p = Path()..lineTo(0, s.height - 26);
-    p.quadraticBezierTo(s.width * 0.22, s.height + 6, s.width * 0.5, s.height - 14);
-    p.quadraticBezierTo(s.width * 0.8, s.height - 34, s.width, s.height - 6);
-    p.lineTo(s.width, 0);
-    p.close();
-    return p;
-  }
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> old) => false;
-}
-
 class _Header extends StatelessWidget {
   final String greeting;
   final String name;
@@ -119,104 +104,18 @@ class _Header extends StatelessWidget {
   final VoidCallback onSearch;
   const _Header({required this.greeting, required this.name, required this.alert, required this.onBell, required this.onSearch});
 
-  Widget _round(IconData icon, VoidCallback onTap, {bool dot = false}) => InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.13), border: Border.all(color: Colors.white.withValues(alpha: 0.22))),
-          child: Stack(alignment: Alignment.center, children: [
-            Icon(icon, color: Colors.white, size: 21),
-            if (dot) Positioned(top: 8, right: 9, child: Container(width: 9, height: 9, decoration: BoxDecoration(color: const Color(0xFFFF4D5A), shape: BoxShape.circle, border: Border.all(color: const Color(0xFF3B1C98), width: 1.5)))),
-          ]),
-        ),
-      );
-
-  String get _initials {
-    final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
-    if (parts.isEmpty) return 'SA';
-    return (parts.first[0] + (parts.length > 1 ? parts.last[0] : '')).toUpperCase();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
-    return ClipPath(
-      clipper: _WaveClipper(),
-      child: Container(
-        padding: EdgeInsets.fromLTRB(16, top + 12, 16, 46),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A0E78), Color(0xFF4A25B8), Color(0xFF6A3FE0)]),
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            const LogoMark(height: 30, ink: Colors.white, gap: Color(0xFF3A1C9A)),
-            const SizedBox(width: 8),
-            const Text('Recordly', style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.4)),
-            const SizedBox(width: 8),
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.white.withValues(alpha: 0.12),
-                  border: Border.all(color: _gold.withValues(alpha: 0.9), width: 1.2),
-                ),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(Icons.workspace_premium, color: _gold, size: 14),
-                  SizedBox(width: 4),
-                  Flexible(child: Text('Super Admin', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600))),
-                ]),
-              ),
-            ),
-            const Spacer(),
-            _round(Icons.search_rounded, onSearch),
-            const SizedBox(width: 8),
-            _round(Icons.notifications_none_rounded, onBell, dot: alert),
-            const SizedBox(width: 8),
-            Container(
-              width: 40,
-              height: 40,
-              padding: const EdgeInsets.all(2),
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFFFD25E), Color(0xFFE79A0B)])),
-              child: Container(
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF3B1C98)),
-                alignment: Alignment.center,
-                child: Text(_initials, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
-              ),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          SizedBox(
-            height: 118,
-            child: Stack(children: [
-              Positioned(
-                right: -14,
-                top: -2,
-                bottom: -2,
-                child: Image.asset('assets/images/hero_3d.png', fit: BoxFit.contain, filterQuality: FilterQuality.medium),
-              ),
-              Positioned.fill(
-                right: 168,
-                child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                  Container(width: 4, height: 68, decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(4))),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(greeting, style: const TextStyle(color: Colors.white, fontSize: 18, height: 1.15)),
-                      const SizedBox(height: 1),
-                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(name, style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w700, height: 1.15))),
-                      const SizedBox(height: 3),
-                      Text('Platform Command Center', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 11.5)),
-                    ]),
-                  ),
-                ]),
-              ),
-            ]),
-          ),
-        ]),
-      ),
+    return HeroHeader(
+      image: 'assets/images/hero_3d.png',
+      height: 112,
+      actions: [HeroRound(Icons.search_rounded, onTap: onSearch), HeroRound(Icons.notifications_none_rounded, onTap: onBell, dot: alert), HeroAvatar(name)],
+      text: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(greeting, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.15)),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(titleCase(name), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700, height: 1.2))),
+        const SizedBox(height: 3),
+        Text('Platform Command Center', maxLines: 2, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11, height: 1.25)),
+      ]),
     );
   }
 }
@@ -246,7 +145,7 @@ class _StatusCard extends StatelessWidget {
           Expanded(
             child: Text.rich(
               TextSpan(children: [
-                const TextSpan(text: 'Platform Status: '),
+                const TextSpan(text: 'Status: '),
                 TextSpan(text: failed ? 'Unreachable' : (online ? 'Online' : 'Checking...'), style: TextStyle(color: color, fontWeight: FontWeight.w700)),
               ]),
               maxLines: 1,
@@ -258,7 +157,7 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(width: 10),
           Icon(Icons.calendar_month_outlined, size: 18, color: cs.primary),
           const SizedBox(width: 6),
-          Text('${_days[n.weekday - 1]}, ${_mons[n.month - 1]} ${n.day}, ${n.year}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+          Text('${_days[n.weekday - 1]}, ${_mons[n.month - 1]} ${n.day}, ${n.year}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500)),
         ]),
       ),
     );
@@ -341,15 +240,16 @@ class _Body extends ConsumerWidget {
             onTap: () => onOpen(const SaItem('SMS Reseller Store', 'SMS wallet and sales', Icons.sms_outlined))),
       GridView.count(
         crossAxisCount: 2,
+        padding: EdgeInsets.zero, // a GridView otherwise adds the phone's status-bar height above itself
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 10,
         crossAxisSpacing: 10,
-        childAspectRatio: 1.95,
+        childAspectRatio: 1.7,
         children: [
           _Stat(icon: Icons.apartment_rounded, color: kSaPurple, label: 'Total Schools', value: '$total', chip: newThisMonth > 0 ? '+$newThisMonth new' : null, onTap: () => onGo(1)),
           _Stat(icon: Icons.verified_user_rounded, color: const Color(0xFF1E9E6A), label: 'Active Schools', value: '$active', chip: total > 0 ? '$pct% active' : null, onTap: () => onGo(1)),
-          _Stat(icon: Icons.account_balance_wallet_rounded, color: const Color(0xFFF2A100), label: 'Revenue (This Month)', value: naira(_d(revenue['month'])), onTap: () => onGo(2)),
+          _Stat(icon: Icons.account_balance_wallet_rounded, color: const Color(0xFFF2A100), label: 'Revenue This Month', value: naira(_d(revenue['month'])), onTap: () => onGo(2)),
           _Stat(icon: Icons.notifications_active_rounded, color: const Color(0xFFE5484D), label: 'Pending Actions', value: '$pendingN', chip: pendingN > 0 ? 'Review' : 'All clear', chipGood: pendingN == 0, onTap: onPending),
         ],
       ),
@@ -361,7 +261,7 @@ class _Body extends ConsumerWidget {
           Row(children: [
             Tile3D(Icons.stacked_bar_chart_rounded, color: kSaPurple, size: 28),
             const SizedBox(width: 9),
-            const Expanded(child: Text('Registration Growth', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600))),
+            const Expanded(child: Text('Registration Growth', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600))),
             PopupMenuButton<int>(
               initialValue: months,
               onSelected: onMonths,
@@ -370,7 +270,7 @@ class _Body extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: cs.outlineVariant)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(months == 12 ? 'Last 12 months' : 'Last 6 months', style: const TextStyle(fontSize: 11)),
+                  Text(months == 12 ? '12 months' : '6 months', style: const TextStyle(fontSize: 11)),
                   const Icon(Icons.keyboard_arrow_down, size: 16),
                 ]),
               ),
@@ -438,7 +338,7 @@ class _Stat extends StatelessWidget {
           Expanded(
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
               FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.15))),
-              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, height: 1.2, color: cs.onSurfaceVariant)),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, maxLines: 1, style: TextStyle(fontSize: 11, height: 1.2, color: cs.onSurfaceVariant))),
               if (chip != null) ...[
                 const SizedBox(height: 4),
                 Container(

@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import 'page_hero.dart';
 import 'school_actions.dart';
 import 'school_detail_screen.dart';
 import 'widgets.dart';
@@ -14,7 +15,10 @@ int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
 class SchoolsScreen extends ConsumerStatefulWidget {
   final VoidCallback onAdd;
-  const SchoolsScreen({super.key, required this.onAdd});
+  final VoidCallback onBell;
+  final VoidCallback onSearch;
+  final bool alert;
+  const SchoolsScreen({super.key, required this.onAdd, required this.onBell, required this.onSearch, this.alert = false});
 
   @override
   ConsumerState<SchoolsScreen> createState() => _SchoolsScreenState();
@@ -74,10 +78,38 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
     }
   }
 
+  Widget _miniStat(BuildContext context, IconData icon, Color color, String value, String label) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final cs = Theme.of(context).colorScheme;
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
+        decoration: BoxDecoration(
+          color: dark ? cs.surfaceContainerHigh : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
+          boxShadow: dark ? null : [BoxShadow(color: kSaPurple.withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 6))],
+        ),
+        child: Row(children: [
+          Tile3D(icon, color: color, size: 30),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.1))),
+              FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, style: TextStyle(fontSize: 9.5, color: cs.onSurfaceVariant))),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.listen<int>(schoolsVersionProvider, (_, __) => _load(reset: true));
     final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final name = ref.watch(sessionProvider.select((x) => x.name));
     String c(String k) => _counts.isEmpty ? '' : ' (${_i(_counts[k])})';
     final chips = <String, String>{
       '': 'All${c('total')}',
@@ -86,77 +118,119 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
       'expired': 'Expired${c('expired')}',
       'suspended': 'Suspended${c('suspended')}',
     };
+    String n(String k) => _counts.isEmpty ? '-' : '${_i(_counts[k])}';
 
     return RefreshIndicator(
+      edgeOffset: MediaQuery.of(context).padding.top + 40,
       onRefresh: () => _load(reset: true),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: EdgeInsets.zero,
         children: [
-          PageHeader(
-            showTitle: false,
-            title: 'Manage Schools',
-            subtitle: 'All registered schools on the platform',
-            trailing: FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), backgroundColor: kSaPurple),
-              onPressed: widget.onAdd,
-              icon: const Icon(Icons.add, size: 18),
-              label: const Text('Add School'),
-            ),
+          HeroHeader(
+            image: 'assets/images/school_3d.png',
+            actions: [HeroRound(Icons.search_rounded, onTap: widget.onSearch), HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell, dot: widget.alert), HeroAvatar(name)],
+            text: const HeroTitle('Manage Schools', 'All registered schools on the platform'),
           ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _search,
-            textInputAction: TextInputAction.search,
-            onChanged: (_) {
-              _debounce?.cancel();
-              _debounce = Timer(const Duration(milliseconds: 450), () => _load(reset: true));
-              setState(() {});
-            },
-            decoration: InputDecoration(
-              hintText: 'Search school name or subdomain...',
-              prefixIcon: const Icon(Icons.search),
-              suffixIcon: _search.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () { _search.clear(); _load(reset: true); }),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(children: [
-            Expanded(
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                _miniStat(context, Icons.apartment_rounded, kSaPurple, n('total'), 'Total Schools'),
+                const SizedBox(width: 8),
+                _miniStat(context, Icons.verified_user_rounded, const Color(0xFF1E9E6A), n('active'), 'Active'),
+                const SizedBox(width: 8),
+                _miniStat(context, Icons.science_rounded, const Color(0xFF2F6FDB), n('trial'), 'Trial'),
+                const SizedBox(width: 8),
+                _miniStat(context, Icons.block_rounded, const Color(0xFFE5484D), n('expired'), 'Expired'),
+              ]),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: TextField(
+                    controller: _search,
+                    textInputAction: TextInputAction.search,
+                    style: const TextStyle(fontSize: 13),
+                    onChanged: (_) {
+                      _debounce?.cancel();
+                      _debounce = Timer(const Duration(milliseconds: 450), () => _load(reset: true));
+                      setState(() {});
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search school or subdomain',
+                      hintStyle: const TextStyle(fontSize: 12.5),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                      prefixIcon: const Icon(Icons.search, size: 20),
+                      suffixIcon: _search.text.isNotEmpty
+                          ? IconButton(icon: const Icon(Icons.close, size: 18), onPressed: () { _search.clear(); _load(reset: true); })
+                          : IconButton(icon: Badge(isLabelVisible: _plan.isNotEmpty, smallSize: 8, child: const Icon(Icons.tune, size: 20)), tooltip: 'Filter by plan', onPressed: _plans.isEmpty ? null : _pickPlan),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Material(
+                  color: Colors.transparent,
+                  child: Ink(
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B52EE), Color(0xFF4A25B8)]),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [BoxShadow(color: kSaPurple.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 5))],
+                    ),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: widget.onAdd,
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(Icons.add, color: Colors.white, size: 19),
+                          SizedBox(width: 4),
+                          Text('Add School', style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              SizedBox(
+                height: 38,
+                child: ListView(scrollDirection: Axis.horizontal, children: [
                   for (final e in chips.entries)
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(e.value),
-                        selected: _status == e.key,
-                        showCheckmark: false,
-                        selectedColor: cs.primary,
-                        labelStyle: TextStyle(fontWeight: FontWeight.w500, color: _status == e.key ? Colors.white : cs.onSurface),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: cs.outlineVariant)),
-                        onSelected: (_) {
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () {
                           _status = e.key;
                           _load(reset: true);
                         },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: _status == e.key ? const LinearGradient(colors: [Color(0xFF7B52EE), Color(0xFF4A25B8)]) : null,
+                            color: _status == e.key ? null : (dark ? cs.surfaceContainerHigh : Colors.white),
+                            border: Border.all(color: _status == e.key ? Colors.transparent : (dark ? cs.outlineVariant : const Color(0xFFE2DCF7))),
+                            boxShadow: _status == e.key ? [BoxShadow(color: kSaPurple.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))] : null,
+                          ),
+                          child: Text(e.value, style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: _status == e.key ? Colors.white : cs.onSurface)),
+                        ),
                       ),
                     ),
                 ]),
               ),
-            ),
-            IconButton.outlined(
-              onPressed: _plans.isEmpty ? null : _pickPlan,
-              icon: Badge(isLabelVisible: _plan.isNotEmpty, smallSize: 8, child: const Icon(Icons.tune)),
-              tooltip: 'Filter by plan',
-            ),
-          ]),
-          const SizedBox(height: 12),
-          for (final s in _items) _SchoolTile(s),
-          if (_items.isEmpty && !_loading && _error == null)
-            AppCard(child: Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('No schools found.', style: TextStyle(color: cs.onSurfaceVariant))))),
-          if (_error != null) ErrorBox(_error!, onRetry: () => _load(reset: _items.isEmpty)),
-          if (_loading) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
-          if (_more && !_loading && _error == null) OutlinedButton(onPressed: () => _load(), child: const Text('Load more')),
+              const SizedBox(height: 12),
+              for (final s in _items) _SchoolTile(s),
+              if (_items.isEmpty && !_loading && _error == null)
+                Container(padding: const EdgeInsets.all(28), child: Center(child: Text('No schools found.', style: TextStyle(color: cs.onSurfaceVariant)))),
+              if (_error != null) ErrorBox(_error!, onRetry: () => _load(reset: _items.isEmpty)),
+              if (_loading) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
+              if (_more && !_loading && _error == null) OutlinedButton(onPressed: () => _load(), child: const Text('Load more')),
+            ]),
+          ),
         ],
       ),
     );
@@ -185,50 +259,90 @@ class _SchoolTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final trial = s['is_trial'] == true;
     final days = s['days_left'];
-    final second = trial ? (days == null ? 'Trial' : (_i(days) > 0 ? '${_i(days)} days' : 'Ended')) : s['plan_name'].toString();
+    final color = statusColor(s);
+    final expired = s['status'].toString() == 'expired' || (!trial && days != null && _i(days) <= 0);
+    final plan = s['plan_name'].toString();
+    final exp = s['expires'].toString();
+    final when = trial
+        ? (days == null ? 'Trial' : (_i(days) > 0 ? '${_i(days)} days left' : 'Trial ended'))
+        : (exp.isEmpty ? '' : '${expired ? 'Expired' : 'Expires'}: ${fmtDate(exp)}');
+
+    Widget chip(IconData icon, String text, Color c) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: c.withValues(alpha: 0.13), borderRadius: BorderRadius.circular(20)),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 12.5, color: c),
+            const SizedBox(width: 4),
+            Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: c)),
+          ]),
+        );
+    final statusIcon = trial ? Icons.science_outlined : (color == const Color(0xFF1E9E6A) ? Icons.check_circle_outline : (color == const Color(0xFFE8890C) ? Icons.pause_circle_outline : Icons.cancel_outlined));
+
     return Padding(
-      padding: EdgeInsets.zero,
-      child: AppCard(
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(s['id'])))),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-            child: Row(children: [
-              SchoolAvatar(s['logo'].toString(), size: 44),
-              const SizedBox(width: 12),
+      padding: const EdgeInsets.only(bottom: 10),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(s['id'])))),
+        child: Container(
+          decoration: BoxDecoration(
+            color: dark ? cs.surfaceContainerHigh : Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
+            boxShadow: dark ? null : [BoxShadow(color: kSaPurple.withValues(alpha: 0.08), blurRadius: 16, offset: const Offset(0, 7))],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Container(width: 4, color: color),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(s['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
-                  Text('${s['subdomain']}.recordly.ng', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: cs.onSurfaceVariant)),
-                  const SizedBox(height: 6),
-                  Wrap(spacing: 6, runSpacing: 4, children: [
-                    StatusChip(statusText(s), statusColor(s)),
-                    if (second.isNotEmpty) StatusChip(second, cs.primary),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 2, 10),
+                  child: Row(children: [
+                    SchoolAvatar(s['logo'].toString(), size: 46),
+                    const SizedBox(width: 11),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(s['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5)),
+                        Text('${s['subdomain']}.recordly.ng', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant)),
+                        const SizedBox(height: 6),
+                        Wrap(spacing: 6, runSpacing: 5, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          chip(statusIcon, statusText(s), color),
+                          if (!trial && plan.isNotEmpty) chip(Icons.workspace_premium_outlined, plan, kSaPurple2),
+                          if (when.isNotEmpty)
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(Icons.event_outlined, size: 13, color: expired ? const Color(0xFFD64B4B) : cs.onSurfaceVariant),
+                              const SizedBox(width: 3),
+                              Text(when, style: TextStyle(fontSize: 10.5, color: expired ? const Color(0xFFD64B4B) : cs.onSurfaceVariant, fontWeight: expired ? FontWeight.w600 : FontWeight.w400)),
+                            ]),
+                        ]),
+                      ]),
+                    ),
+                    PopupMenuButton<String>(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      onSelected: (v) {
+                        switch (v) {
+                          case 'open':
+                            openLink(context, s['url'].toString());
+                          case 'login':
+                            loginAsAdmin(context, ref, s);
+                          case 'toggle':
+                            toggleSchoolStatus(context, ref, s);
+                          default:
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(s['id']))));
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        const PopupMenuItem(value: 'view', child: Row(children: [Icon(Icons.visibility_outlined, size: 19), SizedBox(width: 10), Text('View details')])),
+                        const PopupMenuItem(value: 'open', child: Row(children: [Icon(Icons.open_in_new, size: 19), SizedBox(width: 10), Text('Open portal')])),
+                        const PopupMenuItem(value: 'login', child: Row(children: [Icon(Icons.person_outline, size: 19), SizedBox(width: 10), Text('Login as admin')])),
+                        PopupMenuItem(value: 'toggle', child: Row(children: [Icon(s['status'] == 'active' ? Icons.pause_circle_outline : Icons.play_circle_outline, size: 19, color: const Color(0xFFE5484D)), const SizedBox(width: 10), Text(s['status'] == 'active' ? 'Suspend school' : 'Activate school')])),
+                      ],
+                    ),
                   ]),
-                ]),
-              ),
-              PopupMenuButton<String>(
-                onSelected: (v) {
-                  switch (v) {
-                    case 'open':
-                      openLink(context, s['url'].toString());
-                    case 'login':
-                      loginAsAdmin(context, ref, s);
-                    case 'toggle':
-                      toggleSchoolStatus(context, ref, s);
-                    default:
-                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(s['id']))));
-                  }
-                },
-                itemBuilder: (_) => [
-                  const PopupMenuItem(value: 'view', child: Text('View details')),
-                  const PopupMenuItem(value: 'open', child: Text('Open portal')),
-                  const PopupMenuItem(value: 'login', child: Text('Login as admin')),
-                  PopupMenuItem(value: 'toggle', child: Text(s['status'] == 'active' ? 'Suspend school' : 'Activate school')),
-                ],
+                ),
               ),
             ]),
           ),

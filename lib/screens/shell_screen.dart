@@ -92,15 +92,20 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         onBell: () => _showPending(data),
         onSearch: () => showToolSearch(context, onOpen: _openItem, onPending: _openPending),
       ),
-      SchoolsScreen(onAdd: () => _openItem(saGroups['Schools & Plans']![0])),
+      SchoolsScreen(
+        onAdd: () => _openItem(saGroups['Schools & Plans']![0]),
+        onBell: () => _showPending(data),
+        onSearch: () => showToolSearch(context, onOpen: _openItem, onPending: _openPending),
+        alert: pending > 0 || errNew > 0,
+      ),
       const RevenueScreen(),
       MoreScreen(onOpen: _openItem),
     ];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // the home header is dark purple, so its status bar icons are white; other tabs follow the theme
-      value: (_index == 0 || dark) ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent) : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      value: (_index <= 1 || dark) ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent) : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        appBar: _index == 0
+        appBar: _index <= 1
             ? null
             : brandBar(
                 context,
@@ -136,21 +141,22 @@ class _NavBar extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => go2(i),
+        onTap: () => onGo(i),
         child: Center(
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(16),
               gradient: on ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B52EE), Color(0xFF4A25B8)]) : null,
-              boxShadow: on ? [BoxShadow(color: kSaPurple.withValues(alpha: 0.4), blurRadius: 12, offset: const Offset(0, 5))] : null,
+              boxShadow: on ? [BoxShadow(color: kSaPurple.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))] : null,
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(on ? onIcon : icon, size: 22, color: on ? Colors.white : cs.onSurfaceVariant),
+              Icon(on ? onIcon : icon, size: 21, color: on ? Colors.white : cs.onSurfaceVariant),
               const SizedBox(height: 2),
-              Text(label, style: TextStyle(fontSize: 10.5, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? Colors.white : cs.onSurfaceVariant)),
+              // one line, scaled down if a phone is narrow, so a word is never cut in two
+              FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 10, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? Colors.white : cs.onSurfaceVariant))),
             ]),
           ),
         ),
@@ -158,57 +164,57 @@ class _NavBar extends StatelessWidget {
     );
   }
 
-  void go2(int i) => onGo(i);
-
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final cs = Theme.of(context).colorScheme;
     final bottom = MediaQuery.of(context).padding.bottom;
+    const barH = 62.0;
+    const btn = 54.0;
     return SizedBox(
-      height: 120 + bottom,
+      height: barH + 34 + bottom,
       child: Stack(clipBehavior: Clip.none, children: [
         Positioned(
           left: 14,
           right: 14,
           bottom: 10 + bottom,
-          height: 70,
+          height: barH,
           child: Container(
             decoration: BoxDecoration(
               color: dark ? cs.surfaceContainerHigh : Colors.white,
-              borderRadius: BorderRadius.circular(30),
+              borderRadius: BorderRadius.circular(26),
               border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
-              boxShadow: [BoxShadow(color: (dark ? Colors.black : kSaPurple).withValues(alpha: dark ? 0.4 : 0.16), blurRadius: 24, offset: const Offset(0, 10))],
+              boxShadow: [BoxShadow(color: (dark ? Colors.black : kSaPurple).withValues(alpha: dark ? 0.4 : 0.14), blurRadius: 22, offset: const Offset(0, 9))],
             ),
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(children: [
               _item(context, 0, Icons.home_outlined, Icons.home_rounded, 'Overview'),
               _item(context, 1, Icons.apartment_outlined, Icons.apartment_rounded, 'Schools'),
-              const SizedBox(width: 78),
+              const SizedBox(width: 66),
               _item(context, 2, Icons.bar_chart_outlined, Icons.bar_chart_rounded, 'Revenue'),
               _item(context, 3, Icons.grid_view_outlined, Icons.grid_view_rounded, 'More'),
             ]),
           ),
         ),
         Positioned(
-          bottom: 10 + bottom + 70 - 36,
+          bottom: 10 + bottom + barH - btn * 0.55,
           left: 0,
           right: 0,
           child: Center(
             child: GestureDetector(
               onTap: onCenter,
               child: Container(
-                width: 68,
-                height: 68,
-                padding: const EdgeInsets.all(3.5),
+                width: btn,
+                height: btn,
+                padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD25E), Color(0xFFE79A0B)]),
-                  boxShadow: [BoxShadow(color: const Color(0xFFF2A100).withValues(alpha: 0.45), blurRadius: 18, offset: const Offset(0, 6)), BoxShadow(color: kSaPurple.withValues(alpha: 0.35), blurRadius: 22, offset: const Offset(0, 10))],
+                  boxShadow: [BoxShadow(color: const Color(0xFFF2A100).withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 5)), BoxShadow(color: kSaPurple.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 8))],
                 ),
                 child: Container(
                   decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A5CF6), Color(0xFF4A25B8)])),
-                  child: const Icon(Icons.add_rounded, color: Colors.white, size: 36),
+                  child: const Icon(Icons.add_rounded, color: Colors.white, size: 30),
                 ),
               ),
             ),
