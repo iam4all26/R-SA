@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
 import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
@@ -64,14 +65,16 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
       child: HeroScaffold(
         title: 'SQL Migration',
         subtitle: 'Run database migration across all schools',
+        image: 'assets/images/sql_3d.png',
+        imageWidth: 130,
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: _red.withValues(alpha: 0.08), border: Border.all(color: _red.withValues(alpha: 0.4)), borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(color: const Color(0xFFFDECEC), border: Border.all(color: _red.withValues(alpha: 0.35)), borderRadius: BorderRadius.circular(16)),
             child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(Icons.warning_amber_rounded, color: _red),
-              SizedBox(width: 10),
+              Tile3D(Icons.warning_amber_rounded, color: _red, size: 40),
+              SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('HIGH RISK OPERATION', style: TextStyle(color: _red, fontWeight: FontWeight.w500)),
                 SizedBox(height: 2),
@@ -80,14 +83,18 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
             ]),
           ),
           const SizedBox(height: 14),
-          const Text('SQL Command', style: TextStyle(fontWeight: FontWeight.w500)),
-          const SizedBox(height: 8),
+          const Row(children: [
+            Tile3D(Icons.code_rounded, color: kSaPurple, size: 34),
+            SizedBox(width: 10),
+            Text('SQL Command', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+          ]),
+          const SizedBox(height: 10),
           TextField(controller: _sql, onChanged: (_) => setState(() {}), maxLines: 9, style: const TextStyle(fontFamily: 'monospace', fontSize: 13), decoration: const InputDecoration(hintText: "ALTER TABLE schools\nADD COLUMN plan_type VARCHAR(20) NOT NULL DEFAULT 'basic';")),
           const SizedBox(height: 8),
           CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: _schema, onChanged: (v) => setState(() => _schema = v == true), title: const Text('Update the master schema file afterwards', style: TextStyle(fontSize: 14))),
           CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, activeColor: _red, value: _confirm, onChanged: (v) => setState(() => _confirm = v == true), title: const Text('I understand this will run on ALL schools and I have a backup.', style: TextStyle(fontSize: 14))),
           const SizedBox(height: 8),
-          FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: _red, minimumSize: const Size(0, 54)), onPressed: _busy ? null : _run, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.play_arrow), label: Text(_busy ? 'Running... keep this screen open' : 'Run Migration')),
+          FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: _red, minimumSize: const Size(0, 54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), onPressed: _busy ? null : _run, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.play_arrow), label: Text(_busy ? 'Running... keep this screen open' : 'Run Migration')),
           const SectionTitle('Execution Log'),
           if (log == null)
             AppCard(child: Padding(padding: const EdgeInsets.all(20), child: Text('No migration has been run yet.', style: TextStyle(color: cs.onSurfaceVariant))))

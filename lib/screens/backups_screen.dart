@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
 import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
@@ -90,6 +91,8 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
     return HeroScaffold(
       title: 'System Backups',
       subtitle: 'Create and manage platform backups',
+      image: 'assets/images/backup_3d.png',
+      imageWidth: 125,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(backupsProvider);
@@ -109,7 +112,11 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
                 final targets = (d['targets'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
                 final files = (d['files'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
                 return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Create New Backup', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+                  const Row(children: [
+                    Tile3D(Icons.cloud_upload_rounded, color: kSaPurple, size: 34),
+                    SizedBox(width: 10),
+                    Text('Create New Backup', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+                  ]),
                   const SizedBox(height: 10),
                   PickField<String>(label: 'Backup type', value: _mode, options: {'all': 'Everything (global + all ${targets.length - 1} schools)', 'global': 'Global registry only', 'pick': 'Choose schools...'}, onChanged: (v) {
                     setState(() => _mode = v);
@@ -127,13 +134,14 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
                       padding: EdgeInsets.zero,
                       child: AppCard(
                         child: ListTile(
-                          leading: AccentIcon(Icons.folder_zip_outlined, color: cs.primary),
+                          leading: Tile3D(Icons.folder_zip_rounded, color: kSaPurple, size: 42),
                           title: Text(f['file'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14)),
                           subtitle: Text('${_size(_i(f['size']))}  |  ${fmtDate(f['created_at'].toString())}, ${fmtTime(f['created_at'].toString())}'),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                            IconButton(icon: Icon(Icons.download_outlined, color: cs.primary), onPressed: () => _download(f['file'].toString())),
+                            IconButton(style: IconButton.styleFrom(backgroundColor: kSaPurple.withValues(alpha: 0.1)), icon: const Icon(Icons.download_rounded, color: kSaPurple, size: 20), onPressed: () => _download(f['file'].toString())),
                             IconButton(
-                              icon: const Icon(Icons.delete_outline, color: Color(0xFFD33F3F)),
+                              style: IconButton.styleFrom(backgroundColor: const Color(0xFFD33F3F).withValues(alpha: 0.1)),
+                              icon: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD33F3F), size: 20),
                               onPressed: () async {
                                 if (!await confirm(context, 'Delete backup?', '${f['file']} will be deleted from the server.', 'Delete', color: const Color(0xFFD33F3F))) return;
                                 try {

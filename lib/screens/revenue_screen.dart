@@ -110,11 +110,11 @@ class TransactionTile extends StatelessWidget {
       child: AppCard(
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-          leading: AccentIcon(Icons.apartment, color: cs.primary, size: 42),
+          leading: Tile3D(Icons.apartment_rounded, color: kSaPurple, size: 42),
           title: Text((t['school'] ?? '').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
           subtitle: Text('${t['plan']} - ${t['type']}', maxLines: 1, overflow: TextOverflow.ellipsis),
           trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text(naira(_d(t['amount'])), style: const TextStyle(fontWeight: FontWeight.w500)),
+            Text(naira(_d(t['amount'])), style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF1E9E6A))),
             Text(fmtDate((t['created_at'] ?? '').toString()), style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)),
           ]),
           onTap: () => showReceipt(context, t),
@@ -142,8 +142,8 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
     final cs = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       HeroHeader(
-        image: 'assets/images/billing_3d.png',
-        imageWidth: 115,
+        image: 'assets/images/revenue_3d.png',
+        imageWidth: 135,
         actions: [if (widget.onBell != null) HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell!, dot: widget.alert)],
         text: const HeroTitle('Revenue', 'Payments and platform income'),
       ),
@@ -168,11 +168,11 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
               final list = (d['transactions'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(18)),
+                  padding: const EdgeInsets.fromLTRB(10, 14, 18, 14),
+                  decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: kSaPurple.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))]),
                   child: Row(children: [
-                    const Icon(Icons.layers_outlined, color: Colors.white, size: 36),
-                    const SizedBox(width: 14),
+                    Image.asset('assets/images/coins_3d.png', width: 76, height: 76, fit: BoxFit.contain),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         const Text('Total Revenue', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w500)),
@@ -184,9 +184,9 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                 ),
                 const SizedBox(height: 10),
                 Row(children: [
-                  Expanded(child: _Mini(icon: Icons.check_circle, color: const Color(0xFF1E9E6A), label: 'Successful', value: '${_i(d['count'])}')),
+                  Expanded(child: _Mini(icon: Icons.check_rounded, color: const Color(0xFF1E9E6A), label: 'Successful', value: '${_i(d['count'])}')),
                   const SizedBox(width: 8),
-                  Expanded(child: _Mini(icon: Icons.cancel, color: const Color(0xFFE5484D), label: 'Failed', value: '${_i(d['failed'])}')),
+                  Expanded(child: _Mini(icon: Icons.close_rounded, color: const Color(0xFFE5484D), label: 'Failed', value: '${_i(d['failed'])}')),
                   const SizedBox(width: 8),
                   Expanded(child: _Mini(icon: Icons.apartment, color: cs.primary, label: 'Paid Schools', value: '${_i(d['paid_schools'])}')),
                 ]),
@@ -194,9 +194,18 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
                   padding: const EdgeInsets.fromLTRB(4, 20, 0, 6),
                   child: Row(children: [
                     const Expanded(child: Text('Recent Transactions', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500))),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TransactionsScreen(period: _period))),
-                      child: const Text('View All'),
+                    InkWell(
+                      borderRadius: BorderRadius.circular(20),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => TransactionsScreen(period: _period))),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                        decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
+                        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text('View All', style: TextStyle(color: kSaPurple, fontWeight: FontWeight.w500, fontSize: 13)),
+                          SizedBox(width: 4),
+                          Icon(Icons.arrow_forward_rounded, size: 15, color: kSaPurple),
+                        ]),
+                      ),
                     ),
                   ]),
                 ),
@@ -226,9 +235,9 @@ class _Mini extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           child: Column(children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 6),
-            Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+            Tile3D(icon, color: color, size: 38),
+            const SizedBox(height: 8),
+            Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
             Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
           ]),
         ),
