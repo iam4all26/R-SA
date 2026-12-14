@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
 import 'widgets.dart';
 
@@ -64,6 +65,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       resizeToAvoidBottomInset: true,
       body: Stack(children: [
         const Positioned(left: 0, right: 0, bottom: 0, child: Waves(height: 150)),
+        const Positioned(left: 0, top: 0, child: _TopWave()),
         SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -71,16 +73,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Center(child: LogoMark(height: 84)),
+                  const Center(child: LogoMark(height: 76)),
                   const SizedBox(height: 10),
-                  const Center(child: Wordmark(size: 34)),
+                  const Center(child: Wordmark(size: 30)),
                   const SizedBox(height: 10),
                   const Center(child: SaPill(large: true)),
                   const SizedBox(height: 26),
-                  Text('Super Admin Login', textAlign: TextAlign.center, style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w500)),
+                  Text('Super Admin Login', textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text('Access the Recordly platform control center',
-                      textAlign: TextAlign.center, style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+                      textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
                   const SizedBox(height: 22),
                   TextField(
                     controller: _id,
@@ -114,7 +116,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Center(child: LaptopArt()),
+                  Center(child: Image.asset('assets/images/login_3d.png', height: 150, fit: BoxFit.contain)),
                   const SizedBox(height: 60),
                 ]),
               ),
@@ -124,4 +126,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ]),
     );
   }
+}
+
+/// Purple and gold sweep in the top-left corner, as in the mock-up.
+class _TopWave extends StatelessWidget {
+  const _TopWave();
+
+  @override
+  Widget build(BuildContext context) {
+    final w = MediaQuery.of(context).size.width;
+    return IgnorePointer(child: CustomPaint(size: Size(w * 0.62, 120), painter: _TopWavePainter()));
+  }
+}
+
+class _TopWavePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    Path band(double drop, double bulge) => Path()
+      ..moveTo(0, 0)
+      ..lineTo(s.width, 0)
+      ..cubicTo(s.width * 0.78, drop * 0.25 + bulge, s.width * 0.35, drop * 0.55, 0, drop)
+      ..close();
+    canvas.drawPath(band(s.height, 8), Paint()..color = const Color(0xFFFFC21C));
+    canvas.drawPath(band(s.height * 0.86, 4), Paint()..color = const Color(0xFFE6DDFB));
+    canvas.drawPath(band(s.height * 0.74, 0), Paint()..shader = const LinearGradient(colors: [Color(0xFF3A1C9A), Color(0xFF6A3FE0)]).createShader(Offset.zero & s));
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter old) => false;
 }

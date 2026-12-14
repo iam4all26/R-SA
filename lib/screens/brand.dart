@@ -90,7 +90,7 @@ class SaPill extends StatelessWidget {
     final f = large ? 1.0 : 0.62;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 22 * f, vertical: 9 * f),
-      decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(40)),
+      decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(40), border: large ? Border.all(color: const Color(0xFFFFC21C), width: 1.6) : null),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (large) ...[const Icon(Icons.workspace_premium, color: Colors.white, size: 24), const SizedBox(width: 8)],
         Text('Super Admin', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500, fontSize: 20 * f, fontFamily: 'Poppins')),

@@ -34,8 +34,8 @@ class PlansScreen extends ConsumerWidget {
     return HeroScaffold(
       title: 'Subscription Plans',
       subtitle: 'Manage platform plans and pricing',
-      image: 'assets/images/billing_3d.png',
-      imageWidth: 115,
+      image: 'assets/images/plans_3d.png',
+      imageWidth: 100,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(plansProvider);
@@ -201,8 +201,8 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
       child: HeroScaffold(
         title: _editing ? 'Edit Plan' : 'Create Plan',
         subtitle: 'Name, price and what the plan includes',
-        image: 'assets/images/billing_3d.png',
-        imageWidth: 115,
+        image: 'assets/images/plans_3d.png',
+        imageWidth: 100,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [

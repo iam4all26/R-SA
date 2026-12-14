@@ -315,7 +315,9 @@ class SmsStoreScreen extends ConsumerWidget {
       builder: (c) => Padding(
         padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(b == null ? 'Add Bundle' : 'Edit Bundle', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+          Center(child: Image.asset('assets/images/bundle_3d.png', height: 84, fit: BoxFit.contain)),
+          const SizedBox(height: 4),
+          Text(b == null ? 'Add Bundle' : 'Edit Bundle', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
           const SizedBox(height: 14),
           TextField(controller: units, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Units')),
           const SizedBox(height: 12),
