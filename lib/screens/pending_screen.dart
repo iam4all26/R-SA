@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -20,7 +21,7 @@ class PendingScreen extends ConsumerStatefulWidget {
 }
 
 class _PendingScreenState extends ConsumerState<PendingScreen> {
-  int? _tab; // 0 signups, 1 renewals, 2 SMS purchases; null = first tab that has items
+  int _tab = 0; // 0 signups, 1 renewals
   int? _busyId;
 
   void _refreshAll() {
@@ -28,24 +29,16 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     ref.invalidate(overviewProvider);
   }
 
-  Future<void> _act(Map<String, dynamic> item, int kind, bool approve) async {
-    final signup = kind == 0;
-    final sms = kind == 2;
+  Future<void> _act(Map<String, dynamic> item, bool signup, bool approve) async {
     final name = item['school'].toString();
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) {
         final color = approve ? _green : _red;
-        final title = sms
-            ? (approve ? 'Credit ${_i(item['units'])} SMS units to $name?' : 'Decline this SMS purchase?')
-            : signup
-                ? (approve ? 'Approve and provision this school?' : 'Decline this signup?')
-                : (approve ? 'Approve payment for $name?' : 'Decline payment for $name?');
-        final text = sms
-            ? (approve
-                ? 'Approve only after you have confirmed the payment succeeded (for example on Paystack). The units are credited once and cannot be credited twice.'
-                : 'No units will be credited to $name.')
-            : signup
+        final title = signup
+            ? (approve ? 'Approve and provision this school?' : 'Decline this signup?')
+            : (approve ? 'Approve payment for $name?' : 'Decline payment for $name?');
+        final text = signup
             ? (approve
                 ? "This will re-verify $name's payment with Paystack and create their school portal for real. Only do this if you've confirmed the payment actually succeeded."
                 : 'No school will be created for $name. Only do this if the payment genuinely never went through.')
@@ -67,7 +60,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     );
     if (ok != true || !mounted) return;
     setState(() => _busyId = _i(item['id']));
-    final path = sms ? 'sms/purchases/${approve ? 'approve' : 'decline'}' : 'pending/${signup ? 'signups' : 'renewals'}/${approve ? 'approve' : 'decline'}';
+    final path = 'pending/${signup ? 'signups' : 'renewals'}/${approve ? 'approve' : 'decline'}';
     try {
       final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', path, body: {'id': _i(item['id'])}) as Map);
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(d['message'].toString())));
@@ -88,9 +81,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     }
   }
 
-  void _inspect(Map<String, dynamic> it, int kind) {
-    final signup = kind == 0;
-    final sms = kind == 2;
+  void _inspect(Map<String, dynamic> it, bool signup) {
     final cs = Theme.of(context).colorScheme;
     Widget row(String k, String v) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -110,8 +101,8 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
             Text(it['school'].toString(), style: Theme.of(c).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w500)),
             const SizedBox(height: 8),
             row('Website', it['subdomain'].toString().isEmpty ? '' : '${it['subdomain']}.recordly.ng'),
-            if (sms) row('Payment type', 'SMS units') else if (signup) row('Admin email', it['email'].toString()) else row('Payment type', it['type'].toString()),
-            if (sms) row('Units', '${_i(it['units'])}') else row('Plan', it['plan'].toString()),
+            if (signup) row('Admin email', it['email'].toString()) else row('Payment type', it['type'].toString()),
+            row('Plan', it['plan'].toString()),
             row('Amount', naira(_d(it['amount']))),
             row('Reference', it['reference'].toString()),
             row('Attempted', '${fmtDate(it['created_at'].toString())}, ${fmtTime(it['created_at'].toString())} (${ageLabel(_i(it['age_minutes']))})'),
@@ -127,13 +118,14 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
     final cs = Theme.of(context).colorScheme;
     final signups = async.valueOrNull == null ? <Map<String, dynamic>>[] : (async.value!['signups'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
     final renewals = async.valueOrNull == null ? <Map<String, dynamic>>[] : (async.value!['renewals'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    final smsList = async.valueOrNull == null ? <Map<String, dynamic>>[] : ((async.value!['sms'] as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
-    final tab = _tab ?? (signups.isNotEmpty ? 0 : renewals.isNotEmpty ? 1 : smsList.isNotEmpty ? 2 : 0);
-    final shown = tab == 0 ? signups : tab == 1 ? renewals : smsList;
+    final shown = _tab == 0 ? signups : renewals;
 
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Pending'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Pending',
+      subtitle: 'Signups and renewal requests',
+      image: 'assets/images/pending_3d.png',
+      imageWidth: 120,
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(pendingProvider);
           try {
@@ -144,24 +136,22 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            PageHeader(showTitle: false, 
-              title: 'Pending',
-              subtitle: 'Signups, renewals and SMS purchases',
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(10)),
-                child: Text('${signups.length + renewals.length + smsList.length} Pending', style: TextStyle(fontWeight: FontWeight.w500, color: cs.primary, fontSize: 12.5)),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(color: cs.primary.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(14)),
+                child: Text('${signups.length + renewals.length} Pending', style: TextStyle(fontWeight: FontWeight.w500, color: cs.primary, fontSize: 13)),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: 0, icon: const Icon(Icons.apartment, size: 18), label: Text('Signups (${signups.length})')),
+                ButtonSegment(value: 0, icon: const Icon(Icons.apartment, size: 18), label: Text('School Signups (${signups.length})')),
                 ButtonSegment(value: 1, icon: const Icon(Icons.autorenew, size: 18), label: Text('Renewals (${renewals.length})')),
-                ButtonSegment(value: 2, icon: const Icon(Icons.sms_outlined, size: 18), label: Text('SMS (${smsList.length})')),
               ],
-              selected: {tab},
+              selected: {_tab},
               onSelectionChanged: (s) => setState(() => _tab = s.first),
             ),
             const SizedBox(height: 14),
@@ -177,7 +167,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
                     const Icon(Icons.check_circle, size: 40, color: _green),
                     const SizedBox(height: 10),
                     Text(
-                      tab == 0 ? 'Nothing pending - every signup attempt has gone through.' : tab == 1 ? 'Nothing pending - every renewal/upgrade has gone through.' : 'Nothing pending - every SMS purchase has gone through.',
+                      _tab == 0 ? 'Nothing pending - every signup attempt has gone through.' : 'Nothing pending - every renewal/upgrade has gone through.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
@@ -185,7 +175,7 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
                 ),
               )
             else
-              for (final it in shown) _ItemCard(it: it, kind: tab, busy: _busyId == _i(it['id']), onAct: _act, onInspect: _inspect),
+              for (final it in shown) _ItemCard(it: it, signup: _tab == 0, busy: _busyId == _i(it['id']), onAct: _act, onInspect: _inspect),
           ],
         ),
       ),
@@ -195,17 +185,15 @@ class _PendingScreenState extends ConsumerState<PendingScreen> {
 
 class _ItemCard extends StatelessWidget {
   final Map<String, dynamic> it;
-  final int kind;
+  final bool signup;
   final bool busy;
-  final Future<void> Function(Map<String, dynamic>, int, bool) onAct;
-  final void Function(Map<String, dynamic>, int) onInspect;
-  const _ItemCard({required this.it, required this.kind, required this.busy, required this.onAct, required this.onInspect});
+  final Future<void> Function(Map<String, dynamic>, bool, bool) onAct;
+  final void Function(Map<String, dynamic>, bool) onInspect;
+  const _ItemCard({required this.it, required this.signup, required this.busy, required this.onAct, required this.onInspect});
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final signup = kind == 0;
-    final sms = kind == 2;
     final sub = it['subdomain'].toString();
     final small = OutlinedButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500));
     return Padding(
@@ -223,9 +211,7 @@ class _ItemCard extends StatelessWidget {
                   if (sub.isNotEmpty) Text('$sub.recordly.ng', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5)),
                   const SizedBox(height: 2),
                   Text(
-                    sms
-                        ? '${_i(it['units'])} SMS units  |  ${naira(_d(it['amount']))}  |  ${ageLabel(_i(it['age_minutes']))}'
-                        : signup
+                    signup
                         ? 'Plan: ${it['plan']}  |  ${naira(_d(it['amount']))}  |  ${ageLabel(_i(it['age_minutes']))}'
                         : '${it['type']}: ${it['plan']}  |  ${naira(_d(it['amount']))}  |  ${ageLabel(_i(it['age_minutes']))}',
                     style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
@@ -243,7 +229,7 @@ class _ItemCard extends StatelessWidget {
                     style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(_green), side: WidgetStatePropertyAll(BorderSide(color: _green.withValues(alpha: 0.5)))),
                     icon: const Icon(Icons.check, size: 18),
                     label: const Text('Approve'),
-                    onPressed: () => onAct(it, kind, true),
+                    onPressed: () => onAct(it, signup, true),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -252,7 +238,7 @@ class _ItemCard extends StatelessWidget {
                     style: small.copyWith(foregroundColor: const WidgetStatePropertyAll(_red), side: WidgetStatePropertyAll(BorderSide(color: _red.withValues(alpha: 0.5)))),
                     icon: const Icon(Icons.close, size: 18),
                     label: Text(signup ? 'Reject' : 'Decline'),
-                    onPressed: () => onAct(it, kind, false),
+                    onPressed: () => onAct(it, signup, false),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -261,7 +247,7 @@ class _ItemCard extends StatelessWidget {
                     style: small,
                     icon: const Icon(Icons.visibility_outlined, size: 18),
                     label: const Text('Inspect'),
-                    onPressed: () => onInspect(it, kind),
+                    onPressed: () => onInspect(it, signup),
                   ),
                 ),
               ]),

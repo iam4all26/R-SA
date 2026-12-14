@@ -87,7 +87,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
               child: Text(type == 'force' ? 'Every school and user on a lower build is blocked until they update.' : 'Users on a lower build see an Update / Later prompt.', style: TextStyle(fontSize: 12, color: type == 'force' ? _red : null)),
             ),
             const SizedBox(height: 14),
-            PickField<String>(label: 'Download from', value: store, options: stores, onChanged: (v) => set(() => store = v)),
+            PickField<String>(label: 'Download from', value: store, options: stores, leadingImage: store == 'play_store' ? 'assets/images/playstore_3d.png' : null, onChanged: (v) => set(() => store = v)),
             const SizedBox(height: 12),
             TextField(controller: value, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: store == 'custom' ? 'Custom link' : 'Store details', helperText: hints[store], helperMaxLines: 2)),
             const SizedBox(height: 12),

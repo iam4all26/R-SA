@@ -321,7 +321,8 @@ class PickField<T> extends StatelessWidget {
   final T? value;
   final Map<T, String> options;
   final void Function(T) onChanged;
-  const PickField({super.key, required this.label, required this.value, required this.options, required this.onChanged});
+  final String? leadingImage;
+  const PickField({super.key, required this.label, required this.value, required this.options, required this.onChanged, this.leadingImage});
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +333,7 @@ class PickField<T> extends StatelessWidget {
         if (v != null) onChanged(v);
       },
       child: InputDecorator(
-        decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.keyboard_arrow_down)),
+        decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.keyboard_arrow_down), prefixIcon: leadingImage == null ? null : Padding(padding: const EdgeInsets.all(10), child: Image.asset(leadingImage!, width: 24, height: 24, fit: BoxFit.contain)), prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 24)),
         child: Text(options[value] ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
