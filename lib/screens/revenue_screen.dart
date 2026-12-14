@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -124,7 +125,9 @@ class TransactionTile extends StatelessWidget {
 }
 
 class RevenueScreen extends ConsumerStatefulWidget {
-  const RevenueScreen({super.key});
+  final VoidCallback? onBell;
+  final bool alert;
+  const RevenueScreen({super.key, this.onBell, this.alert = false});
 
   @override
   ConsumerState<RevenueScreen> createState() => _RevenueScreenState();
@@ -137,7 +140,14 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(revenueProvider(_period));
     final cs = Theme.of(context).colorScheme;
-    return RefreshIndicator(
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      HeroHeader(
+        image: 'assets/images/billing_3d.png',
+        imageWidth: 115,
+        actions: [if (widget.onBell != null) HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell!, dot: widget.alert)],
+        text: const HeroTitle('Revenue', 'Payments and platform income'),
+      ),
+      Expanded(child: RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(revenueProvider(_period));
         try {
@@ -148,8 +158,7 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const PageHeader(showTitle: false, title: 'Revenue', subtitle: 'Payments and platform income', icon: Icons.bar_chart_rounded),
-          const SizedBox(height: 14),
+          const SizedBox(height: 2),
           PeriodChips(value: _period, onChanged: (v) => setState(() => _period = v)),
           const SizedBox(height: 14),
           async.when(
@@ -200,7 +209,8 @@ class _RevenueScreenState extends ConsumerState<RevenueScreen> {
           ),
         ],
       ),
-    );
+    )),
+    ]);
   }
 }
 

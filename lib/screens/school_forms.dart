@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
+import 'page_hero.dart';
 import 'school_actions.dart';
 import 'widgets.dart';
 
@@ -126,18 +128,18 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
         if (didPop) return;
         if (await _discard(context) && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'School Information'),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: HeroScaffold(
+        title: 'School Information',
+        subtitle: 'Profile, logo and contact details',
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'School Information', subtitle: 'Profile, logo and contact details'),
-            const SizedBox(height: 16),
+            const SizedBox(height: 6),
             Center(child: SchoolAvatar(_logo, size: 96)),
             const SizedBox(height: 10),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(96, 44)),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(96, 42), foregroundColor: kSaPurple, side: const BorderSide(color: kSaPurple), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 onPressed: _busy ? null : _pickLogo,
                 icon: const Icon(Icons.image_outlined, size: 18),
                 label: const Text('Change logo'),
@@ -157,20 +159,27 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
               ],
             ]),
             const SizedBox(height: 18),
-            _ReadRow('School name', s['name'].toString()),
-            _ReadRow('Admin email', s['admin_email'].toString()),
-            _ReadRow('Admin phone', s['admin_phone'].toString()),
-            _ReadRow('Created', fmtDate(s['created_at'].toString())),
+            AppCard(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Column(children: [
+                  _ReadRow(Icons.apartment_rounded, 'School name', s['name'].toString()),
+                  _ReadRow(Icons.mail_outline_rounded, 'Admin email', s['admin_email'].toString()),
+                  _ReadRow(Icons.phone_outlined, 'Admin phone', s['admin_phone'].toString()),
+                  _ReadRow(Icons.event_outlined, 'Created', fmtDate(s['created_at'].toString()), last: true),
+                ]),
+              ),
+            ),
             const SizedBox(height: 14),
             PickField<String>(label: 'School type', value: _type, options: _schoolTypes, onChanged: (v) => setState(() { _type = v; _dirty = true; })),
             const SizedBox(height: 12),
             PickField<String>(label: 'Assessment type', value: _assess, options: _assessTypes, onChanged: (v) => setState(() { _assess = v; _dirty = true; })),
             const SizedBox(height: 12),
-            TextField(controller: _username, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Admin username', hintText: 'e.g. admin')),
+            TextField(controller: _username, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Admin username', hintText: 'e.g. admin', prefixIcon: Icon(Icons.person_outline_rounded, size: 20))),
             const SizedBox(height: 12),
-            TextField(controller: _session, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Current session', hintText: 'e.g. 2025/2026')),
+            TextField(controller: _session, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Current session', hintText: 'e.g. 2025/2026', prefixIcon: Icon(Icons.settings_outlined, size: 20))),
             const SizedBox(height: 12),
-            TextField(controller: _motto, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'School motto')),
+            TextField(controller: _motto, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'School motto', prefixIcon: Icon(Icons.format_quote_rounded, size: 20))),
             const SizedBox(height: 8),
             Text('Admin email and phone are set by the school and cannot be changed here.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
             const SizedBox(height: 18),
@@ -183,18 +192,26 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
 }
 
 class _ReadRow extends StatelessWidget {
+  final IconData icon;
   final String k;
   final String v;
-  const _ReadRow(this.k, this.v);
+  final bool last;
+  const _ReadRow(this.icon, this.k, this.v, {this.last = false});
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          SizedBox(width: 110, child: Text(k, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))),
-          Expanded(child: Text(v.isEmpty ? '-' : v, style: const TextStyle(fontWeight: FontWeight.w500))),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)))),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+        Icon(icon, size: 18, color: kSaPurple),
+        const SizedBox(width: 10),
+        SizedBox(width: 92, child: Text(k, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12))),
+        Expanded(child: Text(v.isEmpty ? '-' : v, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13))),
+      ]),
+    );
+  }
 }
 
 // ---------------------------------------------------------------- Subscription & payment
@@ -254,13 +271,15 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
         if (didPop) return;
         if (await _discard(context) && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'Subscription & Payment'),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: HeroScaffold(
+        title: 'Subscription & Payment',
+        subtitle: 'Plan, status and payment history',
+        image: 'assets/images/billing_3d.png',
+        imageWidth: 115,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'Subscription & Payment', subtitle: 'Plan, status and payment history'),
-            const SizedBox(height: 16),
+            const SizedBox(height: 6),
             PickField<String>(
               label: 'Account status',
               value: _status,
@@ -276,7 +295,8 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
               child: InputDecorator(
                 decoration: InputDecoration(
                   labelText: 'Expiry date',
-                  suffixIcon: _expiry.isEmpty ? const Icon(Icons.calendar_today_outlined) : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() { _expiry = ''; _dirty = true; })),
+                  prefixIcon: const Icon(Icons.calendar_month_outlined, size: 20),
+                  suffixIcon: _expiry.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() { _expiry = ''; _dirty = true; })),
                 ),
                 child: Text(_expiry.isEmpty ? 'Unlimited / not set' : fmtDate(_expiry)),
               ),
@@ -300,9 +320,10 @@ class _SubscriptionScreenState extends ConsumerState<SubscriptionScreen> {
                   padding: EdgeInsets.zero,
                   child: AppCard(
                     child: ListTile(
-                      title: Text(h['type'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
-                      subtitle: Text(fmtDate(h['created_at'].toString())),
-                      trailing: Text(naira(_d(h['amount'])), style: const TextStyle(fontWeight: FontWeight.w500)),
+                      leading: const Tile3D(Icons.layers_rounded, color: Color(0xFF7B52EE), size: 38),
+                      title: Text(h['type'].toString(), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                      subtitle: Text(fmtDate(h['created_at'].toString()), style: const TextStyle(fontSize: 12)),
+                      trailing: Text(naira(_d(h['amount'])), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Color(0xFF1E9E6A))),
                     ),
                   ),
                 ),
@@ -360,12 +381,15 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Support & Access'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    return HeroScaffold(
+      title: 'Support & Access',
+      subtitle: 'Login link, school address and welcome message',
+      image: 'assets/images/access_3d.png',
+      imageWidth: 130,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
         children: [
-          const PageHeader(showTitle: false, title: 'Support & Access', subtitle: 'Login link, school address and welcome message'),
+          const SizedBox(height: 2),
           const SectionTitle('Login as admin'),
           AppCard(
             child: Padding(
@@ -373,7 +397,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('Creates a one-time sign-in link for this school\'s admin account. It works once, expires in 10 minutes and is recorded in the access log.', style: TextStyle(color: cs.onSurfaceVariant)),
                 const SizedBox(height: 12),
-                GradButton(label: 'Generate support link', icon: Icons.vpn_key_outlined, onPressed: () => loginAsAdmin(context, ref, widget.school)),
+                GradButton(label: 'Generate support link', icon: Icons.vpn_key_rounded, onPressed: () => loginAsAdmin(context, ref, widget.school)),
               ]),
             ),
           ),
@@ -398,9 +422,9 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
           AppCard(
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              leading: Icon(Icons.chat_outlined, color: cs.primary, size: 28),
-              title: const Text('Welcome message', style: TextStyle(fontWeight: FontWeight.w500)),
-              subtitle: const Text('Login details to send to the school'),
+              leading: const Tile3D(Icons.mark_email_unread_rounded, color: Color(0xFF2F6FDB), size: 38),
+              title: const Text('Welcome message', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+              subtitle: const Text('Login details to send to the school', style: TextStyle(fontSize: 12)),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WelcomeScreen(schoolId: _i(widget.school['id'])))),
             ),
@@ -512,13 +536,15 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Welcome message'),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+    return HeroScaffold(
+      title: 'Welcome message',
+      subtitle: 'Send the login details to the school',
+      image: 'assets/images/access_3d.png',
+      imageWidth: 130,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
         children: [
-          const PageHeader(showTitle: false, title: 'Welcome message', subtitle: 'Send the login details to the school'),
-          const SizedBox(height: 14),
+          const SizedBox(height: 6),
           if (_error != null)
             ErrorBox(_error!, onRetry: _load)
           else if (_w == null)

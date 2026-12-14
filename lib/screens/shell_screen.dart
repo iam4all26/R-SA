@@ -83,7 +83,6 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final data = ref.watch(overviewProvider(6)).valueOrNull;
     final pending = (data == null) ? 0 : ((data['pending'] as Map)['total'] as num?)?.toInt() ?? 0;
     final errNew = (data == null || data['error_log'] is! Map) ? 0 : ((data['error_log'] as Map)['new'] as num?)?.toInt() ?? 0;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final pages = <Widget>[
       OverviewScreen(
         onGo: go,
@@ -98,25 +97,14 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         onSearch: () => showToolSearch(context, onOpen: _openItem, onPending: _openPending),
         alert: pending > 0 || errNew > 0,
       ),
-      const RevenueScreen(),
-      MoreScreen(onOpen: _openItem),
+      RevenueScreen(onBell: () => _showPending(data), alert: pending > 0 || errNew > 0),
+      MoreScreen(onOpen: _openItem, onBell: () => _showPending(data), alert: pending > 0 || errNew > 0),
     ];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // the home header is dark purple, so its status bar icons are white; other tabs follow the theme
-      value: (_index <= 1 || dark) ? SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent) : SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
+      // every tab now has a dark purple header, so the status bar icons are white
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
       child: Scaffold(
-        appBar: _index <= 1
-            ? null
-            : brandBar(
-                context,
-                back: false,
-                showBrand: false,
-                title: const ['', 'Manage Schools', 'Revenue', 'More'][_index],
-                bell: IconButton(
-                  onPressed: () => _showPending(data),
-                  icon: Badge(isLabelVisible: pending > 0 || errNew > 0, smallSize: 9, child: const Icon(Icons.notifications_none_rounded, size: 24)),
-                ),
-              ),
         body: IndexedStack(index: _index, children: [for (var i = 0; i < pages.length; i++) ReplayScope(token: _replay[i], child: pages[i])]),
         bottomNavigationBar: _NavBar(
           index: _index,

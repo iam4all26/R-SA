@@ -3,7 +3,9 @@ import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
+import '../core/theme.dart';
 import 'brand.dart';
+import 'page_hero.dart';
 import 'school_actions.dart';
 import 'school_forms.dart';
 import 'schools_screen.dart' show statusColor, statusText;
@@ -18,9 +20,12 @@ class SchoolDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(schoolDetailProvider(id));
     final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'School Details'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'School Details',
+      subtitle: 'Manage this school',
+      image: 'assets/images/school_3d.png',
+      imageWidth: 125,
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schoolDetailProvider(id));
           try {
@@ -29,26 +34,24 @@ class SchoolDetailScreen extends ConsumerWidget {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'School Details', subtitle: 'Manage this school'),
-            const SizedBox(height: 14),
             async.when(
               loading: () => const Padding(padding: EdgeInsets.only(top: 80), child: Center(child: CircularProgressIndicator())),
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load this school.', onRetry: () => ref.invalidate(schoolDetailProvider(id))),
               data: (d) {
                 final s = Map<String, dynamic>.from(d['school'] as Map);
                 final active = s['status'] == 'active';
-                Widget menu(IconData icon, String title, String sub, VoidCallback? onTap) => Padding(
+                Widget menu(IconData icon, Color tone, String title, String sub, VoidCallback? onTap) => Padding(
                       padding: EdgeInsets.zero,
                       child: Opacity(
                         opacity: onTap == null ? 0.6 : 1,
                         child: AppCard(
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                            leading: Icon(icon, color: cs.primary, size: 28),
-                            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-                            subtitle: Text(sub),
+                            leading: Tile3D(icon, color: tone, size: 40),
+                            title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                            subtitle: Text(sub, style: const TextStyle(fontSize: 12)),
                             trailing: onTap == null ? const StatusChip('Soon', Color(0xFFE8890C)) : const Icon(Icons.chevron_right),
                             onTap: onTap,
                           ),
@@ -61,12 +64,12 @@ class SchoolDetailScreen extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(14),
                       child: Row(children: [
-                        SchoolAvatar(s['logo'].toString(), size: 60),
+                        SchoolAvatar(s['logo'].toString(), size: 56),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(s['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
-                            Text('${s['subdomain']}.recordly.ng', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
+                            Text(s['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                            Text('${s['subdomain']}.recordly.ng', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
                             const SizedBox(height: 6),
                             Wrap(spacing: 6, runSpacing: 4, children: [
                               StatusChip(statusText(s), statusColor(s)),
@@ -87,7 +90,7 @@ class SchoolDetailScreen extends ConsumerWidget {
                       child: SizedBox(
                         height: 54,
                         child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 54), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 54), foregroundColor: kSaPurple, side: const BorderSide(color: kSaPurple, width: 1.2), padding: const EdgeInsets.symmetric(horizontal: 8), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
                           onPressed: () => loginAsAdmin(context, ref, s),
                           icon: const Icon(Icons.person_outline, size: 20),
                           label: const Text('Login as Admin'),
@@ -96,11 +99,11 @@ class SchoolDetailScreen extends ConsumerWidget {
                     ),
                   ]),
                   const SizedBox(height: 16),
-                  menu(Icons.description_outlined, 'School Information', 'Profile, logo and contact details', () => go(SchoolInfoScreen(school: s))),
-                  menu(Icons.mail_outline, 'Subscription & Payment', 'Plan, status and payment history',
+                  menu(Icons.description_rounded, kSaPurple, 'School Information', 'Profile, logo and contact details', () => go(SchoolInfoScreen(school: s))),
+                  menu(Icons.layers_rounded, const Color(0xFF7B52EE), 'Subscription & Payment', 'Plan, status and payment history',
                       () => go(SubscriptionScreen(school: s, plans: (d['plans'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(), history: (d['history'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()))),
-                  menu(Icons.support_agent_outlined, 'Support & Access', 'Login link, school address and welcome message', () => go(SupportScreen(school: s))),
-                  menu(Icons.settings_outlined, 'School Settings', 'Menu, features and configurations', () => go(const MenuEditorScreen())),
+                  menu(Icons.vpn_key_rounded, const Color(0xFF2F6FDB), 'Support & Access', 'Login link, school address and welcome message', () => go(SupportScreen(school: s))),
+                  menu(Icons.settings_rounded, const Color(0xFF8A5CF6), 'School Settings', 'Menu, features and configurations', () => go(const MenuEditorScreen())),
                   const SizedBox(height: 6),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(

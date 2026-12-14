@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'widgets.dart';
 
 Future<void> showMessage(BuildContext context, String title, String text) {
@@ -54,11 +55,43 @@ Future<void> toggleSchoolStatus(BuildContext context, WidgetRef ref, Map<String,
   }
 }
 
+Widget _dialogIcon(IconData icon, {Color? a, Color? b}) => Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a ?? const Color(0xFF8A5CF6), b ?? const Color(0xFF4A25B8)]),
+        boxShadow: [BoxShadow(color: (b ?? kSaPurple).withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 6))],
+      ),
+      child: Icon(icon, color: Colors.white, size: 30),
+    );
+
 /// One-time sign-in link into the school's admin account.
 Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynamic> school) async {
   final name = school['name'].toString();
-  final ok = await confirm(context, 'Generate Support Login Link', 'Generate a one-time login link for $name. The link works once and must be opened within 10 minutes. Your name is recorded in the access log.', 'Generate');
-  if (!ok || !context.mounted) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => Dialog(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Align(alignment: Alignment.centerRight, child: InkWell(customBorder: const CircleBorder(), onTap: () => Navigator.pop(c, false), child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.close, size: 20)))),
+          Center(child: _dialogIcon(Icons.vpn_key_rounded)),
+          const SizedBox(height: 14),
+          const Text('Generate Support Login Link', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Text('Generate a one-time login link for $name. The link works once and must be opened within 10 minutes. Your name is recorded in the access log.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, height: 1.4, color: Theme.of(c).colorScheme.onSurfaceVariant)),
+          const SizedBox(height: 18),
+          Row(children: [
+            Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: kSaPurple, side: const BorderSide(color: kSaPurple), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), onPressed: () => Navigator.pop(c, false), child: const Text('Cancel'))),
+            const SizedBox(width: 10),
+            Expanded(child: FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(0, 46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), onPressed: () => Navigator.pop(c, true), child: const Text('Generate'))),
+          ]),
+        ]),
+      ),
+    ),
+  );
+  if (ok != true || !context.mounted) return;
   final nav = Navigator.of(context, rootNavigator: true);
   // a short "working" animation while the link is made (never shorter than about a second, so it can be seen)
   showDialog<void>(
@@ -68,13 +101,20 @@ Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynam
       canPop: false,
       child: Dialog(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 22, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 26, 24, 26),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            PulseIcon(icon: Icons.vpn_key_outlined, color: Theme.of(c).colorScheme.primary),
-            const SizedBox(height: 10),
-            const Text('Creating a secure link...', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 4),
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, color: Theme.of(c).colorScheme.onSurfaceVariant)),
+            SizedBox(
+              width: 72,
+              height: 72,
+              child: Stack(alignment: Alignment.center, children: [
+                const SizedBox(width: 72, height: 72, child: CircularProgressIndicator(strokeWidth: 5, color: kSaPurple2)),
+                Icon(Icons.vpn_key_rounded, color: Theme.of(c).colorScheme.primary, size: 28),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            const Text('Creating a secure link...', textAlign: TextAlign.center, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text(name, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12.5, color: Theme.of(c).colorScheme.onSurfaceVariant)),
           ]),
         ),
       ),
@@ -92,34 +132,49 @@ Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynam
     final minutes = int.tryParse('${d['minutes']}') ?? 10;
     await showDialog<void>(
       context: context,
-      builder: (c) => AlertDialog(
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: PopIn(child: AccentIcon(Icons.vpn_key, color: Theme.of(c).colorScheme.primary, size: 64))),
-          const SizedBox(height: 14),
-          const Center(child: Text('Support link ready', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500))),
-          const SizedBox(height: 6),
-          Text('Open it within $minutes minutes. It works once.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
-          const SizedBox(height: 12),
-          // the bar slowly empties as the link's time runs out
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 1, end: 0),
-            duration: Duration(minutes: minutes),
-            builder: (_, v, __) => ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: v, minHeight: 6)),
-          ),
-          const SizedBox(height: 12),
-          SelectableText(url, style: const TextStyle(fontSize: 12)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => copyText(c, url, 'Support link copied'), child: const Text('Copy')),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
-            onPressed: () {
-              Navigator.pop(c);
-              openLink(context, url);
-            },
-            child: const Text('Open'),
-          ),
-        ],
+      builder: (c) => Dialog(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Align(alignment: Alignment.centerRight, child: InkWell(customBorder: const CircleBorder(), onTap: () => Navigator.pop(c), child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.close, size: 20)))),
+            Center(child: PopIn(child: _dialogIcon(Icons.check_rounded, a: const Color(0xFF3DDC84), b: const Color(0xFF1E9E6A)))),
+            const SizedBox(height: 14),
+            const Text('Support Link Ready', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('Open it within $minutes minutes. It works once.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Theme.of(c).colorScheme.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            // the bar slowly empties as the link's time runs out
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 1, end: 0),
+              duration: Duration(minutes: minutes),
+              builder: (_, v, __) => ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: v, minHeight: 6)),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: Theme.of(c).colorScheme.outlineVariant)),
+              child: Row(children: [
+                Expanded(child: SelectableText(url, style: const TextStyle(fontSize: 11.5))),
+                InkWell(customBorder: const CircleBorder(), onTap: () => copyText(c, url, 'Support link copied'), child: const Padding(padding: EdgeInsets.all(6), child: Icon(Icons.copy_rounded, size: 18, color: kSaPurple))),
+              ]),
+            ),
+            const SizedBox(height: 16),
+            Row(children: [
+              Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46), foregroundColor: kSaPurple, side: const BorderSide(color: kSaPurple), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), onPressed: () => copyText(c, url, 'Support link copied'), child: const Text('Copy'))),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size(0, 46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  onPressed: () {
+                    Navigator.pop(c);
+                    openLink(context, url);
+                  },
+                  child: const Text('Open'),
+                ),
+              ),
+            ]),
+          ]),
+        ),
       ),
     );
   } on ApiException catch (e) {

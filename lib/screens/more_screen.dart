@@ -5,20 +5,31 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../core/theme_mode.dart';
 import 'catalog.dart';
+import 'page_hero.dart';
+import 'quick_actions.dart' show toolColor;
 import 'routes.dart';
 import 'widgets.dart';
 
 class MoreScreen extends ConsumerWidget {
   final void Function(SaItem) onOpen;
-  const MoreScreen({super.key, required this.onOpen});
+  final VoidCallback? onBell;
+  final bool alert;
+  const MoreScreen({super.key, required this.onOpen, this.onBell, this.alert = false});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
       children: [
-        const PageHeader(showTitle: false, title: 'More', subtitle: 'All platform tools and administrative functions'),
+        HeroHeader(
+          image: 'assets/images/hero_3d.png',
+          actions: [if (onBell != null) HeroRound(Icons.notifications_none_rounded, onTap: onBell!, dot: alert)],
+          text: const HeroTitle('More', 'All platform tools and administrative functions'),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (final g in saGroups.entries) ...[
           SectionTitle(g.key),
           for (final it in g.value)
@@ -29,9 +40,9 @@ class MoreScreen extends ConsumerWidget {
                 child: AppCard(
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-                    leading: AccentIcon(it.icon, color: accentAt(0), size: 42),
-                    title: Text(it.title, style: const TextStyle(fontWeight: FontWeight.w500)),
-                    subtitle: Text(it.sub, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    leading: AccentIcon(it.icon, color: toolColor(it.title), size: 40),
+                    title: Text(it.title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                    subtitle: Text(it.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12)),
                     trailing: builtTitles.contains(it.title) ? const Icon(Icons.chevron_right) : const StatusChip('Soon', Color(0xFFE8890C)),
                     onTap: () => onOpen(it),
                   ),
@@ -73,6 +84,8 @@ class MoreScreen extends ConsumerWidget {
             );
             if (ok == true) await ref.read(sessionProvider.notifier).logout();
           },
+        ),
+          ]),
         ),
       ],
     );

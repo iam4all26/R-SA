@@ -78,6 +78,7 @@ ThemeData buildTheme(Brightness brightness) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     ),
+    dialogTheme: DialogThemeData(backgroundColor: light ? Colors.white : scheme.surfaceContainerHigh, surfaceTintColor: Colors.transparent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24))),
     cardTheme: CardThemeData(
       elevation: 0,
       color: cardColor,

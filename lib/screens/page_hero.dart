@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'brand.dart';
 
 const Color kHeroGold = Color(0xFFF2B01E);
@@ -73,10 +74,10 @@ class HeroHeader extends StatelessWidget {
   final bool back;
   final List<Widget> actions;
   final Widget text;
-  final String image;
+  final String? image; // null: text only, no picture
   final double height;
   final double imageWidth; // the picture is drawn at [height] tall; its width follows its shape, and the title block stops before it
-  const HeroHeader({super.key, this.back = false, this.actions = const [], required this.text, required this.image, this.height = 108, this.imageWidth = 190});
+  const HeroHeader({super.key, this.back = false, this.actions = const [], required this.text, this.image, this.height = 108, this.imageWidth = 160});
 
   @override
   Widget build(BuildContext context) {
@@ -122,9 +123,9 @@ class HeroHeader extends StatelessWidget {
           SizedBox(
             height: height,
             child: Stack(children: [
-              Positioned(right: 0, top: 0, bottom: 0, width: imageWidth, child: Image.asset(image, fit: BoxFit.contain, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium)),
+              if (image != null) Positioned(right: 0, top: 0, bottom: 0, width: imageWidth, child: Image.asset(image!, fit: BoxFit.contain, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium)),
               Positioned.fill(
-                right: imageWidth + 4,
+                right: image == null ? 0 : imageWidth + 4,
                 child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                   Container(width: 4, height: height * 0.62, decoration: BoxDecoration(color: kHeroGold, borderRadius: BorderRadius.circular(4))),
                   const SizedBox(width: 10),
@@ -151,4 +152,26 @@ class HeroTitle extends StatelessWidget {
         const SizedBox(height: 3),
         Text(subtitle, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 11.5, height: 1.3)),
       ]);
+}
+
+/// A whole page under the purple header: back arrow, brand row, title block and a 3D picture, then [child] fills the rest.
+class HeroScaffold extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String? image;
+  final double imageWidth;
+  final List<Widget> actions;
+  final Widget child;
+  const HeroScaffold({super.key, required this.title, required this.subtitle, this.image, this.imageWidth = 125, this.actions = const [], required this.child});
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+        child: Scaffold(
+          body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            HeroHeader(back: true, actions: actions, image: image, imageWidth: imageWidth, text: HeroTitle(title, subtitle)),
+            Expanded(child: child),
+          ]),
+        ),
+      );
 }

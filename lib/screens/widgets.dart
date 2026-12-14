@@ -196,11 +196,34 @@ class PageHeader extends StatelessWidget {
 /// Top bar. Inside a page it is just a back arrow (the page title is already on the page).
 /// On the home tabs [showBrand] adds the logo and Super Admin pill; [bell] is the notifications button.
 AppBar brandBar(BuildContext context, {required bool back, Widget? bell, bool showBrand = false, String? title}) {
+  // Pages opened from a tab get the purple header: back arrow, then the page title (or the Recordly mark when there is no title).
+  if (back) {
+    return AppBar(
+      automaticallyImplyLeading: false,
+      leadingWidth: 52,
+      foregroundColor: Colors.white,
+      backgroundColor: const Color(0xFF3A1C9A),
+      systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      flexibleSpace: Container(
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A0E78), Color(0xFF4A25B8), Color(0xFF6A3FE0)])),
+      ),
+      leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.of(context).maybePop()),
+      titleSpacing: 0,
+      title: title == null
+          ? const Row(children: [
+              LogoMark(height: 24, ink: Colors.white, gap: Color(0xFF3A1C9A)),
+              SizedBox(width: 6),
+              Text('Recordly', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+            ])
+          : Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600)),
+      actions: [if (bell != null) bell, const SizedBox(width: 6)],
+    );
+  }
   return AppBar(
     automaticallyImplyLeading: false,
-    leadingWidth: back ? 52 : 0,
-    leading: back ? IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop()) : const SizedBox.shrink(),
-    titleSpacing: back ? 0 : 16,
+    leadingWidth: 0,
+    leading: const SizedBox.shrink(),
+    titleSpacing: 16,
     title: showBrand
         ? const Row(children: [
             LogoMark(height: 30),
