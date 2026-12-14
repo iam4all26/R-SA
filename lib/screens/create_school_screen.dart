@@ -322,6 +322,7 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
               const HeroHeader(
                 back: true,
                 image: 'assets/images/school_3d.png',
+                imageWidth: 150,
                 text: HeroTitle('Create School', 'Manually provision a new school on the platform'),
               ),
               Padding(

@@ -75,7 +75,8 @@ class HeroHeader extends StatelessWidget {
   final Widget text;
   final String image;
   final double height;
-  const HeroHeader({super.key, this.back = false, this.actions = const [], required this.text, required this.image, this.height = 108});
+  final double imageWidth; // the picture is drawn at [height] tall; its width follows its shape, and the title block stops before it
+  const HeroHeader({super.key, this.back = false, this.actions = const [], required this.text, required this.image, this.height = 108, this.imageWidth = 190});
 
   @override
   Widget build(BuildContext context) {
@@ -121,9 +122,9 @@ class HeroHeader extends StatelessWidget {
           SizedBox(
             height: height,
             child: Stack(children: [
-              Positioned(right: -8, top: 0, bottom: 0, child: Image.asset(image, fit: BoxFit.contain, filterQuality: FilterQuality.medium)),
+              Positioned(right: 0, top: 0, bottom: 0, width: imageWidth, child: Image.asset(image, fit: BoxFit.contain, alignment: Alignment.centerRight, filterQuality: FilterQuality.medium)),
               Positioned.fill(
-                right: 150,
+                right: imageWidth + 4,
                 child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                   Container(width: 4, height: height * 0.62, decoration: BoxDecoration(color: kHeroGold, borderRadius: BorderRadius.circular(4))),
                   const SizedBox(width: 10),
