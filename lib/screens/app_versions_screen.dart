@@ -52,16 +52,16 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
     var type = r?['type']?.toString() ?? 'optional';
     var store = r?['store']?.toString() ?? (platform == 'ios' ? 'app_store' : 'play_store');
     const hints = {'play_store': 'Package name, e.g. com.recordly.school (or the full Play Store link)', 'app_store': 'Numeric app ID (or the full App Store link)', 'custom': 'Full link starting with https://, e.g. a direct APK link'};
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (c) => StatefulBuilder(
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (c) => HeroScaffold(
+      title: r == null ? 'Publish Update' : 'Edit Release',
+      subtitle: r == null ? 'Create and publish a new app update' : 'Change this release',
+      image: 'assets/images/publish_3d.png',
+      imageWidth: 135,
+      child: StatefulBuilder(
         builder: (c, set) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
+          padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.of(c).viewInsets.bottom + 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(r == null ? 'Publish Update' : 'Edit Release', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 14),
             Row(children: [
               Expanded(child: PickField<String>(label: 'App', value: app, options: apps, onChanged: (v) => set(() => app = v))),
               const SizedBox(width: 10),
@@ -112,7 +112,8 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
           ]),
         ),
       ),
-    );
+      ),
+    ));
     for (final x in [version, build, value, title, message]) {
       x.dispose();
     }
@@ -156,6 +157,8 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
     return HeroScaffold(
       title: 'App Versions',
       subtitle: 'Control optional and forced app updates',
+      image: 'assets/images/appver_3d.png',
+      imageWidth: 110,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(releasesProvider);
@@ -191,7 +194,9 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(18)),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    child: Stack(children: [
+                     Positioned(right: -4, top: 0, bottom: 0, width: 92, child: Image.asset('assets/images/rocket_3d.png', fit: BoxFit.contain, alignment: Alignment.centerRight)),
+                     Padding(padding: const EdgeInsets.only(right: 80), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('${apps[_app]} - ${platforms[_platform]}', style: const TextStyle(color: Colors.white70, fontSize: 13)),
                       const SizedBox(height: 4),
                       Text(latest == 0 ? 'No release published' : 'Latest: ${rule['latest_version']} (build $latest)', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w500)),
@@ -204,6 +209,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                                 : 'Builds below $latest get an optional update prompt. No force rule is active.',
                         style: const TextStyle(color: Colors.white, fontSize: 13),
                       ),
+                    ])),
                     ]),
                   ),
                   const SizedBox(height: 12),

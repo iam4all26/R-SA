@@ -55,6 +55,9 @@ flutter:
     - assets/images/coins_3d.png
     - assets/images/sql_3d.png
     - assets/images/backup_3d.png
+    - assets/images/appver_3d.png
+    - assets/images/rocket_3d.png
+    - assets/images/publish_3d.png
   fonts:
     - family: Poppins
       fonts:
