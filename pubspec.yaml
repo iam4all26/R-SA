@@ -31,6 +31,7 @@ flutter:
     - assets/images/school_3d.png
     - assets/images/billing_3d.png
     - assets/images/access_3d.png
+    - assets/images/trial_3d.png
   fonts:
     - family: Poppins
       fonts:

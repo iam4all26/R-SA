@@ -6,6 +6,8 @@ import '../core/data.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import 'brand.dart';
+import 'page_hero.dart';
+import 'plan_picker.dart' show kCrown;
 import 'school_actions.dart';
 import 'widgets.dart';
 
@@ -29,9 +31,12 @@ class PlansScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(plansProvider);
     final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Subscription Plans'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Subscription Plans',
+      subtitle: 'Manage platform plans and pricing',
+      image: 'assets/images/billing_3d.png',
+      imageWidth: 115,
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(plansProvider);
           try {
@@ -40,19 +45,19 @@ class PlansScreen extends ConsumerWidget {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
-            PageHeader(showTitle: false, 
-              title: 'Subscription Plans',
-              subtitle: 'Manage platform plans and pricing',
-              trailing: FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500), backgroundColor: kSaPurple),
+            Row(children: [
+              Expanded(child: Text('Manage platform plans and pricing', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5))),
+              const SizedBox(width: 10),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 14), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600), backgroundColor: kSaPurple, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PlanFormScreen())),
                 icon: const Icon(Icons.add, size: 18),
                 label: const Text('New Plan'),
               ),
-            ),
-            const SizedBox(height: 14),
+            ]),
+            const SizedBox(height: 12),
             async.when(
               loading: () => const Padding(padding: EdgeInsets.only(top: 80), child: Center(child: CircularProgressIndicator())),
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load plans.', onRetry: () => ref.invalidate(plansProvider)),
@@ -71,7 +76,9 @@ class PlansScreen extends ConsumerWidget {
                             padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Row(children: [
-                                Expanded(child: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 17))),
+                                const Icon(Icons.workspace_premium_rounded, color: kCrown, size: 24),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(p['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
                                 PopupMenuButton<String>(
                                   onSelected: (v) async {
                                     if (v == 'edit') {
@@ -85,25 +92,25 @@ class PlansScreen extends ConsumerWidget {
                                     }
                                   },
                                   itemBuilder: (_) => [
-                                    const PopupMenuItem(value: 'edit', child: Text('Edit plan')),
-                                    PopupMenuItem(value: 'toggle', child: Text(p['active'] == true ? 'Hide plan' : 'Show plan')),
-                                    const PopupMenuItem(value: 'delete', child: Text('Delete plan')),
+                                    const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 10), Text('Edit plan')])),
+                                    PopupMenuItem(value: 'toggle', child: Row(children: [Icon(p['active'] == true ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18), const SizedBox(width: 10), Text(p['active'] == true ? 'Hide plan' : 'Show plan')])),
+                                    const PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline, size: 18, color: Color(0xFFE5484D)), SizedBox(width: 10), Text('Delete plan', style: TextStyle(color: Color(0xFFE5484D)))])),
                                   ],
                                 ),
                               ]),
                               Text.rich(TextSpan(children: [
-                                TextSpan(text: naira(_d(p['price'])), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500, color: cs.primary)),
+                                TextSpan(text: naira(_d(p['price'])), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: kSaPurple)),
                                 TextSpan(text: p['duration'] == 'sessional' ? ' / Year' : ' / Term', style: TextStyle(color: cs.onSurfaceVariant)),
                               ])),
-                              if (p['description'].toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p['description'].toString(), style: TextStyle(color: cs.onSurfaceVariant))),
+                              if (p['description'].toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(p['description'].toString(), style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5))),
                               const SizedBox(height: 8),
                               for (final f in p['features'].toString().split('\n').where((x) => x.trim().isNotEmpty).take(5))
                                 Padding(
                                   padding: const EdgeInsets.only(bottom: 3),
                                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    const Icon(Icons.check_circle, size: 16, color: Color(0xFF1E9E6A)),
+                                    const Icon(Icons.check_circle, size: 15, color: Color(0xFF1E9E6A)),
                                     const SizedBox(width: 8),
-                                    Expanded(child: Text(f.trim(), style: const TextStyle(fontSize: 13))),
+                                    Expanded(child: Text(f.trim(), style: const TextStyle(fontSize: 12.5))),
                                   ]),
                                 ),
                               const SizedBox(height: 8),
@@ -191,13 +198,15 @@ class _PlanFormScreenState extends ConsumerState<PlanFormScreen> {
         if (didPop) return;
         if (await confirm(context, 'Discard changes?', 'You have changes that are not saved.', 'Discard') && context.mounted) Navigator.of(context).pop();
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: _editing ? 'Edit Plan' : 'Create Plan'),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: HeroScaffold(
+        title: _editing ? 'Edit Plan' : 'Create Plan',
+        subtitle: 'Name, price and what the plan includes',
+        image: 'assets/images/billing_3d.png',
+        imageWidth: 115,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
-            PageHeader(showTitle: false, title: _editing ? 'Edit Plan' : 'Create Plan', subtitle: 'Name, price and what the plan includes'),
-            const SizedBox(height: 16),
+            const SizedBox(height: 4),
             TextField(controller: _name, onChanged: (_) => _d0(), textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Plan name', hintText: 'e.g. Standard Termly')),
             const SizedBox(height: 12),
             TextField(

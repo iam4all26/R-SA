@@ -12,6 +12,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import 'brand.dart';
 import 'page_hero.dart';
+import 'plan_picker.dart';
 import 'school_actions.dart';
 import 'school_detail_screen.dart';
 import 'school_forms.dart';
@@ -247,34 +248,6 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
           prefixIcon: Icon(icon, size: 19, color: cs.primary),
         );
 
-    Widget planCard(Map<String, dynamic> p) {
-      final on = _plan == p['slug'];
-      return InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => _setPlan(p['slug'].toString(), _d(p['price'])),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.fromLTRB(10, 10, 8, 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            color: on ? kSaPurple.withValues(alpha: dark ? 0.25 : 0.07) : (dark ? cs.surfaceContainerHighest.withValues(alpha: 0.3) : Colors.white),
-            border: Border.all(color: on ? kSaPurple : (dark ? cs.outlineVariant : const Color(0xFFE2DCF7)), width: on ? 1.8 : 1),
-          ),
-          child: Row(children: [
-            Icon(on ? Icons.radio_button_checked : Icons.radio_button_off, color: on ? kSaPurple : cs.onSurfaceVariant, size: 20),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(p['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
-                Text(p['duration'] == 'sessional' ? '(Yearly)' : '(Termly)', style: TextStyle(fontSize: 10, color: cs.onSurfaceVariant)),
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(naira(_d(p['price'])), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: kSaPurple))),
-              ]),
-            ),
-          ]),
-        ),
-      );
-    }
-
     Widget typeSeg(String label, IconData icon, bool value) {
       final on = _trial == value;
       return Expanded(
@@ -410,12 +383,8 @@ class _CreateSchoolScreenState extends ConsumerState<CreateSchoolScreen> {
                       ErrorBox('Could not load plans.', onRetry: () => ref.invalidate(plansProvider))
                     else if (plansAsync.isLoading)
                       const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
-                    else if (plans.length <= 3)
-                      Row(children: [
-                        for (var i = 0; i < plans.length; i++) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: planCard(plans[i]))],
-                      ])
                     else
-                      Wrap(spacing: 8, runSpacing: 8, children: [for (final p in plans) SizedBox(width: (MediaQuery.of(context).size.width - 28 - 28 - 8) / 2, child: planCard(p))]),
+                      PlanPickField(plans: plans, value: _plan, onChanged: (v) => _setPlan(v, _d(plans.firstWhere((x) => x['slug'] == v)['price']))),
                     const SizedBox(height: 14),
                     Container(
                       padding: const EdgeInsets.all(4),

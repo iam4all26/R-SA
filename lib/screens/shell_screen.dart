@@ -158,57 +158,47 @@ class _NavBar extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final bottom = MediaQuery.of(context).padding.bottom;
     const barH = 62.0;
-    const btn = 54.0;
-    return SizedBox(
-      height: barH + 34 + bottom,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Positioned(
-          left: 14,
-          right: 14,
-          bottom: 10 + bottom,
-          height: barH,
-          child: Container(
-            decoration: BoxDecoration(
-              color: dark ? cs.surfaceContainerHigh : Colors.white,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
-              boxShadow: [BoxShadow(color: (dark ? Colors.black : kSaPurple).withValues(alpha: dark ? 0.4 : 0.14), blurRadius: 22, offset: const Offset(0, 9))],
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Row(children: [
-              _item(context, 0, Icons.home_outlined, Icons.home_rounded, 'Overview'),
-              _item(context, 1, Icons.apartment_outlined, Icons.apartment_rounded, 'Schools'),
-              const SizedBox(width: 66),
-              _item(context, 2, Icons.bar_chart_outlined, Icons.bar_chart_rounded, 'Revenue'),
-              _item(context, 3, Icons.grid_view_outlined, Icons.grid_view_rounded, 'More'),
-            ]),
-          ),
+    const btn = 46.0;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(14, 0, 14, 10 + bottom),
+      child: Container(
+        height: barH,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          color: dark ? cs.surfaceContainerHigh : Colors.white,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: dark ? cs.outlineVariant.withValues(alpha: 0.4) : const Color(0xFFE9E5FA)),
+          boxShadow: [BoxShadow(color: (dark ? Colors.black : kSaPurple).withValues(alpha: dark ? 0.4 : 0.14), blurRadius: 22, offset: const Offset(0, 9))],
         ),
-        Positioned(
-          bottom: 10 + bottom + barH - btn * 0.55,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: GestureDetector(
-              onTap: onCenter,
-              child: Container(
-                width: btn,
-                height: btn,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD25E), Color(0xFFE79A0B)]),
-                  boxShadow: [BoxShadow(color: const Color(0xFFF2A100).withValues(alpha: 0.4), blurRadius: 14, offset: const Offset(0, 5)), BoxShadow(color: kSaPurple.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 8))],
-                ),
+        child: Row(children: [
+          _item(context, 0, Icons.home_outlined, Icons.home_rounded, 'Overview'),
+          _item(context, 1, Icons.apartment_outlined, Icons.apartment_rounded, 'Schools'),
+          // the Quick Actions button sits inside the bar, in the middle slot
+          Expanded(
+            child: Center(
+              child: GestureDetector(
+                onTap: onCenter,
                 child: Container(
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A5CF6), Color(0xFF4A25B8)])),
-                  child: const Icon(Icons.add_rounded, color: Colors.white, size: 30),
+                  width: btn,
+                  height: btn,
+                  padding: const EdgeInsets.all(2.5),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD25E), Color(0xFFE79A0B)]),
+                    boxShadow: [BoxShadow(color: kSaPurple.withValues(alpha: 0.28), blurRadius: 10, offset: const Offset(0, 4))],
+                  ),
+                  child: Container(
+                    decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF8A5CF6), Color(0xFF4A25B8)])),
+                    child: const Icon(Icons.add_rounded, color: Colors.white, size: 26),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ]),
+          _item(context, 2, Icons.bar_chart_outlined, Icons.bar_chart_rounded, 'Revenue'),
+          _item(context, 3, Icons.grid_view_outlined, Icons.grid_view_rounded, 'More'),
+        ]),
+      ),
     );
   }
 }
