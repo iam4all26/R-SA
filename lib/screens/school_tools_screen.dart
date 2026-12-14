@@ -69,6 +69,8 @@ class _SchoolToolsScreenState extends ConsumerState<SchoolToolsScreen> {
     return HeroScaffold(
       title: 'School Tools',
       subtitle: 'Repair tools for one school at a time',
+      image: 'assets/images/tools_3d.png',
+      imageWidth: 125,
       child: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
@@ -83,13 +85,24 @@ class _SchoolToolsScreenState extends ConsumerState<SchoolToolsScreen> {
                 onChanged: (v) => setState(() => _school = v),
               ),
               const SizedBox(height: 14),
+              if (_school == null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: Column(children: [
+                    Image.asset('assets/images/selectschool_3d.png', height: 150, fit: BoxFit.contain),
+                    const SizedBox(height: 14),
+                    const Text('Select a School', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 6),
+                    Text('Choose a school from the dropdown above to see available repair tools.', textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
+                  ]),
+                ),
               if (_school != null)
                 for (final t in _tools)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: Card(
                       child: ListTile(
-                        leading: AccentIcon(t.icon, color: kSaPurple, size: 40),
+                        leading: Tile3D(t.icon, color: kSaPurple, size: 42),
                         title: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                         subtitle: Text(t.sub),
                         trailing: const Icon(Icons.chevron_right),
@@ -589,12 +602,14 @@ class _ToolScreenState extends ConsumerState<_ToolScreen> {
       }
     }
     final school = d == null ? null : Map<String, dynamic>.from(d['school'] as Map);
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: widget.tool.title),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: widget.tool.title,
+      subtitle: school == null ? widget.tool.sub : '${school['name']}',
+      image: 'assets/images/tools_3d.png',
+      imageWidth: 100,
+      child: RefreshIndicator(
         onRefresh: () => _load(),
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          PageHeader(showTitle: false, title: widget.tool.title, subtitle: school == null ? widget.tool.sub : '${school['name']}', icon: widget.tool.icon),
           const SizedBox(height: 10),
           if (_error != null) ErrorBox(_error!, onRetry: _load),
           if (_loading && d == null) const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator())),

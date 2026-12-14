@@ -63,6 +63,9 @@ flutter:
     - assets/images/folder_3d.png
     - assets/images/pending_3d.png
     - assets/images/playstore_3d.png
+    - assets/images/tools_3d.png
+    - assets/images/sync_3d.png
+    - assets/images/selectschool_3d.png
   fonts:
     - family: Poppins
       fonts:

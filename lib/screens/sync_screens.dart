@@ -126,6 +126,8 @@ class _SchemaSyncScreenState extends ConsumerState<SchemaSyncScreen> {
     return HeroScaffold(
       title: 'Smart Schema Sync',
       subtitle: 'Bring every school database up to the master structure',
+      image: 'assets/images/sync_3d.png',
+      imageWidth: 125,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
         _note(context, 'Scan checks every school (any status) for missing tables and for the columns added in recent updates. It only reads. Apply then creates the missing tables and adds the missing columns, school by school.'),
