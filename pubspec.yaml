@@ -48,6 +48,8 @@ flutter:
     - assets/images/menu_3d.png
     - assets/images/pricing_3d.png
     - assets/images/identity_3d.png
+    - assets/images/plans_3d.png
+    - assets/images/bundle_3d.png
   fonts:
     - family: Poppins
       fonts:
