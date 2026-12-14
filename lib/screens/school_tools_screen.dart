@@ -5,6 +5,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 const _red = Color(0xFFD33F3F);
@@ -65,12 +66,12 @@ class _SchoolToolsScreenState extends ConsumerState<SchoolToolsScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'School Tools'),
-      body: _loading
+    return HeroScaffold(
+      title: 'School Tools',
+      subtitle: 'Repair tools for one school at a time',
+      child: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-              const PageHeader(showTitle: false, title: 'School Tools', subtitle: 'Repair tools for one school at a time', icon: Icons.build_outlined),
               const SizedBox(height: 8),
               Text('Each tool shows a preview first. Take a backup of the school before you apply anything.', style: TextStyle(color: cs.outline, fontSize: 13)),
               const SizedBox(height: 14),

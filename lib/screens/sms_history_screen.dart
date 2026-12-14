@@ -3,6 +3,7 @@ import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -89,15 +90,17 @@ class _SmsHistoryScreenState extends ConsumerState<SmsHistoryScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final list = _shown;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'SMS History'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'SMS History',
+      subtitle: 'Platform SMS sending logs and records',
+      image: 'assets/images/sms_3d.png',
+      imageWidth: 130,
+      child: RefreshIndicator(
         onRefresh: () => _load(reset: true),
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'SMS History', subtitle: 'Platform SMS sending logs and records', icon: Icons.send_outlined),
             const SizedBox(height: 14),
             TextField(controller: _search, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search message, sender or date...')),
             const SizedBox(height: 10),

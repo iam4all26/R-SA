@@ -5,6 +5,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -136,12 +137,12 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
     final totals = sum == null ? <String, dynamic>{} : Map<String, dynamic>.from(sum['totals'] as Map);
     final schools = sum == null ? <Map<String, dynamic>>[] : _maps(sum['schools']);
     final groups = sum == null ? <Map<String, dynamic>>[] : _maps(sum['groups']);
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Error Log'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Error Log',
+      subtitle: 'Errors from every school, grouped and cleaned',
+      child: RefreshIndicator(
         onRefresh: _load,
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          const PageHeader(showTitle: false, title: 'Error Log', subtitle: 'Errors from every school, grouped and cleaned', icon: Icons.bug_report_outlined),
           const SizedBox(height: 8),
           if (_loading && sum == null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),
           if (_error != null) ErrorBox(_error!, onRetry: _load),

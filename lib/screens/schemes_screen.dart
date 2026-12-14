@@ -6,6 +6,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -90,9 +91,10 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(schemesProvider);
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Global Scheme Library'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Global Scheme Library',
+      subtitle: 'Manage scheme packs and topics',
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schemesProvider);
           try {
@@ -103,7 +105,6 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'Global Scheme Library', subtitle: 'Manage scheme packs and topics', icon: Icons.layers_outlined),
             const SizedBox(height: 14),
             TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search scheme pack...')),
             const SizedBox(height: 10),

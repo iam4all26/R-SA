@@ -6,6 +6,7 @@ import '../core/api.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 List<Map<String, dynamic>> _maps(dynamic l) => ((l as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -122,10 +123,10 @@ class _SchemaSyncScreenState extends ConsumerState<SchemaSyncScreen> {
   @override
   Widget build(BuildContext context) {
     final need = _scan.where(_needs).toList();
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Smart Schema Sync'),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const PageHeader(showTitle: false, title: 'Smart Schema Sync', subtitle: 'Bring every school database up to the master structure', icon: Icons.sync_alt),
+    return HeroScaffold(
+      title: 'Smart Schema Sync',
+      subtitle: 'Bring every school database up to the master structure',
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
         _note(context, 'Scan checks every school (any status) for missing tables and for the columns added in recent updates. It only reads. Apply then creates the missing tables and adds the missing columns, school by school.'),
         const SizedBox(height: 14),
@@ -220,10 +221,10 @@ class _RegistryBackfillScreenState extends ConsumerState<RegistryBackfillScreen>
   @override
   Widget build(BuildContext context) {
     final failed = _results.where((r) => r['error'] == true).length;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Global Registry Backfill'),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const PageHeader(showTitle: false, title: 'Global Registry Backfill', subtitle: 'Refresh the global school list from each school', icon: Icons.account_tree_outlined),
+    return HeroScaffold(
+      title: 'Global Registry Backfill',
+      subtitle: 'Refresh the global school list from each school',
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
         _note(context, 'Use this after Smart Schema Sync so older schools show their type, current session and admin username in the global list.'),
         const SizedBox(height: 14),
@@ -289,13 +290,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
     );
   }
 
-  Future<Uint8List?> _folderPic(String prefixed, String plain) async {
-    final v = await _pic(prefixed, 'folder', 700);
-    return v ?? await _pic(plain, 'folder', 700);
-  }
-
   void _enlarge(Map<String, dynamic> f) {
-    final prefixed = '${_meta?['folder']}_${f['filename']}';
     final exists = f['dest_exists'] == true;
     showDialog<void>(
       context: context,
@@ -311,7 +306,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
               const Text('Already in the school folder', style: TextStyle(fontSize: 12)),
               const SizedBox(height: 6),
               FutureBuilder<Uint8List?>(
-                future: _folderPic(prefixed, f['filename'].toString()),
+                future: _pic(f['filename'].toString(), 'folder', 700),
                 builder: (c, snap) => snap.connectionState != ConnectionState.done
                     ? const SizedBox(width: 260, height: 40, child: Center(child: CircularProgressIndicator(strokeWidth: 2)))
                     : snap.data == null
@@ -365,7 +360,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
 
   Future<void> _migrate() async {
     if (_sel.isEmpty) return;
-    final ok = await confirm(context, 'Move ${_sel.length} passport(s)?', 'They are moved into the folder "${_meta?['folder']}" and renamed with the school prefix (${_meta?['folder']}_ID.jpg). A file that already exists there is not touched. You can undo this from here afterwards.', 'Move');
+    final ok = await confirm(context, 'Move ${_sel.length} passport(s)?', 'They are moved into the folder "${_meta?['folder']}" keeping its name (ID.jpg), the same as the website upload. A file that already exists there is not touched. You can undo this from here afterwards.', 'Move');
     if (!ok) return;
     setState(() => _busy = true);
     try {
@@ -399,12 +394,12 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Passport Migration'),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const PageHeader(showTitle: false, title: 'Passport Migration', subtitle: 'Move loose passports into each school folder', icon: Icons.photo_library_outlined),
+    return HeroScaffold(
+      title: 'Passport Migration',
+      subtitle: 'Move loose passports into each school folder',
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
-        _note(context, 'Pick a school and scan. Passports are matched to the school by student id. Tap a picture to enlarge it. Selected files are moved into that school\'s own folder with the school prefix added to the name. A file that already exists there is shown for preview only.'),
+        _note(context, 'Pick a school and scan. Passports are matched to the school by student id. Tap a picture to enlarge it. Selected files are moved into that school\'s own folder keeping the file name. A file that already exists there is shown for preview only.'),
         const SizedBox(height: 14),
         if (_loading) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
         if (!_loading) ...[
@@ -460,8 +455,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
                           Text('Already in the school folder. Preview only.', style: TextStyle(color: Colors.blue.shade400, fontSize: 12, fontWeight: FontWeight.w600))
                         else if (_i(f['shared_with']) > 0)
                           Text('Also in ${f['shared_with']} other school(s)', style: TextStyle(color: Colors.orange.shade700, fontSize: 12)),
-                        if (f['dest_exists'] != true) Text('Will be saved as ${_meta?['folder']}_${f['filename']}', style: TextStyle(color: cs.outline, fontSize: 11)),
-                      ]),
+                                      ]),
                     ),
                     if (f['dest_exists'] != true)
                       Checkbox(value: _sel.contains(f['filename']), onChanged: _busy ? null : (v) => setState(() => v == true ? _sel.add(f['filename'].toString()) : _sel.remove(f['filename'])))

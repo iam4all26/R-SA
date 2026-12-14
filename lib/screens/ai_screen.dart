@@ -5,6 +5,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 class AiScreen extends ConsumerWidget {
@@ -13,9 +14,10 @@ class AiScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(aiProvider);
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'AI Configuration'),
-      body: data.when(
+    return HeroScaffold(
+      title: 'AI Configuration',
+      subtitle: 'Configure the AI service for lesson generation',
+      child: data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: ErrorBox(e is ApiException ? e.message : 'Could not load the AI settings.', onRetry: () => ref.invalidate(aiProvider))),
         data: (d) => _AiForm(data: d),
@@ -94,7 +96,6 @@ class _AiFormState extends ConsumerState<_AiForm> {
         if (await confirm(context, 'Discard changes?', 'Your changes have not been saved.', 'Discard') && context.mounted) Navigator.pop(context);
       },
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const PageHeader(showTitle: false, title: 'AI Configuration', subtitle: 'Configure the AI service for lesson generation', icon: Icons.auto_awesome_outlined),
         const SizedBox(height: 14),
         PickField<String>(label: 'AI Provider / Service', value: _provider, options: {for (final e in _presets.entries) e.key: '${(e.value as Map)['label']}${(_saved[e.key] != null && (_saved[e.key] as Map)['active'] == true) ? '  (active)' : ''}'}, onChanged: (v) => setState(() {
               _provider = v;

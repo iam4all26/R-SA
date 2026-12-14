@@ -5,6 +5,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 class BroadcastScreen extends ConsumerStatefulWidget {
@@ -131,12 +132,14 @@ class _BroadcastScreenState extends ConsumerState<BroadcastScreen> {
         final leave = await confirm(context, 'Discard message?', 'Your message has not been sent.', 'Discard');
         if (leave && context.mounted) Navigator.pop(context);
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'Broadcast System'),
-        body: ListView(
+      child: HeroScaffold(
+        title: 'Broadcast System',
+        subtitle: 'Send SMS to multiple schools',
+        image: 'assets/images/broadcast_3d.png',
+        imageWidth: 130,
+        child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'Broadcast System', subtitle: 'Send SMS to multiple schools', icon: Icons.send_outlined),
             const SizedBox(height: 14),
             if (_loading)
               const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))

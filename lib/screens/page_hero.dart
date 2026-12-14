@@ -170,7 +170,8 @@ class HeroScaffold extends StatelessWidget {
         child: Scaffold(
           body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             HeroHeader(back: true, actions: actions, image: image, imageWidth: imageWidth, text: HeroTitle(title, subtitle)),
-            Expanded(child: child),
+            // the header already clears the status bar, so a scrolling child must not add that gap again
+            Expanded(child: MediaQuery.removePadding(context: context, removeTop: true, child: child)),
           ]),
         ),
       );

@@ -6,6 +6,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -86,9 +87,10 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(backupsProvider);
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'System Backups'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'System Backups',
+      subtitle: 'Create and manage platform backups',
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(backupsProvider);
           try {
@@ -99,7 +101,6 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'System Backups', subtitle: 'Create and manage platform backups', icon: Icons.list_alt_outlined),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),

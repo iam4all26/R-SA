@@ -5,6 +5,7 @@ import '../core/api.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -126,15 +127,15 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
         if (didPop) return;
         if (await confirm(context, 'Discard entry?', 'What you typed has not been added.', 'Discard') && context.mounted) Navigator.pop(context);
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'Gender Dictionary'),
-        body: RefreshIndicator(
+      child: HeroScaffold(
+        title: 'Gender Dictionary',
+        subtitle: 'Manage name to gender mapping',
+        child: RefreshIndicator(
           onRefresh: () => _load(reset: true),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             children: [
-              const PageHeader(showTitle: false, title: 'Gender Dictionary', subtitle: 'Manage name to gender mapping', icon: Icons.groups_outlined),
               const SizedBox(height: 14),
               Row(children: [
                 Expanded(child: _Stat('Total', _n(_total), cs.primary)),

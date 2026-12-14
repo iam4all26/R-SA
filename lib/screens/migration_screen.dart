@@ -5,6 +5,7 @@ import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 const _red = Color(0xFFD33F3F);
@@ -60,10 +61,10 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
         if (didPop) return;
         if (await confirm(context, 'Discard SQL?', 'The SQL you typed has not been run.', 'Discard') && context.mounted) Navigator.pop(context);
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'SQL Migration'),
-        body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          const PageHeader(showTitle: false, title: 'SQL Migration', subtitle: 'Run database migration across all schools', icon: Icons.storage_outlined),
+      child: HeroScaffold(
+        title: 'SQL Migration',
+        subtitle: 'Run database migration across all schools',
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),

@@ -7,6 +7,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -152,9 +153,10 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(releasesProvider);
     final meta = data.valueOrNull;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'App Versions'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'App Versions',
+      subtitle: 'Control optional and forced app updates',
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(releasesProvider);
           try {
@@ -165,7 +167,6 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'App Versions', subtitle: 'Control optional and forced app updates', icon: Icons.system_update_alt),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),

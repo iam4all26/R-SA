@@ -12,6 +12,7 @@ import 'referrals_screen.dart';
 import 'school_actions.dart';
 import 'smtp_screen.dart';
 import 'sms_gateway_screen.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 /// Saves a settings form. Returns true when saved.
@@ -47,9 +48,10 @@ class GlobalSettingsScreen extends ConsumerWidget {
           ),
         );
     void go(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w)).then((_) => ref.invalidate(settingsProvider));
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Global Settings'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Global Settings',
+      subtitle: 'Platform configuration and integrations',
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(settingsProvider);
           try {
@@ -60,7 +62,6 @@ class GlobalSettingsScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'Global Settings', subtitle: 'Platform configuration and integrations', icon: Icons.settings_outlined),
             const SizedBox(height: 14),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
@@ -240,10 +241,10 @@ class _OtherSettingsScreen extends StatelessWidget {
           padding: EdgeInsets.zero,
           child: AppCard(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: AccentIcon(i, color: cs.primary), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w500)), subtitle: Text(sub), trailing: const Icon(Icons.chevron_right))),
         );
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Other Settings'),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        const PageHeader(showTitle: false, title: 'Other Settings', subtitle: 'General platform configurations', icon: Icons.tune),
+    return HeroScaffold(
+      title: 'Other Settings',
+      subtitle: 'General platform configurations',
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
         const SizedBox(height: 14),
         row(Icons.auto_awesome_outlined, 'AI Configuration', 'Provider, model and prompt', const AiScreen()),
         row(Icons.mail_outline, 'SMTP Configuration', 'Email server for notifications', const SmtpScreen()),

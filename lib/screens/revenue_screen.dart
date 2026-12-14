@@ -281,12 +281,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Transactions'),
-      body: ListView(
+    return HeroScaffold(
+      title: 'Transactions',
+      subtitle: 'Completed payments',
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
-          const PageHeader(showTitle: false, title: 'Transactions', subtitle: 'Completed payments', icon: Icons.receipt_long_outlined),
           const SizedBox(height: 14),
           PeriodChips(value: _period, onChanged: (v) {
             _period = v;

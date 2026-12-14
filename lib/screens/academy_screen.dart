@@ -10,6 +10,7 @@ import '../core/session.dart';
 import 'bi_icons.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -101,9 +102,10 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(academyCategoriesProvider);
     final meta = data.valueOrNull;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Recordly Academy'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Recordly Academy',
+      subtitle: 'Manage training categories and videos',
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(academyCategoriesProvider);
           try {
@@ -114,7 +116,6 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'Recordly Academy', subtitle: 'Manage training categories and videos', icon: Icons.school_outlined),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(child: TextField(controller: _q, onChanged: (_) => setState(() {}), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search category...'))),

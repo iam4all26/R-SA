@@ -6,6 +6,7 @@ import '../core/data.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 class SmsGatewayScreen extends ConsumerStatefulWidget {
@@ -132,12 +133,14 @@ class _SmsGatewayScreenState extends ConsumerState<SmsGatewayScreen> {
         final leave = await confirm(context, 'Discard changes?', 'Your gateway changes have not been saved.', 'Discard');
         if (leave && context.mounted) Navigator.pop(context);
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: 'SMS Gateway'),
-        body: ListView(
+      child: HeroScaffold(
+        title: 'SMS Gateway',
+        subtitle: 'Configure SMS API for sending messages',
+        image: 'assets/images/sms_3d.png',
+        imageWidth: 130,
+        child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'SMS Gateway', subtitle: 'Configure SMS API for sending messages', icon: Icons.chat_bubble_outline),
             const SizedBox(height: 14),
             if (_loading)
               const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))

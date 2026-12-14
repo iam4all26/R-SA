@@ -7,6 +7,7 @@ import '../core/session.dart';
 import 'bi_icons.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
@@ -163,9 +164,10 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(menuProvider(_role));
     final menu = data.valueOrNull;
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Global Menu Editor'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Global Menu Editor',
+      subtitle: 'Manage platform menu for all schools',
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(menuProvider(_role));
           try {
@@ -176,7 +178,6 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            const PageHeader(showTitle: false, title: 'Global Menu Editor', subtitle: 'Manage platform menu for all schools', icon: Icons.format_list_bulleted),
             const SizedBox(height: 14),
             SegmentedButton<bool>(
               showSelectedIcon: false,

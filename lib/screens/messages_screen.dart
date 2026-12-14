@@ -4,6 +4,7 @@ import '../core/api.dart';
 import '../core/session.dart';
 import 'brand.dart';
 import 'school_actions.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 List<Map<String, dynamic>> _maps(dynamic l) => ((l as List?) ?? const []).map((e) => Map<String, dynamic>.from(e as Map)).toList();
@@ -216,12 +217,14 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final screenOpts = {for (final s in _screens) s['key'].toString(): s['label'].toString()};
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'Message Schools'),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: 'Message Schools',
+      subtitle: 'Send a notice to school admins',
+      image: 'assets/images/notice_3d.png',
+      imageWidth: 130,
+      child: RefreshIndicator(
         onRefresh: _load,
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          const PageHeader(showTitle: false, title: 'Message Schools', subtitle: 'Send a notice to school admins', icon: Icons.campaign_outlined),
           const SizedBox(height: 10),
           if (_error != null) ErrorBox(_error!, onRetry: _load),
           if (_loading && _messages.isEmpty && _error == null) const Padding(padding: EdgeInsets.all(30), child: Center(child: CircularProgressIndicator())),

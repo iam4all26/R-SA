@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
 import 'brand.dart';
+import 'page_hero.dart';
 import 'widgets.dart';
 
 /// Read-only scan of every school (website: School tools > Health scan). Nothing is changed in any school.
@@ -68,10 +69,10 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
         final c = b.length.compareTo(a.length);
         return c != 0 ? c : a.first['school'].toString().compareTo(b.first['school'].toString());
       });
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: 'School Health Scan'),
-      body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-        const PageHeader(showTitle: false, title: 'School Health Scan', subtitle: 'Check every school for structure problems', icon: Icons.health_and_safety_outlined),
+    return HeroScaffold(
+      title: 'School Health Scan',
+      subtitle: 'Check every school for structure problems',
+      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
         Text(
           'Looks for terms outside their session, terms with no dates, duplicate class names, duplicate subjects, no or several current sessions, a current session with no class lists, and scores that belong to no session. It only reads. Nothing is changed.',
