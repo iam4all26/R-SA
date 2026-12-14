@@ -12,6 +12,7 @@ import 'referrals_screen.dart';
 import 'school_actions.dart';
 import 'smtp_screen.dart';
 import 'sms_gateway_screen.dart';
+import '../core/theme.dart';
 import 'page_hero.dart';
 import 'widgets.dart';
 
@@ -28,6 +29,27 @@ Future<bool> saveSettings(BuildContext context, WidgetRef ref, Map<String, dynam
   }
 }
 
+Color _tone(String t) => const [Color(0xFF6A3FE0), Color(0xFF7B52EE), Color(0xFF2F6FDB), Color(0xFF8A5CF6), Color(0xFF5B34C9)][t.length % 5];
+
+/// Small lavender note under the header, as in the mock-ups.
+class _Note extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool warn;
+  const _Note(this.text, {this.icon = Icons.info, this.warn = false});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+        decoration: BoxDecoration(color: warn ? null : kSaPurple.withValues(alpha: 0.09), borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          Icon(icon, size: 20, color: warn ? const Color(0xFFF2B01E) : kSaPurple),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: const TextStyle(fontSize: 12.5))),
+        ]),
+      );
+}
+
 class GlobalSettingsScreen extends ConsumerWidget {
   const GlobalSettingsScreen({super.key});
 
@@ -40,9 +62,9 @@ class GlobalSettingsScreen extends ConsumerWidget {
           child: AppCard(
             child: ListTile(
               onTap: onTap,
-              leading: AccentIcon(icon, color: cs.primary),
-              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
-              subtitle: Text(sub),
+              leading: Tile3D(icon, color: _tone(title), size: 44),
+              title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)),
+              subtitle: Text(sub, style: const TextStyle(fontSize: 12)),
               trailing: trailing ?? const Icon(Icons.chevron_right),
             ),
           ),
@@ -51,6 +73,8 @@ class GlobalSettingsScreen extends ConsumerWidget {
     return HeroScaffold(
       title: 'Global Settings',
       subtitle: 'Platform configuration and integrations',
+      image: 'assets/images/settings_3d.png',
+      imageWidth: 140,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(settingsProvider);
@@ -60,9 +84,9 @@ class GlobalSettingsScreen extends ConsumerWidget {
         },
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
-            const SizedBox(height: 14),
+            const SizedBox(height: 4),
             data.when(
               loading: () => const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
               error: (e, _) => ErrorBox(e is ApiException ? e.message : 'Could not load the settings.', onRetry: () => ref.invalidate(settingsProvider)),
@@ -92,9 +116,11 @@ class GlobalSettingsScreen extends ConsumerWidget {
 class _FormPage extends ConsumerStatefulWidget {
   final String title, subtitle;
   final IconData icon;
+  final String? image;
+  final String? heroSub;
   final List<Widget> Function(void Function() touch) fields;
   final Future<bool> Function(WidgetRef ref) onSave;
-  const _FormPage({required this.title, required this.subtitle, required this.icon, required this.fields, required this.onSave});
+  const _FormPage({required this.title, required this.subtitle, required this.icon, this.image, this.heroSub, required this.fields, required this.onSave});
 
   @override
   ConsumerState<_FormPage> createState() => _FormPageState();
@@ -111,10 +137,13 @@ class _FormPageState extends ConsumerState<_FormPage> {
         if (didPop) return;
         if (await confirm(context, 'Discard changes?', 'Your changes have not been saved.', 'Discard') && context.mounted) Navigator.pop(context);
       },
-      child: Scaffold(
-        appBar: brandBar(context, back: true, title: widget.title),
-        body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
-          PageHeader(showTitle: false, title: widget.title, subtitle: widget.subtitle, icon: widget.icon),
+      child: HeroScaffold(
+        title: widget.title,
+        subtitle: widget.heroSub ?? widget.subtitle,
+        image: widget.image,
+        imageWidth: 140,
+        child: ListView(padding: const EdgeInsets.fromLTRB(14, 0, 14, 30), children: [
+          _Note(widget.subtitle, icon: Icons.info),
           const SizedBox(height: 14),
           ...widget.fields(() => setState(() => _dirty = true)),
           const SizedBox(height: 18),
@@ -163,7 +192,9 @@ class _IdentityScreen extends StatelessWidget {
           title: 'Platform Identity',
           subtitle: 'Name shown on the login page and emails',
           icon: Icons.apartment,
-          fields: (touch) => [TextField(controller: name, onChanged: (_) => touch(), decoration: const InputDecoration(labelText: 'Platform name'))],
+          image: 'assets/images/identity_3d.png',
+          heroSub: 'Set your platform name to be shown on the login page and emails',
+          fields: (touch) => [TextField(controller: name, onChanged: (_) => touch(), decoration: const InputDecoration(labelText: 'Platform name', prefixIcon: Icon(Icons.apartment_rounded, color: kSaPurple)))],
           onSave: (ref) => saveSettings(context, ref, {'site_name': name.text.trim()}, refresh: false),
         );
       });
@@ -180,10 +211,12 @@ class _SupportScreen extends StatelessWidget {
           title: 'Support & Contact',
           subtitle: 'Shown to schools who need help',
           icon: Icons.support_agent_outlined,
+          image: 'assets/images/support_3d.png',
+          heroSub: 'Get in touch with our support team for help and assistance',
           fields: (touch) => [
-            TextField(controller: email, onChanged: (_) => touch(), keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Support email')),
+            TextField(controller: email, onChanged: (_) => touch(), keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Support email', prefixIcon: Icon(Icons.mail_outline_rounded, color: kSaPurple))),
             const SizedBox(height: 12),
-            TextField(controller: wa, onChanged: (_) => touch(), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'WhatsApp number', hintText: '234...', helperText: 'Digits only, with the country code')),
+            TextField(controller: wa, onChanged: (_) => touch(), keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'WhatsApp number', hintText: '234...', helperText: 'Digits only, with the country code', prefixIcon: Icon(Icons.chat_outlined, color: kSaPurple))),
           ],
           onSave: (ref) => saveSettings(context, ref, {'support_email': email.text.trim(), 'whatsapp_number': wa.text.trim()}, refresh: false),
         );
@@ -208,8 +241,10 @@ class _PaymentScreenState extends State<_PaymentScreen> {
           title: 'Payment Configuration',
           subtitle: 'Paystack keys used for school payments',
           icon: Icons.credit_card_outlined,
+          image: 'assets/images/paystack_3d.png',
+          heroSub: 'Configure your Paystack keys for secure school payments',
           fields: (touch) => [
-            TextField(controller: pub, onChanged: (_) => touch(), decoration: const InputDecoration(labelText: 'Public key', hintText: 'pk_live_...')),
+            TextField(controller: pub, onChanged: (_) => touch(), decoration: const InputDecoration(labelText: 'Public key', hintText: 'pk_live_...', prefixIcon: Icon(Icons.vpn_key_rounded, color: kSaPurple))),
             const SizedBox(height: 12),
             StatefulBuilder(
               builder: (c, set) => TextField(
@@ -218,13 +253,14 @@ class _PaymentScreenState extends State<_PaymentScreen> {
                 obscureText: !_show,
                 decoration: InputDecoration(
                   labelText: 'Secret key',
+                  prefixIcon: const Icon(Icons.lock_rounded, color: kSaPurple),
                   hintText: s['secret_set'] == true ? '${s['secret_hint']}  (leave blank to keep)' : 'sk_live_...',
                   suffixIcon: IconButton(icon: Icon(_show ? Icons.visibility_off : Icons.visibility), onPressed: () => set(() => _show = !_show)),
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Wrong keys stop school payments from verifying. Double-check them before saving.', style: TextStyle(fontSize: 12)),
+            const _Note('Wrong keys stop school payments from verifying. Double-check them before saving.', icon: Icons.warning_amber_rounded, warn: true),
           ],
           onSave: (ref) => saveSettings(context, ref, {'paystack_public': pub.text.trim(), 'paystack_secret': sec.text.trim()}, refresh: false),
         );
@@ -239,13 +275,15 @@ class _OtherSettingsScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     Widget row(IconData i, String t, String sub, Widget page) => Padding(
           padding: EdgeInsets.zero,
-          child: AppCard(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: AccentIcon(i, color: cs.primary), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w500)), subtitle: Text(sub), trailing: const Icon(Icons.chevron_right))),
+          child: AppCard(child: ListTile(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)), leading: Tile3D(i, color: _tone(t), size: 44), title: Text(t, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14.5)), subtitle: Text(sub, style: const TextStyle(fontSize: 12)), trailing: const Icon(Icons.chevron_right))),
         );
     return HeroScaffold(
       title: 'Other Settings',
       subtitle: 'General platform configurations',
-      child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        const SizedBox(height: 14),
+      image: 'assets/images/settings_3d.png',
+      imageWidth: 140,
+      child: ListView(padding: const EdgeInsets.fromLTRB(14, 0, 14, 24), children: [
+        const SizedBox(height: 4),
         row(Icons.auto_awesome_outlined, 'AI Configuration', 'Provider, model and prompt', const AiScreen()),
         row(Icons.mail_outline, 'SMTP Configuration', 'Email server for notifications', const SmtpScreen()),
         row(Icons.chat_bubble_outline, 'SMS Gateway', 'API settings for sending SMS', const SmsGatewayScreen()),

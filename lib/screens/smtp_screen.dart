@@ -17,6 +17,8 @@ class SmtpScreen extends ConsumerWidget {
     return HeroScaffold(
       title: 'SMTP Configuration',
       subtitle: 'Configure email server for notifications',
+      image: 'assets/images/smtp_3d.png',
+      imageWidth: 130,
       child: data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: ErrorBox(e is ApiException ? e.message : 'Could not load the email settings.', onRetry: () => ref.invalidate(smtpProvider))),

@@ -136,7 +136,7 @@ class _SmsGatewayScreenState extends ConsumerState<SmsGatewayScreen> {
       child: HeroScaffold(
         title: 'SMS Gateway',
         subtitle: 'Configure SMS API for sending messages',
-        image: 'assets/images/sms_3d.png',
+        image: 'assets/images/smsgw_3d.png',
         imageWidth: 130,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),

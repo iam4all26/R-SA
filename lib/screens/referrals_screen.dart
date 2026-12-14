@@ -85,7 +85,10 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
         builder: (c, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Log Manual Referral', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+            Center(child: Image.asset('assets/images/referral_3d.png', height: 92, fit: BoxFit.contain)),
+            const SizedBox(height: 6),
+            const Text('Log Manual Referral', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+            const Text('Record a referral and reward the inviter', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5)),
             const SizedBox(height: 14),
             PickField<int>(label: 'Inviter school', value: a, options: opts, onChanged: (v) => set(() => a = v)),
             const SizedBox(height: 12),
@@ -129,7 +132,10 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
         builder: (c, set) => SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('Generate Coupon', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+            Center(child: Image.asset('assets/images/coupon_3d.png', height: 92, fit: BoxFit.contain)),
+            const SizedBox(height: 6),
+            const Text('Generate Coupon', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+            const Text('Create a discount coupon for a school', textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5)),
             const SizedBox(height: 14),
             PickField<int>(label: 'School', value: tid, options: opts, onChanged: (v) => set(() => tid = v)),
             const SizedBox(height: 12),
@@ -172,6 +178,8 @@ class _ReferralsScreenState extends ConsumerState<ReferralsScreen> {
     return HeroScaffold(
       title: 'Referral & Rewards',
       subtitle: 'Growth settings and manual rewards',
+      image: 'assets/images/rewards_3d.png',
+      imageWidth: 150,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(referralsProvider);

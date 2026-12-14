@@ -167,6 +167,8 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
     return HeroScaffold(
       title: 'Global Menu Editor',
       subtitle: 'Manage platform menu for all schools',
+      image: 'assets/images/menu_3d.png',
+      imageWidth: 110,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(menuProvider(_role));

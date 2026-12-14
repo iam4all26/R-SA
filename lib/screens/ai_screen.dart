@@ -17,6 +17,8 @@ class AiScreen extends ConsumerWidget {
     return HeroScaffold(
       title: 'AI Configuration',
       subtitle: 'Configure the AI service for lesson generation',
+      image: 'assets/images/ai_3d.png',
+      imageWidth: 130,
       child: data.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Padding(padding: const EdgeInsets.all(16), child: ErrorBox(e is ApiException ? e.message : 'Could not load the AI settings.', onRetry: () => ref.invalidate(aiProvider))),

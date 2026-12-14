@@ -71,7 +71,7 @@ class SmsStoreScreen extends ConsumerWidget {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(gradient: kSaGradient, borderRadius: BorderRadius.circular(18)),
                     child: Row(children: [
-                      const Icon(Icons.account_balance_wallet_outlined, color: Colors.white, size: 34),
+                      Image.asset('assets/images/wallet_3d.png', width: 48, height: 48, fit: BoxFit.contain),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -269,7 +269,9 @@ class SmsStoreScreen extends ConsumerWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.of(c).size.height * 0.85),
           child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), shrinkWrap: true, children: [
-            const Text('Manage Pricing Tiers', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+            Center(child: Image.asset('assets/images/pricing_3d.png', height: 84, fit: BoxFit.contain)),
+            const SizedBox(height: 4),
+            const Text('Manage Pricing Tiers', textAlign: TextAlign.center, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             GradButton(label: 'Add Bundle', icon: Icons.add, onPressed: () {
               Navigator.pop(c);

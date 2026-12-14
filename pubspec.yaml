@@ -35,6 +35,19 @@ flutter:
     - assets/images/sms_3d.png
     - assets/images/notice_3d.png
     - assets/images/broadcast_3d.png
+    - assets/images/support_3d.png
+    - assets/images/paystack_3d.png
+    - assets/images/settings_3d.png
+    - assets/images/referral_3d.png
+    - assets/images/coupon_3d.png
+    - assets/images/rewards_3d.png
+    - assets/images/wallet_3d.png
+    - assets/images/smsgw_3d.png
+    - assets/images/smtp_3d.png
+    - assets/images/ai_3d.png
+    - assets/images/menu_3d.png
+    - assets/images/pricing_3d.png
+    - assets/images/identity_3d.png
   fonts:
     - family: Poppins
       fonts:
