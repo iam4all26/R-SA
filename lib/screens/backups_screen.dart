@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../core/anim.dart';
@@ -75,12 +78,62 @@ class _BackupsScreenState extends ConsumerState<BackupsScreen> {
     }
   }
 
+  /// Downloads the backup inside the app, then lets you choose the folder to save it in.
   Future<void> _download(String file) async {
+    final progress = ValueNotifier<double?>(null);
+    var dialogOpen = false;
     try {
       final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('POST', 'backups/link', body: {'file': file}) as Map);
-      if (mounted) await openLink(context, d['url'].toString(), external: true);
+      if (!mounted) return;
+      dialogOpen = true;
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: const Text('Downloading backup'),
+            content: ValueListenableBuilder<double?>(
+              valueListenable: progress,
+              builder: (_, v, __) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(file, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13)),
+                const SizedBox(height: 14),
+                LinearProgressIndicator(value: v),
+                const SizedBox(height: 8),
+                Text(v == null ? 'Starting...' : '${(v * 100).round()}%', style: const TextStyle(fontSize: 12)),
+              ]),
+            ),
+          ),
+        ),
+      );
+      final res = await Dio().get<List<int>>(
+        d['url'].toString(),
+        options: Options(responseType: ResponseType.bytes, receiveTimeout: const Duration(minutes: 15)),
+        onReceiveProgress: (got, total) {
+          if (total > 0) progress.value = got / total;
+        },
+      );
+      if (mounted && dialogOpen) {
+        Navigator.of(context, rootNavigator: true).pop();
+        dialogOpen = false;
+      }
+      final bytes = Uint8List.fromList(res.data ?? const <int>[]);
+      if (bytes.isEmpty) throw 'The downloaded file was empty.';
+      final saved = await FilePicker.platform.saveFile(dialogTitle: 'Choose where to save the backup', fileName: file, bytes: bytes);
+      if (!mounted) return;
+      if (saved == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Not saved. You closed the folder picker.')));
+      } else {
+        await showMessage(context, 'Backup saved', '$file (${_size(bytes.length)}) was saved.');
+      }
     } on ApiException catch (e) {
+      if (mounted && dialogOpen) Navigator.of(context, rootNavigator: true).pop();
       if (mounted) await showMessage(context, 'Not available', e.message);
+    } catch (e) {
+      if (mounted && dialogOpen) Navigator.of(context, rootNavigator: true).pop();
+      if (mounted) await showMessage(context, 'Download failed', e is DioException ? 'The download was interrupted. Check your connection and try again.' : e.toString());
+    } finally {
+      progress.dispose();
     }
   }
 
