@@ -71,14 +71,14 @@ class _MigrationScreenState extends ConsumerState<MigrationScreen> {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFFFDECEC), border: Border.all(color: _red.withValues(alpha: 0.35)), borderRadius: BorderRadius.circular(16)),
-            child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            decoration: BoxDecoration(color: _red.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.16 : 0.09), border: Border.all(color: _red.withValues(alpha: 0.4)), borderRadius: BorderRadius.circular(16)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Tile3D(Icons.warning_amber_rounded, color: _red, size: 40),
               SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('HIGH RISK OPERATION', style: TextStyle(color: _red, fontWeight: FontWeight.w500)),
+                Text('HIGH RISK OPERATION', style: TextStyle(color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFFF8A8A) : _red, fontWeight: FontWeight.w600)),
                 SizedBox(height: 2),
-                Text('This runs your SQL on every school database and can affect ALL schools. Back up first.', style: TextStyle(fontSize: 13)),
+                Text('This runs your SQL on every school database and can affect ALL schools. Back up first.', style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
               ])),
             ]),
           ),

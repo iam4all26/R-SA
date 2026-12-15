@@ -3,6 +3,7 @@ import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
 import 'school_actions.dart';
 import 'page_hero.dart';
@@ -130,6 +131,8 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
       child: HeroScaffold(
         title: 'Gender Dictionary',
         subtitle: 'Manage name to gender mapping',
+        image: 'assets/images/gender_3d.png',
+        imageWidth: 135,
         child: RefreshIndicator(
           onRefresh: () => _load(reset: true),
           child: ListView(
@@ -138,14 +141,15 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
             children: [
               const SizedBox(height: 14),
               Row(children: [
-                Expanded(child: _Stat('Total', _n(_total), cs.primary)),
+                Expanded(child: _Stat('Total', _n(_total), kSaPurple, Icons.groups_rounded, solid: true)),
                 const SizedBox(width: 8),
-                Expanded(child: _Stat('Male', _n(_males), _male)),
+                Expanded(child: _Stat('Male', _n(_males), _male, Icons.male_rounded)),
                 const SizedBox(width: 8),
-                Expanded(child: _Stat('Female', _n(_females), _female)),
+                Expanded(child: _Stat('Female', _n(_females), _female, Icons.female_rounded)),
               ]),
               const SizedBox(height: 14),
               SegmentedButton<bool>(
+                style: SegmentedButton.styleFrom(selectedBackgroundColor: kSaPurple, selectedForegroundColor: Colors.white, shape: const StadiumBorder()),
                 showSelectedIcon: false,
                 segments: const [ButtonSegment(value: false, label: Text('Add Single Name'), icon: Icon(Icons.person_add_alt)), ButtonSegment(value: true, label: Text('Bulk Import'), icon: Icon(Icons.upload_file))],
                 selected: {_bulkMode},
@@ -164,7 +168,11 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
               const SizedBox(height: 12),
               GradButton(label: _bulkMode ? 'Import Names' : 'Add Name', icon: Icons.add, busy: _busy, onPressed: _submit),
               const SizedBox(height: 18),
-              Text('Dictionary Entries (${_n(_matching)})', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+              Row(children: [
+                const Tile3D(Icons.layers_rounded, color: kSaPurple, size: 34),
+                const SizedBox(width: 10),
+                Text('Dictionary Entries (${_n(_matching)})', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              ]),
               const SizedBox(height: 8),
               TextField(
                 controller: _search,
@@ -185,7 +193,15 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
                     child: ListTile(
                       dense: true,
                       title: Text(_cap(n['name'].toString()), style: const TextStyle(fontWeight: FontWeight.w500)),
-                      leading: StatusChip(n['gender'].toString(), n['gender'] == 'Male' ? _male : _female),
+                      leading: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(color: (n['gender'] == 'Male' ? _male : _female).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(20)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Icon(n['gender'] == 'Male' ? Icons.male_rounded : Icons.female_rounded, size: 16, color: n['gender'] == 'Male' ? _male : _female),
+                          const SizedBox(width: 4),
+                          Text(n['gender'].toString(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: n['gender'] == 'Male' ? _male : _female)),
+                        ]),
+                      ),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
                           tooltip: 'Switch gender',
@@ -218,16 +234,23 @@ class _GenderScreenState extends ConsumerState<GenderScreen> {
 class _Stat extends StatelessWidget {
   final String label, value;
   final Color color;
-  const _Stat(this.label, this.value, this.color);
+  final IconData icon;
+  final bool solid;
+  const _Stat(this.label, this.value, this.color, this.icon, {this.solid = false});
 
   @override
-  Widget build(BuildContext context) => AppCard(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Column(children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: color))),
-            Text(label, style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ]),
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          gradient: solid ? kSaGradient : null,
+          color: solid ? null : color.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(18),
         ),
+        child: Column(children: [
+          Icon(icon, size: 22, color: solid ? Colors.white : color),
+          const SizedBox(height: 4),
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: solid ? Colors.white : color))),
+          Text(label, style: TextStyle(fontSize: 12, color: solid ? Colors.white.withValues(alpha: 0.9) : color)),
+        ]),
       );
 }

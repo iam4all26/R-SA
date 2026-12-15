@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
 import 'school_actions.dart';
 import 'page_hero.dart';
@@ -226,9 +227,19 @@ class _RegistryBackfillScreenState extends ConsumerState<RegistryBackfillScreen>
     return HeroScaffold(
       title: 'Global Registry Backfill',
       subtitle: 'Refresh the global school list from each school',
+      image: 'assets/images/backfill_3d.png',
+      imageWidth: 125,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
-        _note(context, 'Use this after Smart Schema Sync so older schools show their type, current session and admin username in the global list.'),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+          child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Tile3D(Icons.upload_rounded, color: kSaPurple, size: 40),
+            SizedBox(width: 12),
+            Expanded(child: Text('Use this after Smart Schema Sync so older schools show their type, current session and admin username in the global list.', style: TextStyle(fontSize: 13.5, height: 1.35))),
+          ]),
+        ),
         const SizedBox(height: 14),
         GradButton(label: _results.isEmpty ? 'Run For All Schools' : 'Run Again', icon: Icons.play_arrow, busy: _busy, onPressed: _busy ? null : _run),
         if (_progress != null) Padding(padding: const EdgeInsets.only(top: 10), child: Text(_progress!, style: const TextStyle(fontWeight: FontWeight.w600))),

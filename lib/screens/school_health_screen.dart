@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
 import 'page_hero.dart';
 import 'widgets.dart';
@@ -72,13 +73,53 @@ class _SchoolHealthScreenState extends ConsumerState<SchoolHealthScreen> {
     return HeroScaffold(
       title: 'School Health Scan',
       subtitle: 'Check every school for structure problems',
+      image: 'assets/images/health_3d.png',
+      imageWidth: 135,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
-        Text(
-          'Looks for terms outside their session, terms with no dates, duplicate class names, duplicate subjects, no or several current sessions, a current session with no class lists, and scores that belong to no session. It only reads. Nothing is changed.',
-          style: TextStyle(color: cs.outline, fontSize: 13),
-        ),
-        const SizedBox(height: 14),
+        if (findings == null) ...[
+          AppCard(
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(children: [
+                for (final c in const [
+                  (Icons.event_busy_rounded, 'Terms outside their session'),
+                  (Icons.calendar_month_rounded, 'Terms with no dates'),
+                  (Icons.layers_rounded, 'Duplicate class names'),
+                  (Icons.menu_book_rounded, 'Duplicate subjects'),
+                  (Icons.groups_rounded, 'No or several current sessions'),
+                  (Icons.layers_rounded, 'A current session with no class lists'),
+                  (Icons.bar_chart_rounded, 'Scores that belong to no session'),
+                ])
+                  Container(
+                    margin: const EdgeInsets.symmetric(vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12)),
+                    child: Row(children: [
+                      Icon(c.$1, size: 20, color: kSaPurple),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(c.$2, style: const TextStyle(fontSize: 13.5))),
+                    ]),
+                  ),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Tile3D(Icons.info_outline_rounded, color: kSaPurple, size: 38),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Important', style: TextStyle(fontWeight: FontWeight.w700, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFFC9B8FF) : kSaPurple)),
+                const SizedBox(height: 2),
+                const Text('It only reads and reports problems. Nothing is changed.', style: TextStyle(fontSize: 13)),
+              ])),
+            ]),
+          ),
+          const SizedBox(height: 14),
+        ],
         GradButton(label: findings == null ? 'Run Scan' : 'Scan Again', icon: Icons.search, busy: _busy, onPressed: _busy ? null : _scan),
         const SizedBox(height: 14),
         if (_error != null) ErrorBox(_error!, onRetry: _scan),
