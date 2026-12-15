@@ -425,54 +425,93 @@ class _Success extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    Widget row(String k, String v) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 100, child: Text(k, style: TextStyle(color: cs.onSurfaceVariant))),
-            Expanded(child: SelectableText(v, style: const TextStyle(fontWeight: FontWeight.w500))),
+    final top = MediaQuery.of(context).padding.top;
+    final url = made['url'].toString();
+    Widget row(IconData icon, String k, Widget value, {Widget? trailing, bool last = false}) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)))),
+          child: Row(children: [
+            Tile3D(icon, color: kSaPurple, size: 38),
+            const SizedBox(width: 12),
+            SizedBox(width: 78, child: Text(k, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13))),
+            Expanded(child: value),
+            if (trailing != null) trailing,
           ]),
         );
-    return Scaffold(
-      appBar: brandBar(context, back: true),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-        children: [
-          const SizedBox(height: 10),
-          const Center(child: CircleAvatar(radius: 34, backgroundColor: Color(0xFF1E9E6A), child: Icon(Icons.check, color: Colors.white, size: 38))),
-          const SizedBox(height: 14),
-          Text('School created', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          Text(made['message'].toString(), textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant)),
-          const SizedBox(height: 18),
-          AppCard(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(children: [
-                row('School', made['school'].toString()),
-                row('Portal', made['url'].toString()),
-                row('Username', made['username'].toString()),
-                row('Password', made['password'].toString()),
-                row('Plan ends', fmtDate(made['expires'].toString())),
+    Widget val(String v) => SelectableText(v, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14));
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            ClipPath(
+              clipper: WaveClipper(),
+              child: Container(
+                padding: EdgeInsets.fromLTRB(16, top + 10, 16, 40),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A0E78), Color(0xFF4A25B8), Color(0xFF6A3FE0)]),
+                ),
+                child: Column(children: [
+                  SizedBox(
+                    height: 36,
+                    child: Row(children: [
+                      InkWell(customBorder: const CircleBorder(), onTap: () => Navigator.of(context).maybePop(), child: const Padding(padding: EdgeInsets.all(4), child: Icon(Icons.arrow_back, color: Colors.white, size: 22))),
+                      const SizedBox(width: 6),
+                      const LogoMark(height: 26, ink: Colors.white, gap: Color(0xFF3A1C9A)),
+                      const SizedBox(width: 6),
+                      const Text('Recordly', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: -0.3)),
+                    ]),
+                  ),
+                  const SizedBox(height: 8),
+                  Image.asset('assets/images/success_3d.png', height: 150, fit: BoxFit.contain),
+                  const SizedBox(height: 8),
+                  const Text('School Created', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 4),
+                  Text(made['message'].toString(), textAlign: TextAlign.center, style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 13, height: 1.35)),
+                ]),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                AppCard(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                    child: Column(children: [
+                      row(Icons.apartment_rounded, 'School', val(made['school'].toString())),
+                      row(Icons.link_rounded, 'Portal', Text(url, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5, color: kSaPurple)), trailing: IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.open_in_new_rounded, size: 20, color: kSaPurple), onPressed: () => openLink(context, url, external: true))),
+                      row(Icons.person_rounded, 'Username', val(made['username'].toString())),
+                      row(Icons.key_rounded, 'Password', val(made['password'].toString()), trailing: IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.copy_rounded, size: 19, color: kSaPurple), onPressed: () => copyText(context, made['password'].toString(), 'Password copied'))),
+                      row(Icons.event_rounded, 'Plan ends', Align(alignment: Alignment.centerLeft, child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: const Color(0xFFF2B01E).withValues(alpha: 0.2), borderRadius: BorderRadius.circular(10)), child: Text(fmtDate(made['expires'].toString()), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)))), last: true),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                GradButton(
+                  label: 'Welcome message',
+                  icon: Icons.chat_outlined,
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WelcomeScreen(schoolId: _i(made['id']), initialPassword: made['password'].toString()))),
+                ),
+                const SizedBox(height: 12),
+                Row(children: [
+                  Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.copy_rounded, size: 18), label: const Text('Copy link'), onPressed: () => copyText(context, url, 'Link copied'))),
+                  const SizedBox(width: 10),
+                  Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), icon: const Icon(Icons.apartment_rounded, size: 18), label: const Text('View school'), onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(made['id'])))))),
+                ]),
+                const SizedBox(height: 12),
+                Center(
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(backgroundColor: kSaPurple.withValues(alpha: 0.1), foregroundColor: kSaPurple, padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+                    onPressed: onAnother,
+                    icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
+                    label: const Text('Create another school'),
+                  ),
+                ),
               ]),
             ),
-          ),
-          const SizedBox(height: 14),
-          GradButton(
-            label: 'Welcome message',
-            icon: Icons.chat_outlined,
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WelcomeScreen(schoolId: _i(made['id']), initialPassword: made['password'].toString()))),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(icon: const Icon(Icons.copy, size: 18), label: const Text('Copy portal link'), onPressed: () => copyText(context, made['url'].toString(), 'Link copied')),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.apartment, size: 18),
-            label: const Text('View school'),
-            onPressed: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => SchoolDetailScreen(id: _i(made['id'])))),
-          ),
-          const SizedBox(height: 10),
-          TextButton(onPressed: onAnother, child: const Text('Create another school')),
-        ],
+          ],
+        ),
       ),
     );
   }
