@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
 import '../core/session.dart';
+import '../core/theme.dart';
 import 'brand.dart';
 import 'school_actions.dart';
 import 'page_hero.dart';
@@ -49,16 +50,16 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
     final source = TextEditingController(text: s?['source']?.toString() ?? '');
     final desc = TextEditingController(text: s?['description']?.toString() ?? '');
     var premium = s?['premium'] == true;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (ctx) => HeroScaffold(
+      title: s == null ? 'New Scheme Pack' : 'Edit Scheme Pack',
+      subtitle: 'Create a scheme pack for use across all schools',
+      image: 'assets/images/newpack_3d.png',
+      imageWidth: 125,
+      child: StatefulBuilder(
         builder: (ctx, set) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.of(ctx).viewInsets.bottom + 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(s == null ? 'New Scheme Pack' : 'Edit Scheme Pack', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 14),
             TextField(controller: title, decoration: const InputDecoration(labelText: 'Title', hintText: 'Lagos State Scheme of Work 2026')),
             const SizedBox(height: 12),
             TextField(controller: source, decoration: const InputDecoration(labelText: 'Source label', hintText: 'Lagos State Ministry of Education')),
@@ -81,7 +82,8 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
           ]),
         ),
       ),
-    );
+      ),
+    ));
     title.dispose();
     source.dispose();
     desc.dispose();
@@ -94,6 +96,8 @@ class _SchemesScreenState extends ConsumerState<SchemesScreen> {
     return HeroScaffold(
       title: 'Global Scheme Library',
       subtitle: 'Manage scheme packs and topics',
+      image: 'assets/images/schemelib_3d.png',
+      imageWidth: 125,
       child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schemesProvider);
@@ -197,16 +201,16 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
     final topic = TextEditingController(text: it?['topic']?.toString() ?? '');
     final obj = TextEditingController(text: it?['objectives']?.toString() ?? '');
     var term = it == null ? 1 : _i(it['term']);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => StatefulBuilder(
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (ctx) => HeroScaffold(
+      title: it == null ? 'Add Topic' : 'Edit Topic',
+      subtitle: it == null ? 'Add a new topic to this scheme pack' : 'Update the topic information',
+      image: it == null ? 'assets/images/addtopic_3d.png' : 'assets/images/edittopic_3d.png',
+      imageWidth: 125,
+      child: StatefulBuilder(
         builder: (ctx, set) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.of(ctx).viewInsets.bottom + 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(it == null ? 'Add Topic' : 'Edit Topic', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-            const SizedBox(height: 14),
             Row(children: [
               Expanded(child: TextField(controller: cls, decoration: const InputDecoration(labelText: 'Class', hintText: 'JSS 1'))),
               const SizedBox(width: 10),
@@ -239,7 +243,8 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
           ]),
         ),
       ),
-    );
+      ),
+    ));
     for (final c in [cls, subject, week, topic, obj]) {
       c.dispose();
     }
@@ -247,16 +252,35 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
 
   Future<void> _bulk() async {
     final text = TextEditingController();
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (ctx) => HeroScaffold(
+      title: 'Bulk Import',
+      subtitle: 'Import many topics at once',
+      image: 'assets/images/bulk_3d.png',
+      imageWidth: 115,
+      child: SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.of(ctx).viewInsets.bottom + 24),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('Bulk Import', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
-          const SizedBox(height: 6),
-          const Text('One topic per line:\nClass | Subject | Term | Week | Topic | Objectives\nExample: JSS 1 | Mathematics | 1 | 2 | Fractions | Add and subtract fractions', style: TextStyle(fontSize: 13)),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: const Color(0xFFF2B01E).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(16)),
+            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Format', style: TextStyle(fontWeight: FontWeight.w600)),
+              SizedBox(height: 4),
+              Text('One topic per line:\nClass | Subject | Term | Week | Topic | Objectives', style: TextStyle(fontSize: 13)),
+            ]),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(16)),
+            child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Example', style: TextStyle(fontWeight: FontWeight.w600)),
+              SizedBox(height: 4),
+              Text('JSS 1 | Mathematics | 1 | 2 | Fractions | Add and subtract fractions', style: TextStyle(fontSize: 13)),
+            ]),
+          ),
           const SizedBox(height: 12),
           TextField(controller: text, maxLines: 8, style: const TextStyle(fontFamily: 'monospace', fontSize: 13), decoration: const InputDecoration(hintText: 'Paste your lines here...')),
           const SizedBox(height: 14),
@@ -271,7 +295,9 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
           ),
         ]),
       ),
-    );
+      ),
+      ),
+    ));
     text.dispose();
   }
 
@@ -279,9 +305,12 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final data = ref.watch(schemeItemsProvider(widget.schemeId));
-    return Scaffold(
-      appBar: brandBar(context, back: true, title: widget.title),
-      body: RefreshIndicator(
+    return HeroScaffold(
+      title: widget.title,
+      subtitle: 'Topics in this scheme pack',
+      image: 'assets/images/schemelib_3d.png',
+      imageWidth: 110,
+      child: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(schemeItemsProvider(widget.schemeId));
           try {
@@ -292,10 +321,9 @@ class _SchemeItemsScreenState extends ConsumerState<SchemeItemsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            PageHeader(showTitle: false, title: widget.title, subtitle: 'Topics in this scheme pack', icon: Icons.list_alt_outlined),
             const SizedBox(height: 14),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50)), onPressed: _bulk, icon: const Icon(Icons.file_upload_outlined), label: const Text('Bulk Import'))),
+              Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), onPressed: _bulk, icon: const Icon(Icons.file_upload_outlined), label: const Text('Bulk Import'))),
               const SizedBox(width: 10),
               Expanded(child: GradButton(label: 'Add Topic', icon: Icons.add, onPressed: () => _form(null))),
             ]),
