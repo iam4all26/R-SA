@@ -52,6 +52,7 @@ flutter:
     - assets/images/bundle_3d.png
     - assets/images/login_3d.png
     - assets/images/success_3d.png
+    - assets/images/errorlog_3d.png
     - assets/images/revenue_3d.png
     - assets/images/coins_3d.png
     - assets/images/sql_3d.png

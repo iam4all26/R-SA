@@ -119,10 +119,12 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
           _load();
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(color: c.withOpacity(sel ? 0.22 : 0.10), borderRadius: BorderRadius.circular(12), border: Border.all(color: sel ? c : Colors.transparent, width: 1.5)),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(color: c.withOpacity(sel ? 0.24 : 0.12), borderRadius: BorderRadius.circular(18), border: Border.all(color: sel ? c : Colors.transparent, width: 1.5)),
           child: Column(children: [
-            Text('$n', style: TextStyle(color: c, fontSize: 20, fontWeight: FontWeight.w800)),
+            Tile3D(level == 'fatal' ? Icons.priority_high_rounded : level == 'warning' ? Icons.warning_amber_rounded : level == 'notice' ? Icons.info_outline_rounded : Icons.more_horiz_rounded, color: c, size: 34),
+            const SizedBox(height: 6),
+            Text('$n', style: TextStyle(color: c, fontSize: 22, fontWeight: FontWeight.w800)),
             Text(_levelName(level), style: TextStyle(color: c, fontSize: 11, fontWeight: FontWeight.w600)),
           ]),
         ),
@@ -140,6 +142,8 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
     return HeroScaffold(
       title: 'Error Log',
       subtitle: 'Errors from every school, grouped and cleaned',
+      image: 'assets/images/errorlog_3d.png',
+      imageWidth: 135,
       child: RefreshIndicator(
         onRefresh: _load,
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
@@ -193,19 +197,21 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                 hintText: 'Search message or file',
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: _search.text.isEmpty ? null : IconButton(icon: const Icon(Icons.close), onPressed: () { _search.clear(); _load(); }),
-                border: const OutlineInputBorder(),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
                 isDense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
               ),
             ),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 4, children: [
               for (final r in const {'all': 'All time', '24h': 'Last 24h', '7d': 'Last 7 days'}.entries)
-                ChoiceChip(label: Text(r.value), selected: _range == r.key, onSelected: (_) { _range = r.key; _load(); }),
+                ChoiceChip(shape: const StadiumBorder(), label: Text(r.value), selected: _range == r.key, onSelected: (_) { _range = r.key; _load(); }),
             ]),
             const SizedBox(height: 4),
             Wrap(spacing: 8, runSpacing: 4, children: [
               for (final s in schools)
                 ChoiceChip(
+                  shape: const StadiumBorder(),
                   label: Text('${s['tag'] == '-' ? 'Platform' : s['tag'].toString().toUpperCase()} (${_i(s['count'])})'),
                   selected: _school == s['tag'],
                   avatar: _i(s['fatal']) > 0 ? Icon(Icons.error, size: 16, color: Colors.red.shade400) : null,
@@ -240,6 +246,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Card(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   clipBehavior: Clip.antiAlias,
                   child: Theme(
                     data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
