@@ -410,16 +410,26 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
     return HeroScaffold(
       title: 'Passport Migration',
       subtitle: 'Move loose passports into each school folder',
+      image: 'assets/images/passport_3d.png',
+      imageWidth: 150,
       child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 30), children: [
         const SizedBox(height: 8),
-        _note(context, 'Pick a school and scan. Passports are matched to the school by student id. Tap a picture to enlarge it. Selected files are moved into that school\'s own folder keeping the file name. A file that already exists there is shown for preview only.'),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: kSaPurple.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+          child: const Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Tile3D(Icons.info_outline_rounded, color: kSaPurple, size: 40),
+            SizedBox(width: 12),
+            Expanded(child: Text('Pick a school and scan. Passports are matched to the school by student id. Tap a picture to enlarge it. Selected files are moved into that school\'s own folder, keeping the file name. A file that already exists there is shown for preview only.', style: TextStyle(fontSize: 13, height: 1.35))),
+          ]),
+        ),
         const SizedBox(height: 14),
         if (_loading) const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
         if (!_loading) ...[
           DropdownButtonFormField<int>(
             value: _school,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'School', border: OutlineInputBorder()),
+            decoration: InputDecoration(labelText: 'School', border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)), prefixIcon: const Padding(padding: EdgeInsets.all(8), child: Tile3D(Icons.school_rounded, color: kSaPurple, size: 34)), prefixIconConstraints: const BoxConstraints(minWidth: 52, minHeight: 34)),
             items: [for (final s in _schools) DropdownMenuItem(value: _i(s['id']), child: Text(s['name'].toString(), overflow: TextOverflow.ellipsis))],
             onChanged: _busy ? null : (v) => setState(() {
               _school = v;
@@ -435,24 +445,51 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
         if (_error != null) ErrorBox(_error!, onRetry: _scan),
         if (_info != null) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(_info!, style: TextStyle(color: Colors.green.shade600, fontWeight: FontWeight.w600))),
         if (_meta != null) ...[
-          Text('Destination: passports/${_meta!['folder']}/', style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text('${_files.length} loose file(s) match this school\'s students.', style: TextStyle(color: cs.outline)),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.folder_rounded, size: 38, color: Color(0xFFF2B01E)),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text.rich(TextSpan(children: [
+                const TextSpan(text: 'Destination: ', style: TextStyle(fontWeight: FontWeight.w700)),
+                TextSpan(text: 'passports/${_meta!['folder']}/', style: const TextStyle(fontWeight: FontWeight.w700, color: kSaPurple)),
+              ])),
+              const SizedBox(height: 2),
+              Text('${_files.length} loose file(s) match this school\'s students.', style: TextStyle(color: cs.onSurfaceVariant)),
+            ])),
+          ]),
           if (_files.any((f) => _i(f['shared_with']) > 0))
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Text('Files marked "also in N other school(s)" use a student id that exists in other schools too, so the picture may belong to one of them. They start unselected.', style: TextStyle(color: Colors.orange.shade700, fontSize: 12)),
+            Container(
+              margin: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: const Color(0xFFF2B01E).withValues(alpha: 0.18), borderRadius: BorderRadius.circular(14)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.error_outline_rounded, size: 22, color: Color(0xFFD98A00)),
+                const SizedBox(width: 10),
+                Expanded(child: Text('Files marked "also in N other school(s)" use a student id that exists in other schools too, so the picture may belong to one of them. They start unselected.', style: TextStyle(fontSize: 12.5, height: 1.35, color: cs.onSurface))),
+              ]),
             ),
           const SizedBox(height: 10),
           if (_files.isNotEmpty)
             Row(children: [
-              TextButton(onPressed: () => setState(() => _sel..clear()..addAll(_files.where((f) => f['dest_exists'] != true).map((f) => f['filename'].toString()))), child: const Text('Select all')),
-              TextButton(onPressed: () => setState(_sel.clear), child: const Text('Clear')),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: kSaPurple, backgroundColor: kSaPurple.withValues(alpha: 0.08), shape: const StadiumBorder()),
+                onPressed: () => setState(() => _sel..clear()..addAll(_files.where((f) => f['dest_exists'] != true).map((f) => f['filename'].toString()))),
+                icon: const Icon(Icons.check_box_outline_blank_rounded, size: 20),
+                label: const Text('Select all'),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                style: TextButton.styleFrom(foregroundColor: kSaPurple, backgroundColor: kSaPurple.withValues(alpha: 0.08), shape: const StadiumBorder()),
+                onPressed: () => setState(_sel.clear),
+                icon: const Icon(Icons.cleaning_services_rounded, size: 18),
+                label: const Text('Clear'),
+              ),
             ]),
           for (final f in _files)
             Card(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
                 onTap: () => _enlarge(f),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
@@ -465,7 +502,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
                         const SizedBox(height: 2),
                         Text('${f['reg_number']}  |  ${f['filename']}  |  ${f['date']}', style: TextStyle(color: cs.outline, fontSize: 12)),
                         if (f['dest_exists'] == true)
-                          Text('Already in the school folder. Preview only.', style: TextStyle(color: Colors.blue.shade400, fontSize: 12, fontWeight: FontWeight.w600))
+                          Text('Already in the school folder. Preview only.', style: TextStyle(color: Colors.blue.shade400, fontSize: 12.5, fontWeight: FontWeight.w700))
                         else if (_i(f['shared_with']) > 0)
                           Text('Also in ${f['shared_with']} other school(s)', style: TextStyle(color: Colors.orange.shade700, fontSize: 12)),
                                       ]),
@@ -480,7 +517,7 @@ class _PassportMigrationScreenState extends ConsumerState<PassportMigrationScree
             ),
           if (_files.isEmpty) _resultCard(context, 'Nothing to move', 'No loose passport files match this school.', const []),
           const SizedBox(height: 10),
-          if (_files.isNotEmpty) GradButton(label: 'Move ${_sel.length} Selected', icon: Icons.drive_file_move_outline, busy: _busy, onPressed: (_busy || _sel.isEmpty) ? null : _migrate),
+          if (_files.isNotEmpty) GradButton(label: _sel.isEmpty ? 'Move Selected Files' : 'Move Selected Files (${_sel.length})', icon: Icons.swap_horiz_rounded, busy: _busy, onPressed: (_busy || _sel.isEmpty) ? null : _migrate),
           if (_canUndo > 0) ...[
             const SizedBox(height: 10),
             OutlinedButton.icon(onPressed: _busy ? null : _undo, icon: const Icon(Icons.undo), label: Text('Undo earlier moves ($_canUndo)')),

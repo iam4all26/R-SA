@@ -51,6 +51,7 @@ flutter:
     - assets/images/plans_3d.png
     - assets/images/bundle_3d.png
     - assets/images/login_3d.png
+    - assets/images/passport_3d.png
     - assets/images/gender_3d.png
     - assets/images/health_3d.png
     - assets/images/backfill_3d.png
