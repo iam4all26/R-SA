@@ -51,14 +51,8 @@ flutter:
     - assets/images/plans_3d.png
     - assets/images/bundle_3d.png
     - assets/images/login_3d.png
-    - assets/images/errorlog_3d.png
-    - assets/images/schemelib_3d.png
-    - assets/images/newpack_3d.png
-    - assets/images/edittopic_3d.png
-    - assets/images/addtopic_3d.png
-    - assets/images/packs_3d.png
-    - assets/images/bulk_3d.png
     - assets/images/success_3d.png
+    - assets/images/errorlog_3d.png
     - assets/images/revenue_3d.png
     - assets/images/coins_3d.png
     - assets/images/sql_3d.png
