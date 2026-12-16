@@ -49,6 +49,9 @@ ThemeData buildTheme(Brightness brightness) {
       filled: true,
       fillColor: light ? Colors.white : scheme.surfaceContainerHighest.withValues(alpha: 0.4),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      // Icons inside every field (left and right) are purple, like Create School.
+      prefixIconColor: WidgetStateColor.resolveWith((st) => st.contains(WidgetState.disabled) ? scheme.onSurface.withValues(alpha: 0.38) : scheme.primary),
+      suffixIconColor: WidgetStateColor.resolveWith((st) => st.contains(WidgetState.disabled) ? scheme.onSurface.withValues(alpha: 0.38) : scheme.primary),
       border: field(border),
       enabledBorder: field(border),
       focusedBorder: field(scheme.primary, 1.8),
