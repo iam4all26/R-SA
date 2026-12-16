@@ -269,11 +269,14 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                         child: Text(_levelName(g['level'].toString()), style: TextStyle(color: _levelColor(g['level'].toString()), fontSize: 11, fontWeight: FontWeight.w700)),
                       ),
                       title: Text((_i(g['new']) > 0 ? 'NEW  ' : '') + g['message'].toString(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
-                      subtitle: Text(
-                        '${_schoolName(g['school_name'], g['school'])}${g['file'] != null ? '  |  ${g['file']}:${g['line']}' : ''}  |  ${_when(g['last'])}',
-                        style: TextStyle(color: cs.outline, fontSize: 11),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 2),
+                          Text(_schoolName(g['school_name'], g['school']) + ((g['school'] != null && g['school'].toString().isNotEmpty && g['school'] != '-' && (g['school_name'] ?? '').toString().isNotEmpty) ? '  (${g['school'].toString().toUpperCase()})' : ''), style: TextStyle(color: cs.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
+                          if (g['file'] != null) Text('${g['file']}:${g['line']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: cs.outline, fontSize: 11)),
+                          Text(_when(g['last']), style: TextStyle(color: cs.outline, fontSize: 11)),
+                        ],
                       ),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -283,7 +286,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                       children: [
                         SelectableText(g['message'].toString(), style: const TextStyle(fontSize: 13)),
                         const SizedBox(height: 8),
-                        Text('First seen ${_when(g['first'])}\nLast seen ${_when(g['last'])}', style: TextStyle(color: cs.outline, fontSize: 12)),
+                        Text('School: ${_schoolName(g['school_name'], g['school'])}\nFirst seen ${_when(g['first'])}\nLast seen ${_when(g['last'])}', style: TextStyle(color: cs.outline, fontSize: 12)),
                         if (g['file'] != null) ...[
                           const SizedBox(height: 6),
                           SelectableText('${g['file']}:${g['line']}', style: const TextStyle(fontFamily: 'monospace', fontSize: 12)),
