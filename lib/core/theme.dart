@@ -37,7 +37,14 @@ ThemeData buildTheme(Brightness brightness) {
     fontFamily: 'Poppins',
     colorScheme: scheme,
     scaffoldBackgroundColor: page,
+    // Every icon in the app is purple unless the screen sets its own colour (white on purple headers, red for delete, etc.).
+    iconTheme: IconThemeData(color: scheme.primary),
+    listTileTheme: ListTileThemeData(iconColor: scheme.primary),
+    expansionTileTheme: ExpansionTileThemeData(iconColor: scheme.primary, collapsedIconColor: scheme.primary),
+    iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: scheme.primary)),
     appBarTheme: AppBarTheme(
+      iconTheme: IconThemeData(color: scheme.primary),
+      actionsIconTheme: IconThemeData(color: scheme.primary),
       centerTitle: false,
       backgroundColor: page,
       foregroundColor: scheme.onSurface,
@@ -96,7 +103,7 @@ ThemeData buildTheme(Brightness brightness) {
       indicatorColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith((states) {
         final on = states.contains(WidgetState.selected);
-        return IconThemeData(size: 26, color: on ? scheme.primary : scheme.onSurfaceVariant);
+        return IconThemeData(size: 26, color: scheme.primary);
       }),
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         final on = states.contains(WidgetState.selected);

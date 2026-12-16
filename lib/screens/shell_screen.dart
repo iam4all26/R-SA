@@ -141,7 +141,7 @@ class _NavBar extends StatelessWidget {
               boxShadow: on ? [BoxShadow(color: kSaPurple.withValues(alpha: 0.35), blurRadius: 10, offset: const Offset(0, 4))] : null,
             ),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(on ? onIcon : icon, size: 21, color: on ? Colors.white : cs.onSurfaceVariant),
+              Icon(on ? onIcon : icon, size: 21, color: on ? Colors.white : cs.primary),
               const SizedBox(height: 2),
               // one line, scaled down if a phone is narrow, so a word is never cut in two
               FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false, style: TextStyle(fontSize: 10, fontWeight: on ? FontWeight.w600 : FontWeight.w500, color: on ? Colors.white : cs.onSurfaceVariant))),
