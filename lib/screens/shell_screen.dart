@@ -23,6 +23,24 @@ class ShellScreen extends ConsumerStatefulWidget {
 
 class _ShellScreenState extends ConsumerState<ShellScreen> {
   int _index = 0;
+  DateTime? _lastBack;
+
+  // Back never leaves the app from another tab: it goes to Home first. On Home, press back twice to exit.
+  void _onBack() {
+    if (_index != 0) {
+      go(0);
+      return;
+    }
+    final now = DateTime.now();
+    if (_lastBack != null && now.difference(_lastBack!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBack = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Press back again to exit'), duration: Duration(seconds: 2)));
+  }
 
   final List<int> _replay = [1, 0, 0, 0]; // bumped each time a tab is opened so its cards animate again
 
@@ -100,7 +118,12 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       RevenueScreen(onBell: () => _showPending(data), alert: pending > 0 || errNew > 0),
       MoreScreen(onOpen: _openItem, onBell: () => _showPending(data), alert: pending > 0 || errNew > 0),
     ];
-    return AnnotatedRegion<SystemUiOverlayStyle>(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
       // the home header is dark purple, so its status bar icons are white; other tabs follow the theme
       // every tab now has a dark purple header, so the status bar icons are white
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
@@ -112,6 +135,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
           onCenter: () => showQuickActions(context, onOpen: _openItem, onPending: _openPending, pending: pending, errors: errNew),
         ),
       ),
+    ),
     );
   }
 }
