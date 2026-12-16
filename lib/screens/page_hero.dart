@@ -47,7 +47,7 @@ class HeroRound extends StatelessWidget {
       );
 }
 
-/// Light / Dark / System switcher in the header. The icon shows the mode in use.
+/// One tap moves to the next mode: Light -> Dark -> System -> Light. The icon shows the mode in use.
 class HeroThemeSwitch extends ConsumerWidget {
   const HeroThemeSwitch({super.key});
 
@@ -55,28 +55,24 @@ class HeroThemeSwitch extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     final icon = switch (mode) { ThemeMode.light => Icons.light_mode_rounded, ThemeMode.dark => Icons.dark_mode_rounded, _ => Icons.brightness_auto_rounded };
-    return PopupMenuButton<ThemeMode>(
-      tooltip: 'Appearance',
-      position: PopupMenuPosition.under,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      onSelected: (m) => ref.read(themeModeProvider.notifier).set(m),
-      itemBuilder: (_) => [
-        for (final o in const [(ThemeMode.light, 'Light', Icons.light_mode_rounded), (ThemeMode.dark, 'Dark', Icons.dark_mode_rounded), (ThemeMode.system, 'System', Icons.brightness_auto_rounded)])
-          PopupMenuItem<ThemeMode>(
-            value: o.$1,
-            child: Row(children: [
-              Icon(o.$3, size: 20, color: mode == o.$1 ? const Color(0xFF5B3BCA) : null),
-              const SizedBox(width: 12),
-              Expanded(child: Text(o.$2, style: TextStyle(fontWeight: mode == o.$1 ? FontWeight.w700 : FontWeight.w400))),
-              if (mode == o.$1) const Icon(Icons.check_rounded, size: 18, color: Color(0xFF5B3BCA)),
-            ]),
-          ),
-      ],
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.13), border: Border.all(color: Colors.white.withValues(alpha: 0.22))),
-        child: Icon(icon, color: Colors.white, size: 19),
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: () {
+        final next = switch (mode) { ThemeMode.light => ThemeMode.dark, ThemeMode.dark => ThemeMode.system, _ => ThemeMode.light };
+        ref.read(themeModeProvider.notifier).set(next);
+        final label = switch (next) { ThemeMode.light => 'Light mode', ThemeMode.dark => 'Dark mode', _ => 'System mode (follows your phone)' };
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(label), duration: const Duration(milliseconds: 1200)));
+      },
+      child: Tooltip(
+        message: 'Change appearance',
+        child: Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.13), border: Border.all(color: Colors.white.withValues(alpha: 0.22))),
+          child: AnimatedSwitcher(duration: const Duration(milliseconds: 200), child: Icon(icon, key: ValueKey(mode), color: Colors.white, size: 19)),
+        ),
       ),
     );
   }

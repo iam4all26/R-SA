@@ -16,7 +16,16 @@ String _when(dynamic t) {
   if (t == null) return '-';
   final d = DateTime.fromMillisecondsSinceEpoch(_i(t) * 1000);
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${two(d.day)} ${_months[d.month - 1]} ${d.year}, ${two(d.hour)}:${two(d.minute)}';
+  final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  return '${two(d.day)} ${_months[d.month - 1]} ${d.year}, $h:${two(d.minute)} ${d.hour < 12 ? 'AM' : 'PM'}';
+}
+
+/// Full school name from the server, falling back to the short tag.
+String _schoolName(dynamic name, dynamic tag) {
+  final n = (name ?? '').toString().trim();
+  if (n.isNotEmpty) return n;
+  final t = (tag ?? '').toString();
+  return (t.isEmpty || t == '-') ? 'Platform' : t.toUpperCase();
 }
 
 String _size(int b) => b >= 1048576 ? '${(b / 1048576).toStringAsFixed(1)} MB' : (b >= 1024 ? '${(b / 1024).round()} KB' : '$b B');
@@ -212,7 +221,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
               for (final s in schools)
                 ChoiceChip(
                   shape: const StadiumBorder(),
-                  label: Text('${s['tag'] == '-' ? 'Platform' : s['tag'].toString().toUpperCase()} (${_i(s['count'])})'),
+                  label: Text('${_schoolName(s['name'], s['tag'])} (${_i(s['count'])})'),
                   selected: _school == s['tag'],
                   avatar: _i(s['fatal']) > 0 ? Icon(Icons.error, size: 16, color: Colors.red.shade400) : null,
                   onSelected: (_) {
@@ -261,7 +270,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                       ),
                       title: Text((_i(g['new']) > 0 ? 'NEW  ' : '') + g['message'].toString(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                       subtitle: Text(
-                        '${g['school'] == null ? 'Platform' : g['school'].toString().toUpperCase()}${g['file'] != null ? '  |  ${g['file']}:${g['line']}' : ''}  |  ${_when(g['last'])}',
+                        '${_schoolName(g['school_name'], g['school'])}${g['file'] != null ? '  |  ${g['file']}:${g['line']}' : ''}  |  ${_when(g['last'])}',
                         style: TextStyle(color: cs.outline, fontSize: 11),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
