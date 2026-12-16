@@ -274,10 +274,10 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                                 }
                               },
                               itemBuilder: (_) => [
-                                const PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                const PopupMenuItem(value: 'link', child: Text('Test download link')),
-                                PopupMenuItem(value: 'toggle', child: Text(r['active'] == true ? 'Withdraw' : 'Make live')),
-                                const PopupMenuItem(value: 'delete', child: Text('Delete', style: TextStyle(color: _red))),
+                                PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 19, color: kSaPurple), const SizedBox(width: 10), Text('Edit')])),
+                                PopupMenuItem(value: 'link', child: Row(children: [Icon(Icons.link_rounded, size: 19, color: kSaPurple), const SizedBox(width: 10), Text('Test download link')])),
+                                PopupMenuItem(value: 'toggle', child: Row(children: [Icon(r['active'] == true ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 19, color: kSaPurple), const SizedBox(width: 10), Text(r['active'] == true ? 'Withdraw' : 'Make live')])),
+                                PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline, size: 19, color: Color(0xFFD33F3F)), const SizedBox(width: 10), Text('Delete', style: const TextStyle(color: Color(0xFFD33F3F)))])),
                               ],
                             ),
                           ]),

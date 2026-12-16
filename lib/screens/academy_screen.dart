@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
 import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
@@ -147,7 +148,7 @@ class _AcademyScreenState extends ConsumerState<AcademyScreen> {
                           title: Text(c['title'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
                           subtitle: Text('${_i(c['videos'])} videos  |  ${c['role_label']}  |  ${c['min_plan']}'),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                            IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _form(d, c)),
+                            IconButton(icon: const Icon(Icons.edit_outlined, color: kSaPurple), onPressed: () => _form(d, c)),
                             IconButton(
                               icon: const Icon(Icons.delete_outline, color: _red),
                               onPressed: () async {
@@ -254,7 +255,7 @@ class AcademyVideosScreen extends ConsumerWidget {
                           subtitle: Text('${v['type'] == 'youtube' ? 'YouTube' : v['type'] == 'upload' ? 'Uploaded file' : 'Direct link'}  |  order ${v['sort_order']}'),
                           trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                             IconButton(
-                              icon: const Icon(Icons.edit_outlined),
+                              icon: const Icon(Icons.edit_outlined, color: kSaPurple),
                               onPressed: () async {
                                 final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => VideoFormScreen(categoryId: categoryId, video: v)));
                                 if (ok == true) ref.invalidate(academyVideosProvider(categoryId));

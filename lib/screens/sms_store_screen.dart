@@ -103,7 +103,7 @@ class SmsStoreScreen extends ConsumerWidget {
                       leading: AccentIcon(Icons.notifications_active_outlined, color: cs.primary),
                       title: const Text('Low balance warning', style: TextStyle(fontWeight: FontWeight.w500)),
                       subtitle: Text(_d(d['low_limit']) > 0 ? 'Warn me when the wallet falls below ${naira(_d(d['low_limit']))}' : 'Off. Tap to set a limit.'),
-                      trailing: const Icon(Icons.edit_outlined),
+                      trailing: const Icon(Icons.edit_outlined, color: kSaPurple),
                       onTap: () => _alertSheet(context, ref, _d(d['low_limit'])),
                     ),
                   ),
@@ -346,7 +346,7 @@ class SmsStoreScreen extends ConsumerWidget {
                         await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/bundles/toggle', body: {'id': b['id']}));
                       },
                     ),
-                    IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () {
+                    IconButton(icon: const Icon(Icons.edit_outlined, color: kSaPurple), onPressed: () {
                       Navigator.pop(c);
                       _bundleForm(context, ref, b, _i(b['sort_order']));
                     }),

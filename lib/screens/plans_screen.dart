@@ -92,8 +92,8 @@ class PlansScreen extends ConsumerWidget {
                                     }
                                   },
                                   itemBuilder: (_) => [
-                                    const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18), SizedBox(width: 10), Text('Edit plan')])),
-                                    PopupMenuItem(value: 'toggle', child: Row(children: [Icon(p['active'] == true ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18), const SizedBox(width: 10), Text(p['active'] == true ? 'Hide plan' : 'Show plan')])),
+                                    const PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 18, color: kSaPurple), SizedBox(width: 10), Text('Edit plan')])),
+                                    PopupMenuItem(value: 'toggle', child: Row(children: [Icon(p['active'] == true ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18, color: kSaPurple), const SizedBox(width: 10), Text(p['active'] == true ? 'Hide plan' : 'Show plan')])),
                                     const PopupMenuItem(value: 'delete', child: Row(children: [Icon(Icons.delete_outline, size: 18, color: Color(0xFFE5484D)), SizedBox(width: 10), Text('Delete plan', style: TextStyle(color: Color(0xFFE5484D)))])),
                                   ],
                                 ),

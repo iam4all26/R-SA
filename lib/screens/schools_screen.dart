@@ -336,9 +336,9 @@ class _SchoolTile extends ConsumerWidget {
                         }
                       },
                       itemBuilder: (_) => [
-                        const PopupMenuItem(value: 'view', child: Row(children: [Icon(Icons.visibility_outlined, size: 19), SizedBox(width: 10), Text('View details')])),
-                        const PopupMenuItem(value: 'open', child: Row(children: [Icon(Icons.open_in_new, size: 19), SizedBox(width: 10), Text('Open portal')])),
-                        const PopupMenuItem(value: 'login', child: Row(children: [Icon(Icons.person_outline, size: 19), SizedBox(width: 10), Text('Login as admin')])),
+                        const PopupMenuItem(value: 'view', child: Row(children: [Icon(Icons.visibility_outlined, size: 19, color: kSaPurple), SizedBox(width: 10), Text('View details')])),
+                        const PopupMenuItem(value: 'open', child: Row(children: [Icon(Icons.open_in_new, size: 19, color: kSaPurple), SizedBox(width: 10), Text('Open portal')])),
+                        const PopupMenuItem(value: 'login', child: Row(children: [Icon(Icons.person_outline, size: 19, color: kSaPurple), SizedBox(width: 10), Text('Login as admin')])),
                         PopupMenuItem(value: 'toggle', child: Row(children: [Icon(s['status'] == 'active' ? Icons.pause_circle_outline : Icons.play_circle_outline, size: 19, color: const Color(0xFFE5484D)), const SizedBox(width: 10), Text(s['status'] == 'active' ? 'Suspend school' : 'Activate school')])),
                       ],
                     ),

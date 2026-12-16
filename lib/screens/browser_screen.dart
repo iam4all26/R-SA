@@ -224,10 +224,10 @@ class _InAppBrowserScreenState extends State<InAppBrowserScreen> {
                       _startEdit();
                     }
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(value: 'copy', child: Text('Copy link')),
-                    PopupMenuItem(value: 'edit', child: Text('Edit address')),
-                    PopupMenuItem(value: 'external', child: Text('Open in phone browser')),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(value: 'copy', child: Row(children: [Icon(Icons.link_rounded, size: 19, color: kSaPurple), const SizedBox(width: 10), Text('Copy link')])),
+                    PopupMenuItem(value: 'edit', child: Row(children: [Icon(Icons.edit_outlined, size: 19, color: kSaPurple), const SizedBox(width: 10), Text('Edit address')])),
+                    PopupMenuItem(value: 'external', child: Row(children: [Icon(Icons.open_in_new_rounded, size: 19, color: kSaPurple), const SizedBox(width: 10), Text('Open in phone browser')])),
                   ],
                 ),
               ]),

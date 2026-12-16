@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/theme.dart';
 import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
@@ -242,7 +243,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
     final color = _colorValues[it['color']] ?? cs.primary;
     final actions = Row(mainAxisSize: MainAxisSize.min, children: [
       _arrows(items, k),
-      IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _form(menu, item: it)),
+      IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined, size: 20, color: kSaPurple), onPressed: () => _form(menu, item: it)),
       IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline, size: 20, color: _red), onPressed: () => _delete(it)),
     ]);
     if (type == 'header') {
@@ -284,7 +285,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
               alignment: Alignment.centerRight,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 _arrows(kids, c),
-                IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined, size: 20), onPressed: () => _form(menu, item: kids[c])),
+                IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.edit_outlined, size: 20, color: kSaPurple), onPressed: () => _form(menu, item: kids[c])),
                 IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline, size: 20, color: _red), onPressed: () => _delete(kids[c])),
               ]),
             ),
