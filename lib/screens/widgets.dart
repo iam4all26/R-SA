@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../core/anim.dart';
+import '../core/theme.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'brand.dart';
@@ -288,7 +289,7 @@ Future<void> copyText(BuildContext context, String text, String message) async {
 }
 
 /// Bottom-sheet list of choices. Returns the chosen key, or null when dismissed.
-Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options, T? selected) {
+Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options, T? selected, {Widget Function(T)? leadingFor}) {
   return showModalBottomSheet<T>(
     context: context,
     showDragHandle: true,
@@ -302,6 +303,7 @@ Future<T?> pickOne<T>(BuildContext context, String title, Map<T, String> options
             child: ListView(shrinkWrap: true, children: [
               for (final e in options.entries)
                 ListTile(
+                  leading: leadingFor == null ? null : leadingFor(e.key),
                   title: Text(e.value, style: e.key == selected ? TextStyle(fontWeight: FontWeight.w500, color: Theme.of(c).colorScheme.primary) : null),
                   selected: e.key == selected,
                   selectedTileColor: Theme.of(c).colorScheme.primary.withValues(alpha: 0.08),
@@ -322,18 +324,19 @@ class PickField<T> extends StatelessWidget {
   final Map<T, String> options;
   final void Function(T) onChanged;
   final String? leadingImage;
-  const PickField({super.key, required this.label, required this.value, required this.options, required this.onChanged, this.leadingImage});
+  final Widget Function(T)? leadingFor;
+  const PickField({super.key, required this.label, required this.value, required this.options, required this.onChanged, this.leadingImage, this.leadingFor});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: () async {
-        final v = await pickOne<T>(context, label, options, value);
+        final v = await pickOne<T>(context, label, options, value, leadingFor: leadingFor);
         if (v != null) onChanged(v);
       },
       child: InputDecorator(
-        decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.keyboard_arrow_down), prefixIcon: leadingImage == null ? null : Padding(padding: const EdgeInsets.all(10), child: Image.asset(leadingImage!, width: 24, height: 24, fit: BoxFit.contain)), prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 24)),
+        decoration: InputDecoration(labelText: label, suffixIcon: const Icon(Icons.keyboard_arrow_down), prefixIcon: (leadingFor != null && value != null) ? Padding(padding: const EdgeInsets.all(10), child: leadingFor!(value as T)) : (leadingImage == null ? null : Padding(padding: const EdgeInsets.all(10), child: Image.asset(leadingImage!, width: 24, height: 24, fit: BoxFit.contain))), prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 24)),
         child: Text(options[value] ?? '-', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
@@ -369,4 +372,23 @@ class SchoolAvatar extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Android / iOS badge used wherever a platform is shown.
+Widget platformIcon(String key, {double size = 24}) {
+  final ios = key == 'ios';
+  return Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(color: ios ? const Color(0xFF1D1D1F) : const Color(0xFF3DDC84), borderRadius: BorderRadius.circular(size * 0.3)),
+    child: Icon(ios ? Icons.apple : Icons.android, size: size * 0.7, color: ios ? Colors.white : const Color(0xFF0B3D20)),
+  );
+}
+
+/// Play Store, App Store or custom-link picture.
+Widget storeIcon(String key, {double size = 24}) {
+  if (key == 'play_store') return Image.asset('assets/images/playstore_3d.png', width: size, height: size, fit: BoxFit.contain);
+  if (key == 'app_store') return Image.asset('assets/images/appstore_3d.png', width: size, height: size, fit: BoxFit.contain);
+  return Tile3D(Icons.link_rounded, color: kSaPurple, size: size);
 }

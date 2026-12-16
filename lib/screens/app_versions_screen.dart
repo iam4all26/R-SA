@@ -65,7 +65,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
             Row(children: [
               Expanded(child: PickField<String>(label: 'App', value: app, options: apps, onChanged: (v) => set(() => app = v))),
               const SizedBox(width: 10),
-              Expanded(child: PickField<String>(label: 'Platform', value: platform, options: platforms, onChanged: (v) => set(() => platform = v))),
+              Expanded(child: PickField<String>(label: 'Platform', value: platform, options: platforms, leadingFor: (k) => platformIcon(k), onChanged: (v) => set(() { platform = v; if (store != 'custom') store = v == 'ios' ? 'app_store' : 'play_store'; }))),
             ]),
             const SizedBox(height: 12),
             Row(children: [
@@ -87,7 +87,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
               child: Text(type == 'force' ? 'Every school and user on a lower build is blocked until they update.' : 'Users on a lower build see an Update / Later prompt.', style: TextStyle(fontSize: 12, color: type == 'force' ? _red : null)),
             ),
             const SizedBox(height: 14),
-            PickField<String>(label: 'Download from', value: store, options: stores, leadingImage: store == 'play_store' ? 'assets/images/playstore_3d.png' : null, onChanged: (v) => set(() => store = v)),
+            PickField<String>(label: 'Download from', value: store, options: stores, leadingFor: (k) => storeIcon(k), onChanged: (v) => set(() => store = v)),
             const SizedBox(height: 12),
             TextField(controller: value, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: store == 'custom' ? 'Custom link' : 'Store details', helperText: hints[store], helperMaxLines: 2)),
             const SizedBox(height: 12),
@@ -119,6 +119,18 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
     }
   }
 
+  Future<void> _clearUsage() async {
+    final choice = await pickOne<String>(context, 'Clear who is using what', {
+      'old': 'Remove old versions only',
+      'all': 'Clear the whole list',
+    }, null, leadingFor: (k) => Icon(k == 'old' ? Icons.layers_clear_rounded : Icons.delete_sweep_rounded));
+    if (choice == null || !mounted) return;
+    final all = choice == 'all';
+    final ok = await confirm(context, all ? 'Clear the whole list?' : 'Remove old versions?', all ? 'Every phone is forgotten for this app and platform. The list fills again as people open the app. No release is changed.' : 'Phones on builds older than the newest one are removed from the list. Phones on the newest build stay. No release is changed.', 'Clear', color: _red);
+    if (!ok) return;
+    await _post('releases/delete', {'usage': choice, 'app': _app, 'platform': _platform});
+  }
+
   Widget _adoption(Map<String, dynamic> d, ColorScheme cs) {
     final all = (d['stats'] as List? ?? const []).map((e) => Map<String, dynamic>.from(e as Map));
     final st = all.firstWhere((x) => x['app'] == _app && x['platform'] == _platform, orElse: () => <String, dynamic>{});
@@ -128,7 +140,15 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Who is using what', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
+          Row(children: [
+            Expanded(child: Text('Who is using what', style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 15))),
+            if (total > 0)
+              TextButton.icon(
+                onPressed: _clearUsage,
+                icon: const Icon(Icons.cleaning_services_rounded, size: 18),
+                label: const Text('Clear'),
+              ),
+          ]),
           const SizedBox(height: 2),
           Text(total == 0 ? 'No phones have checked in yet. Counts appear once people open the updated app.' : '$total phone${total == 1 ? '' : 's'} active in the last 30 days', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
           for (final b in builds)
@@ -188,7 +208,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                   ]),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, children: [
-                    for (final e in platforms.entries) ChoiceChip(label: Text(e.value), selected: _platform == e.key, onSelected: (_) => setState(() => _platform = e.key)),
+                    for (final e in platforms.entries) ChoiceChip(avatar: platformIcon(e.key, size: 20), label: Text(e.value), selected: _platform == e.key, onSelected: (_) => setState(() => _platform = e.key)),
                   ]),
                   const SizedBox(height: 12),
                   Container(
@@ -232,7 +252,7 @@ class _AppVersionsScreenState extends ConsumerState<AppVersionsScreen> {
                                 Wrap(spacing: 6, runSpacing: 6, children: [
                                   StatusChip(r['type'] == 'force' ? 'Force' : 'Optional', r['type'] == 'force' ? _red : _amber),
                                   StatusChip(r['active'] == true ? 'Live' : 'Withdrawn', r['active'] == true ? _green : const Color(0xFF8A8FA3)),
-                                  StatusChip(stores[r['store']] ?? r['store'].toString(), cs.primary),
+                                  Row(mainAxisSize: MainAxisSize.min, children: [storeIcon(r['store'].toString(), size: 22), const SizedBox(width: 6), StatusChip(stores[r['store']] ?? r['store'].toString(), cs.primary)]),
                                 ]),
                                 if (r['message'].toString().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(r['message'].toString(), maxLines: 3, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13))),
                                 Padding(padding: const EdgeInsets.only(top: 6), child: Text('Published ${fmtDate(r['created_at'].toString())}', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant))),

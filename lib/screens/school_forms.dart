@@ -61,6 +61,8 @@ class SchoolInfoScreen extends ConsumerStatefulWidget {
 class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
   late final _username = TextEditingController(text: widget.school['admin_username'].toString());
   late final _session = TextEditingController(text: widget.school['current_session'].toString());
+  late final _email = TextEditingController(text: widget.school['admin_email'].toString());
+  late final _phone = TextEditingController(text: widget.school['admin_phone'].toString());
   late final _motto = TextEditingController(text: widget.school['school_motto'].toString());
   late String _type = _schoolTypes.containsKey(widget.school['school_type'].toString()) ? widget.school['school_type'].toString() : '';
   late String _assess = _assessTypes.containsKey(widget.school['assessment_type'].toString()) ? widget.school['assessment_type'].toString() : 'Test + Exam';
@@ -84,6 +86,8 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
       'school_type': _type,
       'assessment_type': _assess,
       'admin_username': _username.text.trim(),
+      'admin_email': _email.text.trim(),
+      'admin_phone': _phone.text.trim(),
       'current_session': _session.text.trim(),
       'school_motto': _motto.text.trim(),
     });
@@ -131,6 +135,8 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
       child: HeroScaffold(
         title: 'School Information',
         subtitle: 'Profile, logo and contact details',
+        image: 'assets/images/schoolinfo_3d.png',
+        imageWidth: 150,
         child: ListView(
           padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
           children: [
@@ -139,7 +145,7 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
             const SizedBox(height: 10),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(minimumSize: const Size(96, 42), foregroundColor: kSaPurple, side: const BorderSide(color: kSaPurple), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(96, 42), shape: const StadiumBorder(), foregroundColor: kSaPurple, side: const BorderSide(color: kSaPurple), textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
                 onPressed: _busy ? null : _pickLogo,
                 icon: const Icon(Icons.image_outlined, size: 18),
                 label: const Text('Change logo'),
@@ -159,13 +165,19 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
               ],
             ]),
             const SizedBox(height: 18),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8, left: 2),
+              child: Row(children: [
+                Tile3D(Icons.info_outline_rounded, color: kSaPurple, size: 34),
+                SizedBox(width: 10),
+                Text('Basic Details', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+              ]),
+            ),
             AppCard(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 child: Column(children: [
                   _ReadRow(Icons.apartment_rounded, 'School name', s['name'].toString()),
-                  _ReadRow(Icons.mail_outline_rounded, 'Admin email', s['admin_email'].toString()),
-                  _ReadRow(Icons.phone_outlined, 'Admin phone', s['admin_phone'].toString()),
                   _ReadRow(Icons.event_outlined, 'Created', fmtDate(s['created_at'].toString()), last: true),
                 ]),
               ),
@@ -175,13 +187,17 @@ class _SchoolInfoScreenState extends ConsumerState<SchoolInfoScreen> {
             const SizedBox(height: 12),
             PickField<String>(label: 'Assessment type', value: _assess, options: _assessTypes, onChanged: (v) => setState(() { _assess = v; _dirty = true; })),
             const SizedBox(height: 12),
+            TextField(controller: _email, keyboardType: TextInputType.emailAddress, autocorrect: false, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Owner email', prefixIcon: Icon(Icons.mail_outline_rounded, size: 20))),
+            const SizedBox(height: 12),
+            TextField(controller: _phone, keyboardType: TextInputType.phone, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Owner phone number', hintText: 'e.g. 08012345678', prefixIcon: Icon(Icons.phone_outlined, size: 20))),
+            const SizedBox(height: 12),
             TextField(controller: _username, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Admin username', hintText: 'e.g. admin', prefixIcon: Icon(Icons.person_outline_rounded, size: 20))),
             const SizedBox(height: 12),
             TextField(controller: _session, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'Current session', hintText: 'e.g. 2025/2026', prefixIcon: Icon(Icons.settings_outlined, size: 20))),
             const SizedBox(height: 12),
             TextField(controller: _motto, onChanged: (_) => setState(() => _dirty = true), decoration: const InputDecoration(labelText: 'School motto', prefixIcon: Icon(Icons.format_quote_rounded, size: 20))),
             const SizedBox(height: 8),
-            Text('Admin email and phone are set by the school and cannot be changed here.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+            Text('Owner email and phone are the contact details kept by Recordly (used for messages and SMS). They do not change the school\'s own login.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
             const SizedBox(height: 18),
             GradButton(label: 'Save changes', icon: Icons.save_outlined, busy: _busy, onPressed: _dirty ? _save : null),
           ],
