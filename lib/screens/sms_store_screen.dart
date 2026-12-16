@@ -86,6 +86,27 @@ class SmsStoreScreen extends ConsumerWidget {
                       ),
                     ]),
                   ),
+                  if (d['low'] == true)
+                    Container(
+                      margin: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(color: const Color(0xFFE5484D).withValues(alpha: 0.14), borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFFE5484D))),
+                      child: Row(children: [
+                        const Icon(Icons.warning_amber_rounded, color: Color(0xFFE5484D)),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text('Your 80kobosms balance (${naira(_d(d['wallet']))}) is below your limit of ${naira(_d(d['low_limit']))}. Top up soon so schools can keep sending SMS.', style: const TextStyle(fontSize: 13))),
+                      ]),
+                    ),
+                  const SizedBox(height: 12),
+                  AppCard(
+                    child: ListTile(
+                      leading: AccentIcon(Icons.notifications_active_outlined, color: cs.primary),
+                      title: const Text('Low balance warning', style: TextStyle(fontWeight: FontWeight.w500)),
+                      subtitle: Text(_d(d['low_limit']) > 0 ? 'Warn me when the wallet falls below ${naira(_d(d['low_limit']))}' : 'Off. Tap to set a limit.'),
+                      trailing: const Icon(Icons.edit_outlined),
+                      onTap: () => _alertSheet(context, ref, _d(d['low_limit'])),
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   Row(children: [
                     Expanded(child: _Tile(icon: Icons.add_circle_outline, label: 'Add Credit', onTap: () => _addCredit(context, ref, schools))),
@@ -123,6 +144,40 @@ class SmsStoreScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _alertSheet(BuildContext context, WidgetRef ref, double current) async {
+    final c0 = TextEditingController(text: current > 0 ? current.toStringAsFixed(current == current.roundToDouble() ? 0 : 2) : '');
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.of(c).viewInsets.bottom + 20),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Low balance warning', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+          const SizedBox(height: 4),
+          const Text('You get a red warning here and on the Overview when your 80kobosms wallet falls below this amount. Enter 0 to turn it off.', style: TextStyle(fontSize: 13)),
+          const SizedBox(height: 14),
+          TextField(controller: c0, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Warn me below (same amount as Wallet Balance)')),
+          const SizedBox(height: 16),
+          GradButton(
+            label: 'Save',
+            icon: Icons.check,
+            onPressed: () async {
+              final v = double.tryParse(c0.text.trim());
+              if (v == null || v < 0) {
+                await showMessage(c, 'Check the amount', 'Enter a number, or 0 to turn the warning off.');
+                return;
+              }
+              if (c.mounted) Navigator.pop(c);
+              if (context.mounted) await _run(context, ref, () => ref.read(sessionProvider.notifier).call('POST', 'sms/alert', body: {'low_limit': v}));
+            },
+          ),
+        ]),
+      ),
+    );
+    c0.dispose();
   }
 
   Future<void> _addCredit(BuildContext context, WidgetRef ref, List<Map<String, dynamic>> schools) async {
