@@ -130,7 +130,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
           HeroHeader(
             image: 'assets/images/school_3d.png',
             imageWidth: 125,
-            actions: [HeroRound(Icons.search_rounded, onTap: widget.onSearch), HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell, dot: widget.alert), HeroAvatar(name)],
+            actions: [HeroRound(Icons.search_rounded, onTap: widget.onSearch), HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell, dot: widget.alert), const HeroThemeSwitch()],
             text: const HeroTitle('Manage Schools', 'All registered schools on the platform'),
           ),
           Padding(

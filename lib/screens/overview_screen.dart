@@ -109,7 +109,7 @@ class _Header extends StatelessWidget {
     return HeroHeader(
       image: 'assets/images/hero_3d.png',
       height: 112,
-      actions: [HeroRound(Icons.search_rounded, onTap: onSearch), HeroRound(Icons.notifications_none_rounded, onTap: onBell, dot: alert), HeroAvatar(name)],
+      actions: [HeroRound(Icons.search_rounded, onTap: onSearch), HeroRound(Icons.notifications_none_rounded, onTap: onBell, dot: alert), const HeroThemeSwitch()],
       text: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(greeting, style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.15)),
         FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(titleCase(name), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700, height: 1.2))),
