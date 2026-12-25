@@ -18,6 +18,13 @@ dependencies:
   cached_network_image: ^3.4.1
   file_picker: ^8.1.4
 
+# The build adds flutter_launcher_icons itself. The published package no longer resolves next to the newest
+# Flutter packages (pub fell back to 0.9.3, which cannot run), so this points it at a tiny local copy
+# (tool/flutter_launcher_icons) that writes the Android icons from assets/icon/app_icon.png.
+dependency_overrides:
+  flutter_launcher_icons:
+    path: tool/flutter_launcher_icons
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

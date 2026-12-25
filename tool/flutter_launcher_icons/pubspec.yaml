@@ -1,0 +1,10 @@
+name: flutter_launcher_icons
+description: Local stand-in for the flutter_launcher_icons tool. It only writes the five Android launcher icon sizes from the image named in flutter_launcher_icons.yaml (default assets/icon/app_icon.png), so the build does not depend on the published package, which no longer resolves next to the newest Flutter packages.
+version: 0.0.1
+publish_to: 'none'
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  image: ^3.3.0
