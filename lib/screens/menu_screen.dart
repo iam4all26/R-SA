@@ -202,6 +202,26 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
                   ]),
                 ),
               ),
+              const SizedBox(height: 12),
+              AppCard(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    const Text('Menu items not in the database', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+                    const SizedBox(height: 4),
+                    Text('Compares the menu file schools read with the database and lists items that were added to the file by hand. You choose which ones to save. Items you add by hand are lost the next time the menu is changed here, so check this first.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
+                    const SizedBox(height: 12),
+                    GradButton(
+                      label: 'Check Menu File',
+                      icon: Icons.fact_check_outlined,
+                      onPressed: () async {
+                        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MenuUnsavedScreen()));
+                        ref.invalidate(menuProvider(_role));
+                      },
+                    ),
+                  ]),
+                ),
+              ),
             ] else ...[
               SizedBox(
                 height: 44,
@@ -310,6 +330,154 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
         Align(alignment: Alignment.centerRight, child: actions),
         const SizedBox(height: 2),
       ]),
+    );
+  }
+}
+
+
+/// Lists menu items that exist in the cached menu file (or a saved copy of it) but not in the database, and saves the chosen ones.
+class MenuUnsavedScreen extends ConsumerStatefulWidget {
+  const MenuUnsavedScreen({super.key});
+
+  @override
+  ConsumerState<MenuUnsavedScreen> createState() => _MenuUnsavedScreenState();
+}
+
+class _MenuUnsavedScreenState extends ConsumerState<MenuUnsavedScreen> {
+  String _source = '';
+  bool _loading = true, _saving = false;
+  String? _error;
+  List<Map<String, dynamic>> _items = [];
+  List<Map<String, dynamic>> _sources = [];
+  final Set<String> _picked = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'menu', query: {'unsaved': '1', 'source': _source}) as Map);
+      _items = [for (final e in (d['items'] as List)) Map<String, dynamic>.from(e as Map)];
+      _sources = [for (final e in (d['sources'] as List)) Map<String, dynamic>.from(e as Map)];
+      _picked
+        ..clear()
+        ..addAll(_items.map((e) => e['key'].toString()));
+    } on ApiException catch (e) {
+      _error = e.message;
+    } catch (_) {
+      _error = 'Could not read the menu file.';
+    }
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _save() async {
+    if (_picked.isEmpty) return;
+    final ok = await confirm(context, 'Save ${_picked.length} item(s)?', 'They are added to the database and the live menu is rebuilt from it, so schools keep seeing them.', 'Save');
+    if (!ok) return;
+    setState(() => _saving = true);
+    try {
+      final d = await ref.read(sessionProvider.notifier).call('POST', 'menu/save', body: {'import': _picked.toList(), 'source': _source}, timeout: const Duration(seconds: 40));
+      if (mounted && d is Map && d['message'] != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(d['message'].toString())));
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) await showMessage(context, 'Not saved', e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  String _what(Map<String, dynamic> it) {
+    switch (it['kind']) {
+      case 'child':
+        return 'Link inside "${it['parent_label']}"';
+      case 'dropdown':
+        return 'Dropdown with ${(it['children'] as List).length} link(s)';
+      case 'header':
+        return 'Section heading';
+      default:
+        return 'Link';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final roles = <String>[];
+    for (final it in _items) {
+      if (!roles.contains(it['role'])) roles.add(it['role'].toString());
+    }
+    return HeroScaffold(
+      title: 'Menu File Check',
+      subtitle: 'Items in the menu file but not in the database',
+      image: 'assets/images/menu_3d.png',
+      child: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                if (_sources.length > 1)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: PickField<String>(
+                      label: 'Read from',
+                      value: _sources.any((e) => e['id'] == _source) ? _source : '',
+                      options: {for (final e in _sources) e['id'].toString(): e['label'].toString()},
+                      onChanged: (v) {
+                        _source = v;
+                        _load();
+                      },
+                    ),
+                  ),
+                if (_error != null)
+                  ErrorBox(_error!, onRetry: _load)
+                else if (_items.isEmpty)
+                  AppCard(
+                    child: Padding(
+                      padding: const EdgeInsets.all(28),
+                      child: Column(children: [
+                        const Icon(Icons.check_circle_outline, size: 44, color: Color(0xFF1E9E6A)),
+                        const SizedBox(height: 10),
+                        const Text('Everything is in the database', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                        const SizedBox(height: 4),
+                        Text(_source.isEmpty ? 'The menu file has nothing the database is missing.' : 'This saved copy has nothing the database is missing.', textAlign: TextAlign.center, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
+                      ]),
+                    ),
+                  )
+                else ...[
+                  Row(children: [
+                    Expanded(child: Text('${_items.length} item(s) found', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15))),
+                    TextButton(onPressed: () => setState(() => _picked.addAll(_items.map((e) => e['key'].toString()))), child: const Text('Select all')),
+                    TextButton(onPressed: () => setState(_picked.clear), child: const Text('Clear')),
+                  ]),
+                  for (final r in roles) ...[
+                    Padding(padding: const EdgeInsets.fromLTRB(2, 10, 0, 6), child: Text(_roleName(r), style: TextStyle(fontWeight: FontWeight.w700, color: cs.primary))),
+                    for (final it in _items.where((e) => e['role'] == r))
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: AppCard(
+                          child: CheckboxListTile(
+                            value: _picked.contains(it['key'].toString()),
+                            onChanged: (v) => setState(() => v == true ? _picked.add(it['key'].toString()) : _picked.remove(it['key'].toString())),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            title: Text(it['label'].toString().isEmpty ? '(no label)' : it['label'].toString(), style: const TextStyle(fontWeight: FontWeight.w500)),
+                            subtitle: Text([_what(it), if (it['url'].toString().isNotEmpty) it['url'].toString(), if (it['kind'] == 'dropdown') (it['children'] as List).map((c) => (c as Map)['label']).join(', ')].join('\n'), style: const TextStyle(fontSize: 12)),
+                            isThreeLine: true,
+                          ),
+                        ),
+                      ),
+                  ],
+                  const SizedBox(height: 12),
+                  GradButton(label: 'Save ${_picked.length} to Database', icon: Icons.save_outlined, busy: _saving, onPressed: _picked.isEmpty ? null : _save),
+                ],
+              ],
+            ),
     );
   }
 }
