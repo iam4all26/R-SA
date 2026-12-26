@@ -69,6 +69,12 @@ Widget _dialogIcon(IconData icon, {Color? a, Color? b}) => Container(
 /// One-time sign-in link into the school's admin account.
 Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynamic> school) async {
   final name = school['name'].toString();
+  // staff must say why; the reason is kept in the activity log with their name, the time and the school
+  String? reason;
+  if (!ref.read(isOwnerProvider)) {
+    reason = await askReason(context, 'Why do you need to open $name as its admin?');
+    if (reason == null || !context.mounted) return;
+  }
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => Dialog(
@@ -122,7 +128,7 @@ Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynam
   );
   try {
     final results = await Future.wait<dynamic>([
-      ref.read(sessionProvider.notifier).call('POST', 'schools/support_link', body: {'id': school['id']}),
+      ref.read(sessionProvider.notifier).call('POST', 'schools/support_link', body: {'id': school['id'], if (reason != null) 'reason': reason}),
       Future<void>.delayed(const Duration(milliseconds: 1100)),
     ]);
     nav.pop();
@@ -184,4 +190,32 @@ Future<void> loginAsAdmin(BuildContext context, WidgetRef ref, Map<String, dynam
     nav.pop();
     if (context.mounted) await showMessage(context, 'Not done', 'Something went wrong. Please try again.');
   }
+}
+
+
+/// Asks for a short reason (at least 10 characters). Returns null if cancelled.
+Future<String?> askReason(BuildContext context, String question) {
+  final ctl = TextEditingController();
+  return showDialog<String>(
+    context: context,
+    builder: (c) => StatefulBuilder(
+      builder: (c, setS) {
+        final ok = ctl.text.trim().length >= 10;
+        return AlertDialog(
+          title: const Text('Reason required'),
+          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(question, style: const TextStyle(fontSize: 13)),
+            const SizedBox(height: 10),
+            TextField(controller: ctl, autofocus: true, maxLines: 3, maxLength: 300, onChanged: (_) => setS(() {}), decoration: const InputDecoration(hintText: 'For example: parent cannot see results, ticket 123')),
+            const SizedBox(height: 4),
+            Text('Your name, the time, this school and your reason are saved in the activity log.', style: TextStyle(fontSize: 11.5, color: Theme.of(c).colorScheme.onSurfaceVariant)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
+            FilledButton(onPressed: ok ? () => Navigator.pop(c, ctl.text.trim()) : null, child: const Text('Continue')),
+          ],
+        );
+      },
+    ),
+  );
 }

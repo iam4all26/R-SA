@@ -7,6 +7,7 @@ import 'core/theme_mode.dart';
 import 'screens/login_screen.dart';
 import 'screens/shell_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/support_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,9 +39,10 @@ class _SaAppState extends ConsumerState<SaApp> {
   @override
   Widget build(BuildContext context) {
     final phase = ref.watch(sessionProvider.select((s) => s.phase));
+    final isOwner = ref.watch(isOwnerProvider);
     final Widget home = (!_splashDone || phase == Phase.loading)
         ? const SplashScreen()
-        : (phase == Phase.signedOut ? const LoginScreen() : const ShellScreen());
+        : (phase == Phase.signedOut ? const LoginScreen() : (isOwner ? const ShellScreen() : const SupportShell()));
     return MaterialApp(
       title: 'R-SA',
       debugShowCheckedModeBanner: false,

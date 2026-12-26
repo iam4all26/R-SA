@@ -14,11 +14,11 @@ import 'widgets.dart';
 int _i(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
 
 class SchoolsScreen extends ConsumerStatefulWidget {
-  final VoidCallback onAdd;
-  final VoidCallback onBell;
-  final VoidCallback onSearch;
+  final VoidCallback? onAdd; // null: no Add School button (staff)
+  final VoidCallback? onBell;
+  final VoidCallback? onSearch;
   final bool alert;
-  const SchoolsScreen({super.key, required this.onAdd, required this.onBell, required this.onSearch, this.alert = false});
+  const SchoolsScreen({super.key, this.onAdd, this.onBell, this.onSearch, this.alert = false});
 
   @override
   ConsumerState<SchoolsScreen> createState() => _SchoolsScreenState();
@@ -130,7 +130,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
           HeroHeader(
             image: 'assets/images/school_3d.png',
             imageWidth: 125,
-            actions: [HeroRound(Icons.search_rounded, onTap: widget.onSearch), HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell, dot: widget.alert), const HeroThemeSwitch()],
+            actions: [if (widget.onSearch != null) HeroRound(Icons.search_rounded, onTap: widget.onSearch!), if (widget.onBell != null) HeroRound(Icons.notifications_none_rounded, onTap: widget.onBell!, dot: widget.alert), const HeroThemeSwitch()],
             text: const HeroTitle('Manage Schools', 'All registered schools on the platform'),
           ),
           Padding(
@@ -169,6 +169,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
                     ),
                   ),
                 ),
+                if (widget.onAdd != null) ...[
                 const SizedBox(width: 10),
                 Material(
                   color: Colors.transparent,
@@ -192,6 +193,7 @@ class _SchoolsScreenState extends ConsumerState<SchoolsScreen> {
                     ),
                   ),
                 ),
+                ],
               ]),
               const SizedBox(height: 12),
               SizedBox(

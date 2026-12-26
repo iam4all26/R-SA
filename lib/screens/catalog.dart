@@ -25,6 +25,10 @@ const Map<String, List<SaItem>> saGroups = {
     SaItem('Recordly Academy', 'Training videos and tutorials', Icons.smart_display_outlined),
     SaItem('Global Scheme Library', 'Curriculum and scheme of work', Icons.menu_book_outlined),
   ],
+  'Team & Security': [
+    SaItem('Staff Accounts', 'Customer support and other team roles', Icons.support_agent_outlined),
+    SaItem('Activity Log', 'Who did what, when, where, why and how', Icons.fact_check_outlined),
+  ],
   'System Control': [
     SaItem('Global Menu Editor', 'Manage system menu for schools', Icons.list_alt_outlined),
     SaItem('Gender Dictionary', 'Standard gender terms and mapping', Icons.groups_outlined),

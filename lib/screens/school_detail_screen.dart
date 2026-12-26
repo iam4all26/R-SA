@@ -3,6 +3,7 @@ import '../core/anim.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api.dart';
 import '../core/data.dart';
+import '../core/session.dart';
 import '../core/theme.dart';
 import 'brand.dart';
 import 'page_hero.dart';
@@ -20,6 +21,7 @@ class SchoolDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(schoolDetailProvider(id));
     final cs = Theme.of(context).colorScheme;
+    final owner = ref.watch(isOwnerProvider);
     return HeroScaffold(
       title: 'School Details',
       subtitle: 'Manage this school',
@@ -99,13 +101,13 @@ class SchoolDetailScreen extends ConsumerWidget {
                     ),
                   ]),
                   const SizedBox(height: 16),
-                  menu(Icons.description_rounded, kSaPurple, 'School Information', 'Profile, logo and contact details', () => go(SchoolInfoScreen(school: s))),
-                  menu(Icons.layers_rounded, const Color(0xFF7B52EE), 'Subscription & Payment', 'Plan, status and payment history',
+                  if (owner) menu(Icons.description_rounded, kSaPurple, 'School Information', 'Profile, logo and contact details', () => go(SchoolInfoScreen(school: s))),
+                  if (owner) menu(Icons.layers_rounded, const Color(0xFF7B52EE), 'Subscription & Payment', 'Plan, status and payment history',
                       () => go(SubscriptionScreen(school: s, plans: (d['plans'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList(), history: (d['history'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList()))),
                   menu(Icons.vpn_key_rounded, const Color(0xFF2F6FDB), 'Support & Access', 'Login link, school address and welcome message', () => go(SupportScreen(school: s))),
-                  menu(Icons.settings_rounded, const Color(0xFF8A5CF6), 'School Settings', 'Menu, features and configurations', () => go(const MenuEditorScreen())),
+                  if (owner) menu(Icons.settings_rounded, const Color(0xFF8A5CF6), 'School Settings', 'Menu, features and configurations', () => go(const MenuEditorScreen())),
                   const SizedBox(height: 6),
-                  OutlinedButton.icon(
+                  if (owner) OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: active ? const Color(0xFFE5484D) : const Color(0xFF1E9E6A),
                       side: BorderSide(color: (active ? const Color(0xFFE5484D) : const Color(0xFF1E9E6A)).withValues(alpha: 0.6)),

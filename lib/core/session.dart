@@ -11,13 +11,17 @@ enum Phase { loading, signedOut, ready }
 class Session {
   final Phase phase;
   final String name;
-  const Session(this.phase, [this.name = '']);
+  final String role; // 'owner' or a staff role such as 'support'
+  final bool mustChange; // staff must set a new password before anything else
+  const Session(this.phase, [this.name = '', this.role = 'owner', this.mustChange = false]);
+  bool get isOwner => role == 'owner';
 }
 
 /// Holds the sign-in token and every call to the API. A 401 signs the user out.
 class SessionController extends Notifier<Session> {
   static const _kToken = 'sa_token_v1';
   static const _kName = 'sa_name_v1';
+  static const _kRole = 'sa_role_v1';
   final _secure = const FlutterSecureStorage();
   final _api = ApiClient();
   String? _token;
@@ -35,8 +39,25 @@ class SessionController extends Notifier<Session> {
       _token = null;
     }
     final name = ref.read(prefsProvider).getString(_kName) ?? '';
-    state = _token == null ? const Session(Phase.signedOut) : Session(Phase.ready, name);
+    final role = ref.read(prefsProvider).getString(_kRole) ?? 'owner';
+    state = _token == null ? const Session(Phase.signedOut) : Session(Phase.ready, name, role);
+    if (_token != null) refreshMe();
   }
+
+  /// Asks the server who this is now (role and forced password change). Failures keep what is stored.
+  Future<void> refreshMe() async {
+    try {
+      final d = Map<String, dynamic>.from(await call('GET', 'me') as Map);
+      final role = (d['role'] ?? 'owner').toString();
+      final name = ((d['admin'] as Map)['name'] ?? state.name).toString();
+      await ref.read(prefsProvider).setString(_kRole, role);
+      await ref.read(prefsProvider).setString(_kName, name);
+      state = Session(Phase.ready, name, role, d['must_change_password'] == true);
+    } catch (_) {}
+  }
+
+  /// Staff changed their password: the forced-change screen can close.
+  void passwordChanged() => state = Session(state.phase, state.name, state.role, false);
 
   Future<void> login(String loginId, String password) async {
     final d = Map<String, dynamic>.from(await _api.request('POST', 'auth/login',
@@ -44,8 +65,10 @@ class SessionController extends Notifier<Session> {
     _token = d['token'] as String;
     final name = ((d['admin'] as Map)['name'] ?? '').toString();
     await _secure.write(key: _kToken, value: _token);
+    final role = (d['role'] ?? 'owner').toString();
     await ref.read(prefsProvider).setString(_kName, name);
-    state = Session(Phase.ready, name);
+    await ref.read(prefsProvider).setString(_kRole, role);
+    state = Session(Phase.ready, name, role, d['must_change_password'] == true);
   }
 
   Future<void> logout() async {
@@ -78,3 +101,6 @@ class SessionController extends Notifier<Session> {
 }
 
 final sessionProvider = NotifierProvider<SessionController, Session>(SessionController.new);
+
+/// True when the signed-in user is the owner (a full Super Admin).
+final isOwnerProvider = Provider<bool>((ref) => ref.watch(sessionProvider.select((s) => s.role)) == 'owner');

@@ -305,6 +305,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
                   ),
                 ),
               ),
+            if (ref.watch(isOwnerProvider)) ...[
             const SizedBox(height: 14),
             OutlinedButton.icon(
               onPressed: _busy ? null : _delete,
@@ -314,6 +315,7 @@ class _ErrorLogScreenState extends ConsumerState<ErrorLogScreen> {
             ),
             const SizedBox(height: 6),
             Text('Delete it after the errors are fixed. A new file starts at the next error.', style: TextStyle(color: cs.outline, fontSize: 12)),
+            ],
           ],
         ]),
       ),
