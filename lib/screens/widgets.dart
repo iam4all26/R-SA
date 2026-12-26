@@ -392,3 +392,62 @@ Widget storeIcon(String key, {double size = 24}) {
   if (key == 'app_store') return Image.asset('assets/images/appstore_3d.png', width: size, height: size, fit: BoxFit.contain);
   return Tile3D(Icons.link_rounded, color: kSaPurple, size: size);
 }
+
+/// Password box with a show/hide eye and a "123 / ABC" key to switch between the number pad and the full keyboard
+/// (temporary passwords are letters and numbers; older passwords may be numbers only).
+class PasswordField extends StatefulWidget {
+  final TextEditingController controller;
+  final String hint;
+  final IconData icon;
+  final ValueChanged<String>? onSubmitted;
+  final TextInputAction? action;
+  const PasswordField({super.key, required this.controller, required this.hint, this.icon = Icons.lock_outline, this.onSubmitted, this.action});
+
+  @override
+  State<PasswordField> createState() => _PasswordFieldState();
+}
+
+class _PasswordFieldState extends State<PasswordField> {
+  bool _hide = true;
+  bool _numeric = false;
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _switchKeys() {
+    setState(() => _numeric = !_numeric);
+    // reopen the keyboard so the phone shows the new layout straight away
+    _focus.unfocus();
+    Future<void>.delayed(const Duration(milliseconds: 60), () {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+        controller: widget.controller,
+        focusNode: _focus,
+        obscureText: _hide,
+        autocorrect: false,
+        enableSuggestions: false,
+        textInputAction: widget.action,
+        keyboardType: _numeric ? TextInputType.number : TextInputType.visiblePassword,
+        onSubmitted: widget.onSubmitted,
+        decoration: InputDecoration(
+          hintText: widget.hint,
+          prefixIcon: Icon(widget.icon),
+          suffixIcon: Row(mainAxisSize: MainAxisSize.min, children: [
+            TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(40, 36), padding: const EdgeInsets.symmetric(horizontal: 6)),
+              onPressed: _switchKeys,
+              child: Text(_numeric ? 'ABC' : '123', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+            ),
+            IconButton(icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined), onPressed: () => setState(() => _hide = !_hide)),
+          ]),
+        ),
+      );
+}

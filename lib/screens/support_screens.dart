@@ -227,11 +227,11 @@ class _ChangePasswordState extends ConsumerState<ChangePasswordScreen> {
       children: [
         if (widget.forced)
           Padding(padding: const EdgeInsets.only(bottom: 14), child: Text('You signed in with a temporary password. Choose your own to continue.', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant))),
-        TextField(controller: _cur, obscureText: true, decoration: const InputDecoration(labelText: 'Current password', prefixIcon: Icon(Icons.lock_outline))),
+        PasswordField(controller: _cur, hint: 'Current password'),
         const SizedBox(height: 12),
-        TextField(controller: _new, obscureText: true, decoration: const InputDecoration(labelText: 'New password (8+ characters)', prefixIcon: Icon(Icons.lock_reset))),
+        PasswordField(controller: _new, hint: 'New password (8+ characters)', icon: Icons.lock_reset),
         const SizedBox(height: 12),
-        TextField(controller: _again, obscureText: true, decoration: const InputDecoration(labelText: 'New password again', prefixIcon: Icon(Icons.lock_reset))),
+        PasswordField(controller: _again, hint: 'New password again', icon: Icons.lock_reset),
         if (_error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_error!, style: TextStyle(color: Colors.red.shade600))),
         const SizedBox(height: 18),
         GradButton(label: _busy ? 'Saving...' : 'Change Password', icon: Icons.check, busy: _busy, onPressed: _save),

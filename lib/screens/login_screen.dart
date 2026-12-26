@@ -17,7 +17,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _id = TextEditingController();
   final _pw = TextEditingController();
-  bool _hide = true;
   bool _busy = false;
   String? _error;
 
@@ -93,19 +92,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     decoration: const InputDecoration(hintText: 'Username or Email', prefixIcon: Icon(Icons.person_outline)),
                   ),
                   const SizedBox(height: 12),
-                  TextField(
-                    controller: _pw,
-                    obscureText: _hide,
-                    onSubmitted: (_) => _submit(),
-                    decoration: InputDecoration(
-                      hintText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline),
-                      suffixIcon: IconButton(
-                        icon: Icon(_hide ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-                        onPressed: () => setState(() => _hide = !_hide),
-                      ),
-                    ),
-                  ),
+                  PasswordField(controller: _pw, hint: 'Password', onSubmitted: (_) => _submit()),
                   if (_error != null) ...[const SizedBox(height: 14), ErrorBox(_error!)],
                   const SizedBox(height: 18),
                   GradButton(label: _busy ? 'Signing in...' : 'Sign In', icon: Icons.arrow_forward, busy: _busy, onPressed: _submit),
