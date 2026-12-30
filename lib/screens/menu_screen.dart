@@ -58,6 +58,48 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
     }
   }
 
+  /// Shows what a rebuild will add (items in the database that the live menu file does not have yet), then rebuilds on confirm.
+  Future<void> _rebuild() async {
+    setState(() => _busy = true);
+    var text = '';
+    try {
+      final d = await ref.read(sessionProvider.notifier).call('GET', 'menu', query: {'pending': 1}, timeout: const Duration(seconds: 40));
+      final items = (d is Map && d['items'] is List) ? (d['items'] as List) : const [];
+      if (d is Map && d['readable'] == false) {
+        text = 'The current live menu file could not be read, so the list of new items cannot be shown. You can still rebuild.';
+      } else if (items.isEmpty) {
+        text = 'Nothing new: every item in the database is already in the live menu.';
+      } else {
+        final lines = <String>[];
+        for (final it in items.take(60)) {
+          final m = Map<String, dynamic>.from(it as Map);
+          final role = m['role'].toString().replaceAll('_', ' ');
+          final kind = m['kind'].toString();
+          final extra = kind == 'child' ? ' (inside ${m['parent']})' : (kind == 'link' ? '' : ' ($kind)');
+          lines.add('$role: ${m['label']}$extra');
+        }
+        text = '${items.length} item(s) will be added to the live menu:\n\n${lines.join('\n')}${items.length > 60 ? '\n...and ${items.length - 60} more' : ''}';
+      }
+    } on ApiException catch (e) {
+      text = 'Could not check what will be added (${e.message}). You can still rebuild.';
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Rebuild the live menu?'),
+        content: SizedBox(width: double.maxFinite, child: SingleChildScrollView(child: Text(text))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(110, 44)), onPressed: () => Navigator.pop(c, true), child: const Text('Rebuild now')),
+        ],
+      ),
+    );
+    if (ok == true) await _post('menu/rebuild', {});
+  }
+
   /// Moves one item up or down among its siblings and saves the new order for all of them.
   Future<void> _move(List<Map<String, dynamic>> siblings, int index, int delta) async {
     final to = index + delta;
@@ -198,7 +240,7 @@ class _MenuEditorScreenState extends ConsumerState<MenuEditorScreen> {
                     const SizedBox(height: 4),
                     Text('Every school reads its menu from a saved file that is updated automatically after each change. Use this if a school still shows an old menu.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13)),
                     const SizedBox(height: 12),
-                    GradButton(label: 'Rebuild Now', icon: Icons.refresh, busy: _busy, onPressed: () => _post('menu/rebuild', {})),
+                    GradButton(label: 'Rebuild Now', icon: Icons.refresh, busy: _busy, onPressed: _rebuild),
                   ]),
                 ),
               ),

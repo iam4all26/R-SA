@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -445,6 +446,167 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
               onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => WelcomeScreen(schoolId: _i(widget.school['id'])))),
             ),
           ),
+          const SectionTitle('Renewal reminder'),
+          AppCard(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+              leading: const Tile3D(Icons.notifications_active_rounded, color: Color(0xFFE08A00), size: 38),
+              title: const Text('Renewal reminder', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+              subtitle: const Text('A polite message that follows the expiry date', style: TextStyle(fontSize: 12)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RenewalScreen(schoolId: _i(widget.school['id'])))),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------------------------------------------------------------- Renewal reminder
+
+class RenewalScreen extends ConsumerStatefulWidget {
+  final int schoolId;
+  const RenewalScreen({super.key, required this.schoolId});
+
+  @override
+  ConsumerState<RenewalScreen> createState() => _RenewalScreenState();
+}
+
+class _RenewalScreenState extends ConsumerState<RenewalScreen> {
+  Map<String, dynamic>? _r;
+  String? _error;
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  final _details = TextEditingController();
+  bool _nameSet = false, _phoneSet = false, _detailsSet = false, _saving = false;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _load(first: true);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _name.dispose();
+    _phone.dispose();
+    _details.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load({bool first = false}) async {
+    if (first) setState(() => _error = null);
+    try {
+      final q = <String, dynamic>{'id': widget.schoolId};
+      if (_nameSet) q['name'] = _name.text;
+      if (_phoneSet) q['phone'] = _phone.text;
+      if (_detailsSet) q['details'] = _details.text;
+      final d = Map<String, dynamic>.from(await ref.read(sessionProvider.notifier).call('GET', 'schools/renewal', query: q) as Map);
+      if (!mounted) return;
+      setState(() {
+        _r = d;
+        if (first || !_nameSet) _name.text = d['admin_name'].toString();
+        if (first || !_phoneSet) _phone.text = d['phone'].toString();
+        if (first || !_detailsSet) _details.text = d['details'].toString();
+      });
+    } on ApiException catch (e) {
+      if (mounted && first) setState(() => _error = e.message);
+    }
+  }
+
+  void _edited() {
+    _timer?.cancel();
+    _timer = Timer(const Duration(milliseconds: 400), () => _load());
+  }
+
+  String _waNumber(String phone) {
+    final d = phone.replaceAll(RegExp(r'\D+'), '');
+    if (d.isEmpty) return '';
+    if (d.startsWith('234')) return d;
+    if (d.startsWith('0')) return '234${d.substring(1)}';
+    if (d.length == 10) return '234$d';
+    return d;
+  }
+
+  String _when() {
+    final days = _r?['days'];
+    if (days is! num) return 'No expiry date is set for this school.';
+    final n = days.toInt();
+    if (n < 0) return 'Expired ${-n} day(s) ago.';
+    if (n == 0) return 'Expires today.';
+    return 'Expires in $n day(s).';
+  }
+
+  Future<void> _saveDefault() async {
+    setState(() => _saving = true);
+    try {
+      final d = await ref.read(sessionProvider.notifier).call('POST', 'schools/renewal/details', body: {'details': _details.text});
+      if (mounted && d is Map) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(d['message'].toString())));
+    } on ApiException catch (e) {
+      if (mounted) await showMessage(context, 'Not saved', e.message);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final msg = (_r?['message'] ?? '').toString();
+    return HeroScaffold(
+      title: 'Renewal reminder',
+      subtitle: 'A polite message to the school owner',
+      image: 'assets/images/access_3d.png',
+      imageWidth: 130,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+        children: [
+          const SizedBox(height: 6),
+          if (_error != null)
+            ErrorBox(_error!, onRetry: () => _load(first: true))
+          else if (_r == null)
+            const Padding(padding: EdgeInsets.only(top: 60), child: Center(child: CircularProgressIndicator()))
+          else ...[
+            Text(_r!['school'].toString(), style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 16)),
+            const SizedBox(height: 2),
+            Text(_when(), style: TextStyle(fontWeight: FontWeight.w600, color: cs.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            TextField(controller: _name, onChanged: (_) { _nameSet = true; _edited(); }, decoration: const InputDecoration(labelText: 'Administrator name', hintText: 'School Administrator')),
+            const SizedBox(height: 10),
+            TextField(controller: _phone, onChanged: (_) { _phoneSet = true; _edited(); }, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'WhatsApp phone number')),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _details,
+              onChanged: (_) { _detailsSet = true; _edited(); },
+              minLines: 4,
+              maxLines: 8,
+              decoration: const InputDecoration(labelText: 'Renewal details', helperText: 'Plan, price, how to pay, your contact. You can use {PLAN}, {PRICE} and {DURATION}.'),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)), onPressed: _saving ? null : _saveDefault, child: Text(_saving ? 'Saving...' : 'Save details as my default')),
+            const SectionTitle('Preview'),
+            AppCard(child: Padding(padding: const EdgeInsets.all(14), child: SelectableText(msg, style: const TextStyle(fontSize: 13, height: 1.4)))),
+            const SizedBox(height: 14),
+            GradButton(label: 'Copy message', icon: Icons.copy, onPressed: () => copyText(context, msg, 'Reminder copied')),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.chat, size: 20, color: Color(0xFF1E9E6A)),
+              label: const Text('Send on WhatsApp'),
+              onPressed: () {
+                final n = _waNumber(_phone.text);
+                if (n.isEmpty) {
+                  showMessage(context, 'Phone number needed', 'Enter the school admin\'s phone number first.');
+                  return;
+                }
+                openLink(context, 'https://wa.me/$n?text=${Uri.encodeComponent(msg)}', external: true);
+              },
+            ),
+            const SizedBox(height: 8),
+            Text('The wording follows the expiry date and is the same as on the website. Nothing is sent automatically.', style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant)),
+          ],
         ],
       ),
     );
